@@ -36,7 +36,7 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 ## Installation
 ⚠️ **Resourcepack, nicht Shaderpack!** Zip **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`!).
 - **Variante A (fertige Zips, alle aktivieren):** das Pack liegt als **Teil-Zips** im Repo (GitHub begrenzt einzelne Dateien auf 100 MB, deshalb 3 Teile mit eindeutigen Dateipfaden — im Spiel einfach **alle 3 in der Liste aktivieren**, Reihenfolge egal):
-  - `vibe-4k-teil1.zip` (~88 MB) · `vibe-4k-teil2.zip` (~88 MB) · `vibe-4k-teil3.zip` (~82 MB)
+  - `vibe-4k-teil1.zip` (~94 MB) · `vibe-4k-teil2.zip` (~94 MB) · `vibe-4k-teil3.zip` (~80 MB)
 
   anklicken → „Raw"/Download → alle 3 **unverändert** nach `.minecraft/resourcepacks/` legen.
 - **Variante B (ganzes Repo als ein Pack):** „Code → Download ZIP" bzw. `git clone https://github.com/noahtheis13-sudo/Shader-2.git` → der Repo-Root IST bereits das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel, ~166 MB) → nach `.minecraft/resourcepacks/` verschieben und z. B. in `VibeTexturepack` umbenennen.
@@ -88,6 +88,7 @@ Animiert über vertikale Frame-Streifen (`X.png` = N Frames à 1024²/256² übe
 - **Glüh-/Puls-Blöcke:** glowstone, sea_lantern (neu), shroomlight, soul_lantern, alle 3 Froglights, jack_o_lantern (Flicker), redstone_lamp_on (neu; `redstone_lamp` statisch dazu), magma_block (Risse glühen additiv), crying_obsidian (lila Tropfen pulsieren), ganze Amethyst-Familie (Twinkle-Sparkle)
 - **Pflanzen-Sway:** kelp, kelp_plant, seagrass, tall_seagrass_bottom/top (8 Frames, Wellenbewegung, `interpolate`)
 - **Partikel (textures/particle/):** Einzel-Streifen+mcmeta für flame, soul_fire_flame, copper_fire_flame, lava, bubble, bubble_white, flash, glow, heart, note, vibration, enchanted_hit, critical_hit, damage, angry, infested, firefly, nautilus, shriek, raid_omen, trial_omen, ominous_spawning, vault_connection, sulfur_cube_goo, drip_fall/hang/land; nummerierte Vanilla-Frames (vom Spiel per JSON animiert) als eigene 4K-Frames: explosion_0–15, big_smoke_0–11, cherry, leaf, pale_oak, poplars, sculk_*, geyser_*, noxious_gas, sonic_boom, spark, spell, splash, sweep, effect, generic, gust, glitter, goldheart, bubble_pop, trial_spawner_detection*
+- **Items in der Hand/GUI animiert:** `ender_pearl` (8 Frames, drehender grün-lila Swirl in der Perle) und `wind_charge` (12 Frames, rotierender Windwirbel) als 4K-Streifen + mcmeta — animiert in Hotbar, Inventar UND in der Hand (Vanilla-`item/generated` rendert den aktuellen Frame). Beide in `priority-4k.txt` (4K).
 - Der Rust-Generator `vibe-gen` **überspringt animierte Streifen automatisch** (erkennt `.png.mcmeta`), damit ein erneuter 4K-Lauf die Animationen nicht zerstört.
 
 ## Tech

@@ -23,6 +23,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "minecraft", "textures")
 BLOCK = os.path.join(ROOT, "block")
+ITEM = os.path.join(ROOT, "item")
 PART = os.path.join(ROOT, "particle")
 os.makedirs(PART, exist_ok=True)
 
@@ -237,6 +238,50 @@ def new_lantern_base(size, seed, frame_col, core_col):
     r = r * (1 - border * 0.8); g = g * (1 - border * 0.8); b = b * (1 - border * 0.8)
     a = np.full((size, size), 255.0)
     return np.stack([r, g, b, a], -1) / 255.0
+
+# ------------------------------------------------------- item generators ----
+def gen_pearl(size, i, n, seed=11):
+    """Enderperle: dunkle Kugel mit rotierendem gruen-lila Swirl + Glanz."""
+    ph = i / n * 2 * math.pi
+    X, Y, R = None, None, None
+    x = np.arange(size) / size - 0.5
+    X, Y = np.meshgrid(x, x)
+    R = np.sqrt(X * X + Y * Y) * 2
+    TH = np.arctan2(Y, X)
+    n1 = fbm(size, seed, 4, 6)
+    swirl = np.sin(3 * TH + 6 * R * 3.14 - ph * 2) * 0.5 + 0.5
+    ball = ss((0.86 - R) * 6)
+    rim = ss((0.86 - R) * 6) * ss((R - 0.70) * 8)
+    # Basis kraeftig dunkelviolett, Swirl gruen-lila, türkiser Rand, kleiner Glanz
+    r = 0.16 + 0.10 * n1 + 0.12 * swirl + 0.10 * rim
+    g = 0.05 + 0.05 * n1 + 0.48 * swirl + 0.32 * rim
+    b = 0.34 + 0.10 * n1 + 0.22 * swirl + 0.42 * rim
+    gl = ss((0.22 - ((X + 0.28) ** 2 + (Y + 0.28) ** 2) ** 0.5) * 8) * ball
+    r += gl * 0.55; g += gl * 0.55; b += gl * 0.55
+    shade = 0.85 + 0.3 * (0.5 - Y)  # Licht von oben
+    a = ball * 255
+    return np.stack([np.clip(r * shade, 0, 1), np.clip(g * shade, 0, 1), np.clip(b * shade, 0, 1), a / 255.0], -1)
+
+def gen_windcharge(size, i, n, seed=23):
+    """Wind Charge: heller Ball mit rotierendem Windwirbel."""
+    ph = i / n * 2 * math.pi
+    x = np.arange(size) / size - 0.5
+    X, Y = np.meshgrid(x, x)
+    R = np.sqrt(X * X + Y * Y) * 2
+    TH = np.arctan2(Y, X)
+    n1 = fbm(size, seed, 4, 6)
+    swirl = np.sin(2 * TH - 5 * R * 3.14 + ph * 2) * 0.5 + 0.5
+    arms = ss((0.5 - np.abs(np.sin(TH * 2 + ph) * 0.3 + (R - 0.45) * 2)) * 4)
+    ball = ss((0.88 - R) * 6)
+    base = 0.72 + 0.18 * (n1 - 0.5) * 2
+    r = base - 0.10 * swirl
+    g = base - 0.05 * swirl
+    b = base + 0.08 * swirl + 0.06 * arms
+    shade = 0.8 + 0.4 * (0.5 - Y)
+    gl = ss((0.32 - ((X + 0.3) ** 2 + (Y + 0.3) ** 2) ** 0.5) * 8) * ball
+    r += gl * 0.5; g += gl * 0.5; b += gl * 0.5
+    a = ball * 255
+    return np.stack([np.clip(r * shade, 0, 1), np.clip(g * shade, 0, 1), np.clip(b * shade, 0, 1), a / 255.0], -1)
 
 # ---------------------------------------------------- particle generators ----
 def p_radial(size):
@@ -532,6 +577,21 @@ def main():
         save_single(base, os.path.join(BLOCK, "redstone_lamp.png"))
         made.append(("block", "redstone_lamp", 1, os.path.getsize(os.path.join(BLOCK, 'redstone_lamp.png'))))
         print("  block redstone_lamp: static 4K")
+
+    # --- Items animiert (GUI + in der Hand): Enderperle + Wind Charge ---
+    item_specs = [
+        ("ender_pearl", 8, 2, True, lambda s, i, n: gen_pearl(s, i, n)),
+        ("wind_charge", 12, 1, True, lambda s, i, n: gen_windcharge(s, i, n)),
+    ]
+    for name, n, ft, interp, gen in item_specs:
+        p = os.path.join(ITEM, name + ".png")
+        if os.path.exists(p + ".mcmeta"):
+            print(f"  item {name}: uebersprungen (schon animiert)")
+            continue
+        frames = finish_frames([gen(BASE_BLOCK, i, n) for i in range(n)], FIN_BLOCK, noise=5.0, seed=hash(name) & 0xFFFF)
+        sz = save_anim(frames, p, ft, interp)
+        made.append(("item", name, n, sz))
+        print(f"  item {name}: {n} frames (in Hand/GUI animiert), {sz/1e6:.2f} MB")
 
     # --- Partikel: Einzel-Streifen + mcmeta ---
     strip_specs = [
