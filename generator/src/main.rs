@@ -99,13 +99,26 @@ fn process_png(path: &Path, factor: u32) -> image::ImageResult<()> {
     Ok(())
 }
 
-fn walk(dir: &Path, factor: u32, count: &mut usize) {
+/// Animierte Texturen (Frame-Streifen mit .png.mcmeta) duerfen NICHT weiter hochskaliert werden.
+fn is_animated_strip(path: &Path) -> bool {
+    let mc = PathBuf::from(format!("{}.mcmeta", path.display()));
+    match fs::read_to_string(&mc) {
+        Ok(s) => s.contains("\"animation\""),
+        Err(_) => false,
+    }
+}
+
+fn walk(dir: &Path, factor: u32, count: &mut usize, skipped: &mut usize) {
     if let Ok(rd) = fs::read_dir(dir) {
         for e in rd.flatten() {
             let p: PathBuf = e.path();
             if p.is_dir() {
-                walk(&p, factor, count);
+                walk(&p, factor, count, skipped);
             } else if p.extension().map(|e| e == "png").unwrap_or(false) {
+                if is_animated_strip(&p) {
+                    *skipped += 1;
+                    continue;
+                }
                 if let Err(e) = process_png(&p, factor) {
                     eprintln!("ERR {}: {}", p.display(), e);
                 } else {
@@ -127,7 +140,8 @@ fn main() {
     }
     let dir = PathBuf::from(&args[2]);
     let mut count = 0usize;
+    let mut skipped = 0usize;
     let t = std::time::Instant::now();
-    walk(&dir, 4, &mut count);
-    println!("DONE: {} PNGs auf 4K (x4) in {:?}", count, t.elapsed());
+    walk(&dir, 4, &mut count, &mut skipped);
+    println!("DONE: {} PNGs auf 4K (x4), {} animierte Streifen uebersprungen, in {:?}", count, skipped, t.elapsed());
 }
