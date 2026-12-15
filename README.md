@@ -26,6 +26,11 @@ Vanilla-Texturen sind 16×16 — dieses Pack rendert die Kernblöcke in **256×2
 - **Variante B (Ordner):** „Code → Download ZIP" entpacken → der innere Ordner `Shader-2-main` IST bereits das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel) → nach `.minecraft/resourcepacks/` verschieben und z. B. in `VibeTexturepack` umbenennen.
 - Im Spiel: **Optionen → Resource Packs → Vibe Texturepack** aktivieren → „Done" (+ **F3+T** zum Neuladen). Reihenfolge: oben in der Liste = gewinnt.
 
+## Items (HD)
+- **100 Items** als 256×256-Sprites (+ `_n`/`_s`): alle 6 Werkzeug-/Rüstungs-Tiers (Holz/Stein/Eisen/Gold/Diamant/Netherite × Schwert/Spitzhacke/Axt/Schaufel/Hoe + Helm/Rüstung/Hose/Stiefel), Materialien (Erze, Ingots, Edelsteine, Redstone, Stäbe, Federn, Knochen …), Food (Apfel, Goldapfel, Brot, Steak, Keks …), Fernkampf/Misc (Bogen, Pfeil, Eimer, Schneeball, Enderauge …)
+- prozedural gezeichnet + 45°-Vanilla-Diagonale, generiert mit `make_items.py`
+- Item-Modelle nicht nötig: Vanilla referenziert ohnehin `item/<name>`
+
 ## GUI (Inventar & Truhe)
 - `textures/gui/container/inventory.png` (256×256) — dunkles Panel + Inset-Slots, Vanilla-Slot-Layout beibehalten
 - `textures/gui/container/generic_54.png` — passende Doppeltruhe
