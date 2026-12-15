@@ -61,6 +61,59 @@ for c in range(9):           # Hotbar ab (7,198)
 write_png(os.path.join(GUI, "generic_54.png"), 256, 256, img)
 print("gui: container/generic_54.png (Doppeltruhe) 256x256")
 
+def new_gui(w, h):
+    img = [[(0, 0, 0, 0) for _ in range(256)] for _ in range(256)]
+    panel(img, w, h)
+    return img, w, h
+
+def finish(img, w, h, name):
+    write_png(os.path.join(GUI, name), 256, 256, img)
+    print(f"gui: container/{name} 256x256 (GUI {w}x{h})")
+
+def grid(img, x0, y0, cols, rows):
+    for r in range(rows):
+        for c in range(cols):
+            slot(img, x0 + c * 18, y0 + r * 18)
+
+def player_inv(img, y0=84):
+    grid(img, 8, y0, 9, 3)
+    grid(img, 8, y0 + 58, 9, 1)
+
+# Werfer/Dropper 176x166: 3x3 mittig oben
+img, w, h = new_gui(176, 166)
+grid(img, 62, 17, 3, 3)
+player_inv(img)
+finish(img, w, h, "dispenser.png")
+
+# Werkbank 176x166: 3x3 links, Ergebnis rechts
+img, w, h = new_gui(176, 166)
+grid(img, 30, 17, 3, 3)
+slot(img, 124, 35)
+player_inv(img)
+finish(img, w, h, "crafting_table.png")
+
+# Ofen 176x166: Input (56,17), Flamme (56,37), Fuel (56,53), Pfeil (79,35), Output (116,35)
+img, w, h = new_gui(176, 166)
+slot(img, 56, 17)
+slot(img, 56, 53)
+slot(img, 116, 35)
+player_inv(img)
+for y in range(14):                                              # Flamme
+    for x in range(14):
+        if (x - 7) ** 2 / 30 + (y - 7) ** 2 / 55 < 1:
+            img[37 + y][56 + x] = (255, 150 + y * 6, 40, 255)
+for x in range(24):                                              # Pfeil
+    for y in range(16):
+        if y < 8 and (x < 16 or abs(y - 7) < 16 - x):
+            img[35 + y][79 + x] = (150, 150, 150, 255)
+finish(img, w, h, "furnace.png")
+
+# Trichter 176x133: 5 Slots oben mittig
+img, w, h = new_gui(176, 133)
+grid(img, 44, 20, 5, 1)
+player_inv(img, y0=51)
+finish(img, w, h, "hopper.png")
+
 # --- Inventar aus dem alten GUI-Pack uebernehmen, falls vorhanden ---
 src_inv = os.path.join(ROOT, "..", "resourcepack-vibe-gui", "assets", "minecraft", "textures", "gui", "container", "inventory.png")
 if os.path.exists(src_inv):

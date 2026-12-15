@@ -533,6 +533,96 @@ MORE = {
 }
 TABLE.update(MORE)
 
+# ---- expansion 2: more blocks (pumpkin/melon/cactus/sponge/leaves/logs/bars/anchor) ----
+def rx_jack(seed):
+    base = rx_log_side(seed, (215, 135, 45))
+    def fn(x, y, res):
+        r, g, b, a = base(x, y, res)
+        glow = (255, 205, 70, 255)
+        if (0.30 < x < 0.43 and 0.28 < y < 0.42) or (0.57 < x < 0.70 and 0.28 < y < 0.42):
+            return glow
+        if 0.58 < y < 0.70 and 0.25 < x < 0.75 and (int(x * res) % 8) < 4:
+            return glow
+        return (r, g, b, a)
+    return fn
+
+def rx_cactus_top(seed):
+    base = rx_simple(301, (80, 160, 70), 8)
+    def fn(x, y, res):
+        r, g, b, a = base(x, y, res)
+        if abs(x - 0.5) < 0.05 or abs(y - 0.5) < 0.05:
+            return (r * 0.6, g * 0.6, b * 0.6, a)
+        return (r, g, b, a)
+    return fn
+
+def rx_sponge(seed, base_c, hole_c):
+    def fn(x, y, res):
+        r, g, b, a = rx_simple(seed, base_c, 10)(x, y, res)
+        if fbm(seed + 5, 16, x, y) > 0.78:
+            return (hole_c[0], hole_c[1], hole_c[2], 255)
+        return (r, g, b, a)
+    return fn
+
+def rx_iron_bars(seed):
+    def fn(x, y, res):
+        if x < 0.06 or x > 0.94 or y < 0.06 or y > 0.94 or abs(x - 0.5) < 0.035 or abs(y - 0.5) < 0.035:
+            v = 42 + fbm(seed, 6, x, y) * 20
+            return (v, v, v + 6, 255)
+        return (0, 0, 0, 0)
+    return fn
+
+def rx_anchor(seed, top=False):
+    def fn(x, y, res):
+        d = math.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2)
+        border = min(x, y, 1 - x, 1 - y)
+        if border < 0.05:
+            return (30, 25, 40, 255)
+        if d < 0.20:
+            if d < 0.10:
+                return (200, 150, 255, 255)
+            return (130, 75, 190, 255)
+        v = 62 + fbm(seed, 8, x, y) * 18
+        return (v, v * 0.9, v * 1.2, 255)
+    return fn
+
+LEAF_COLORS = {
+    "spruce_leaves": (35, 85, 38), "birch_leaves": (140, 175, 85), "jungle_leaves": (45, 115, 42),
+    "acacia_leaves": (95, 145, 55), "dark_oak_leaves": (42, 92, 38), "mangrove_leaves": (85, 115, 62),
+    "cherry_leaves": (228, 150, 172), "azalea_leaves": (95, 155, 75), "flowering_azalea_leaves": (125, 175, 95),
+}
+LOG_COLORS = {  # name -> (side bark, top light, top dark)
+    "dark_oak_log": ((72, 50, 30), (105, 78, 48), (60, 42, 26)),
+    "jungle_log": ((112, 92, 52), (140, 118, 75), (95, 78, 45)),
+    "acacia_log": ((152, 102, 62), (175, 125, 80), (130, 88, 54)),
+    "mangrove_log": ((122, 62, 56), (150, 85, 76), (100, 50, 46)),
+    "cherry_log": ((192, 152, 142), (215, 180, 168), (170, 132, 122)),
+    "crimson_stem": ((132, 52, 62), (160, 70, 80), (110, 42, 52)),
+    "warped_stem": ((42, 112, 116), (60, 140, 144), (32, 92, 96)),
+}
+MORE2 = {
+    "pumpkin_side": (rx_log_side(302, (220, 140, 40)), 8, None, True),
+    "pumpkin_top": (rx_log_top(303, (232, 152, 52), (202, 132, 42)), 8, None, False),
+    "jack_o_lantern": (rx_jack(304), 60, None, True),
+    "melon_side": (rx_log_side(305, (92, 172, 62)), 8, None, True),
+    "melon_top": (rx_log_top(306, (102, 182, 72), (82, 152, 56)), 8, None, False),
+    "cactus_side": (rx_log_side(307, (72, 152, 62)), 8, None, True),
+    "cactus_top": (rx_cactus_top(308), 8, None, False),
+    "sponge": (rx_sponge(309, (228, 208, 92), (172, 152, 62)), 8, None, False),
+    "wet_sponge": (rx_sponge(310, (198, 190, 82), (122, 112, 52)), 8, None, False),
+    "tinted_glass": (rx_simple(311, (70, 70, 80), 4, alpha=205), 180, None, False),
+    "iron_bars": (rx_iron_bars(312), 90, None, False),
+    "respawn_anchor_side": (rx_anchor(313), 40, None, True),
+    "respawn_anchor_top": (rx_anchor(314, top=True), 40, None, False),
+}
+for n, c in LEAF_COLORS.items():
+    MORE2[n] = (rx_leaves(hash(n) & 0xFFFF, c), 6, None, False)
+for n, (side, lt, dk) in LOG_COLORS.items():
+    MORE2[n] = (rx_log_side(hash(n) & 0xFFFF, side), 10, None, True)
+    MORE2[n + "_top"] = (rx_log_top(hash(n) & 0xFFFF + 7, lt, dk), 10, None, False)
+MORE2["spruce_log_top"] = (rx_log_top(315, (150, 105, 60), (120, 82, 46)), 10, None, False)
+MORE2["birch_log_top"] = (rx_log_top(316, (225, 218, 205), (200, 192, 178)), 10, None, False)
+TABLE.update(MORE2)
+
 # ---------------------------------------------------------------- generate textures
 count = 0
 for name, (recipe, spec, hot, do_bevel) in TABLE.items():

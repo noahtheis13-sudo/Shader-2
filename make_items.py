@@ -411,6 +411,206 @@ ITEMS.update({
     "ender_eye": (r_eye, 70),
 })
 
+# ---------------- expansion 2: more items ----------------
+def r_bottle(liquid):
+    def fn(img):
+        rect(img, 58, 26, 70, 48, (205, 225, 238, 190))          # neck glass
+        ellipse(img, 64, 76, 23, 25, (205, 225, 238, 190))        # body glass
+        rect(img, 60, 22, 68, 30, (150, 105, 60, 255))           # cork
+        # liquid lower 2/3 of body
+        for y in range(64, 100):
+            for x in range(42, 87):
+                if ((x - 64) / 23.0) ** 2 + ((y - 76) / 25.0) ** 2 <= 1.0:
+                    px(img, x, y, liquid)
+        ellipse(img, 64, 64, 20, 5, shade(liquid, 1.3))           # meniscus
+        line(img, 56, 44, 56, 92, 3, (255, 255, 255, 120))        # glass highlight
+    return fn
+
+def r_shears(img):
+    line(img, 38, 102, 88, 34, 7, (200, 205, 212, 255))
+    line(img, 90, 102, 40, 34, 7, (200, 205, 212, 255))
+    for cx, cy in ((40, 106), (88, 106)):
+        for i in range(64):
+            a = i / 64.0 * 2 * math.pi
+            px(img, cx + 9 * math.cos(a), cy + 9 * math.sin(a), (150, 60, 50, 255))
+            px(img, cx + 7 * math.cos(a), cy + 7 * math.sin(a), (150, 60, 50, 255))
+
+def r_flint_steel(img):
+    line(img, 34, 100, 66, 60, 11, (70, 70, 78, 255))           # flint
+    line(img, 48, 108, 96, 44, 9, (190, 195, 205, 255))          # steel
+    ellipse(img, 40, 92, 5, 4, (30, 30, 34, 255))
+
+def r_fishing_rod(img):
+    line(img, 30, 108, 102, 18, 5, (130, 95, 55, 255))
+    ellipse(img, 36, 98, 7, 7, (170, 170, 175, 255))
+    line(img, 102, 18, 102, 92, 2, (225, 225, 220, 255))         # line
+    poly(img, [(102, 92), (97, 102), (107, 102)], (200, 200, 205, 255))  # hook
+
+def r_rod_with_tip(tip_fn):
+    def fn(img):
+        line(img, 34, 106, 96, 24, 5, HANDLE)
+        tip_fn(img)
+    return fn
+
+def r_carrot_tip(img):
+    poly(img, [(96, 24), (86, 6), (106, 8)], (235, 135, 45, 255))
+    line(img, 96, 6, 94, 0, 4, (85, 165, 65, 255))
+
+def r_warped_tip(img):
+    ellipse(img, 97, 10, 8, 7, (45, 160, 165, 255))
+
+def r_shield(img):
+    poly(img, [(38, 26), (90, 26), (90, 66), (64, 102), (38, 66)], (150, 110, 70, 255))
+    poly(img, [(44, 32), (84, 32), (84, 64), (64, 92), (44, 64)], (165, 125, 82, 255))
+    rect(img, 60, 40, 68, 70, (120, 160, 200, 255))
+    line(img, 64, 40, 64, 70, 3, (90, 120, 160, 255))
+
+def r_crossbow(img):
+    line(img, 26, 64, 102, 64, 7, (120, 85, 50, 255))           # stock
+    for i in range(120):
+        a = math.radians(200 + i / 120.0 * 140)
+        px(img, 96 + 34 * math.cos(a), 64 + 34 * math.sin(a), (150, 110, 60, 255))
+        px(img, 96 + 32 * math.cos(a), 64 + 32 * math.sin(a), (150, 110, 60, 255))
+    line(img, 96 + 34 * math.cos(math.radians(200)), 64 + 34 * math.sin(math.radians(200)),
+         96 + 34 * math.cos(math.radians(340)), 64 + 34 * math.sin(math.radians(340)), 2, (230, 230, 225, 255))
+    line(img, 64, 64, 64, 100, 3, (210, 210, 205, 255))           # bolt
+
+def r_spyglass(img):
+    rect(img, 50, 38, 78, 92, (198, 168, 92, 255))
+    rect(img, 50, 38, 78, 46, (160, 132, 70, 255))
+    rect(img, 50, 84, 78, 92, (160, 132, 70, 255))
+    ellipse(img, 64, 40, 13, 5, (150, 210, 235, 255))
+
+def r_clock(compass=False):
+    def fn(img):
+        ellipse(img, 64, 64, 36, 36, (185, 152, 92, 255))
+        ellipse(img, 64, 64, 31, 31, (238, 232, 214, 255))
+        if compass:
+            poly(img, [(64, 38), (70, 68), (64, 62), (58, 68)], (220, 60, 50, 255))
+            poly(img, [(64, 90), (70, 60), (64, 66), (58, 60)], (240, 240, 245, 255))
+        else:
+            line(img, 64, 64, 64, 42, 4, (60, 55, 50, 255))
+            line(img, 64, 64, 80, 70, 4, (60, 55, 50, 255))
+            ellipse(img, 64, 64, 3, 3, (60, 55, 50, 255))
+    return fn
+
+def r_map(img):
+    rect(img, 34, 28, 94, 100, (232, 222, 192, 255))
+    rect(img, 38, 32, 90, 96, (218, 205, 170, 255))
+    line(img, 38, 60, 90, 60, 2, (180, 160, 120, 255))
+    line(img, 60, 32, 60, 96, 2, (180, 160, 120, 255))
+    poly(img, [(70, 44), (76, 52), (64, 52)], (200, 80, 60, 255))
+
+def r_disc(label_c):
+    def fn(img):
+        ellipse(img, 64, 64, 38, 38, (28, 28, 34, 255))
+        ellipse(img, 64, 64, 30, 30, (44, 44, 52, 255))
+        ellipse(img, 64, 64, 13, 13, label_c)
+        ellipse(img, 64, 64, 4, 4, (238, 238, 242, 255))
+        line(img, 40, 40, 52, 30, 2, (90, 90, 100, 255))
+    return fn
+
+def r_totem(img):
+    rect(img, 52, 40, 76, 88, (212, 172, 82, 255))
+    ellipse(img, 64, 32, 13, 12, (222, 186, 96, 255))
+    rect(img, 56, 28, 60, 36, (60, 45, 40, 255))
+    rect(img, 68, 28, 72, 36, (60, 45, 40, 255))
+    rect(img, 52, 88, 76, 98, (180, 140, 65, 255))
+
+def r_trident(img):
+    line(img, 64, 30, 64, 110, 6, (150, 160, 170, 255))
+    poly(img, [(64, 16), (58, 34), (70, 34)], (190, 200, 210, 255))
+    line(img, 64, 34, 44, 50, 5, (150, 160, 170, 255))
+    line(img, 64, 34, 84, 50, 5, (150, 160, 170, 255))
+    poly(img, [(44, 50), (40, 62), (50, 58)], (190, 200, 210, 255))
+    poly(img, [(84, 50), (88, 62), (78, 58)], (190, 200, 210, 255))
+
+def r_elytra(img):
+    poly(img, [(64, 30), (24, 44), (30, 96), (58, 84), (64, 60)], (120, 110, 140, 255))
+    poly(img, [(64, 30), (104, 44), (98, 96), (70, 84), (64, 60)], (100, 92, 125, 255))
+    line(img, 40, 50, 56, 78, 2, (70, 62, 90, 255))
+    line(img, 88, 50, 72, 78, 2, (70, 62, 90, 255))
+
+def r_shell(img):
+    ellipse(img, 64, 68, 26, 24, (240, 215, 210, 255))
+    for i in range(4):
+        ellipse(img, 64 - i * 5, 68 - i * 3, 20 - i * 5, 18 - i * 4, (225, 190, 185, 255))
+    line(img, 40, 84, 88, 52, 3, (200, 160, 155, 255))
+
+def r_heart(img):
+    poly(img, [(64, 96), (34, 66), (34, 46), (48, 34), (64, 44), (80, 34), (94, 46), (94, 66)], (60, 130, 220, 255))
+    ellipse(img, 50, 48, 7, 6, (140, 190, 250, 255))
+
+def r_shard(img):
+    poly(img, [(64, 22), (88, 52), (72, 104), (52, 88), (44, 52)], (80, 210, 200, 255))
+    poly(img, [(64, 22), (88, 52), (64, 56)], (150, 240, 230, 255))
+
+def r_membrane(img):
+    poly(img, [(38, 50), (60, 34), (92, 44), (96, 76), (70, 98), (44, 86)], (150, 170, 200, 170))
+    line(img, 48, 52, 84, 80, 2, (190, 205, 225, 170))
+
+def r_star(img):
+    poly(img, [(64, 22), (74, 54), (106, 64), (74, 74), (64, 106), (54, 74), (22, 64), (54, 54)], (250, 245, 200, 255))
+    ellipse(img, 64, 64, 10, 10, (255, 255, 240, 255))
+
+def r_paw(img):
+    ellipse(img, 64, 78, 14, 11, (150, 115, 80, 255))
+    for cx, cy in ((48, 62), (60, 54), (72, 54), (82, 62)):
+        ellipse(img, cx, cy, 5, 6, (150, 115, 80, 255))
+
+def r_saddle(img):
+    poly(img, [(34, 40), (94, 40), (94, 58), (78, 58), (78, 92), (50, 92), (50, 58), (34, 58)], (140, 95, 55, 255))
+    rect(img, 40, 34, 88, 42, (110, 72, 40, 255))
+
+def r_nametag(img):
+    rect(img, 36, 44, 92, 84, (240, 235, 215, 255))
+    rect(img, 40, 48, 88, 80, (250, 246, 228, 255))
+    line(img, 40, 60, 88, 60, 2, (200, 190, 160, 255))
+    line(img, 64, 24, 64, 44, 3, (180, 170, 150, 255))
+
+DISC_COLORS = {
+    "music_disc_13": (255, 130, 40), "music_disc_cat": (60, 200, 120), "music_disc_blocks": (90, 150, 240),
+    "music_disc_chirp": (240, 90, 90), "music_disc_far": (90, 200, 200), "music_disc_mall": (240, 240, 120),
+    "music_disc_mellohi": (240, 120, 200), "music_disc_stal": (120, 120, 130), "music_disc_strad": (90, 200, 240),
+    "music_disc_ward": (60, 220, 160), "music_disc_11": (240, 240, 240), "music_disc_wait": (80, 120, 240),
+    "music_disc_pigstep": (240, 80, 120), "music_disc_otherside": (150, 90, 240), "music_disc_5": (240, 200, 60),
+    "music_disc_relic": (80, 180, 140),
+}
+ITEMS.update({
+    "potion": (r_bottle((185, 60, 80, 255)), 40),
+    "splash_potion": (r_bottle((185, 60, 80, 255)), 40),
+    "lingering_potion": (r_bottle((150, 50, 90, 255)), 40),
+    "honey_bottle": (r_bottle((232, 172, 42, 255)), 30),
+    "dragon_breath": (r_bottle((190, 120, 230, 255)), 60),
+    "shears": (r_shears, 80),
+    "flint_and_steel": (r_flint_steel, 70),
+    "fishing_rod": (r_fishing_rod, 40),
+    "carrot_on_a_stick": (r_rod_with_tip(r_carrot_tip), 20),
+    "warped_fungus_on_a_stick": (r_rod_with_tip(r_warped_tip), 20),
+    "shield": (r_shield, 50),
+    "crossbow": (r_crossbow, 50),
+    "spyglass": (r_spyglass, 70),
+    "clock": (r_clock(), 60),
+    "compass": (r_clock(compass=True), 60),
+    "empty_map": (r_map, 10),
+    "totem_of_undying": (r_totem, 80),
+    "trident": (r_trident, 90),
+    "elytra": (r_elytra, 30),
+    "nautilus_shell": (r_shell, 60),
+    "heart_of_the_sea": (r_heart, 80),
+    "echo_shard": (r_shard, 90),
+    "phantom_membrane": (r_membrane, 20),
+    "nether_star": (r_star, 120),
+    "rabbit_foot": (r_paw, 10),
+    "rabbit_hide": (r_leather, 10),
+    "saddle": (r_saddle, 10),
+    "name_tag": (r_nametag, 10),
+    "lead": (r_string, 10),
+    "honeycomb": (r_disc((245, 205, 80, 255)), 30),
+})
+for dn, dc in DISC_COLORS.items():
+    ITEMS[dn] = (r_disc((dc[0], dc[1], dc[2], 255)), 60)
+
 count = 0
 for name, (fn, spec) in ITEMS.items():
     img = canvas()
