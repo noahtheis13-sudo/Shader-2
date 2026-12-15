@@ -31,6 +31,13 @@ Vanilla-Texturen sind 16×16 — dieses Pack rendert die Kernblöcke in **256×2
 - prozedural gezeichnet + 45°-Vanilla-Diagonale, generiert mit `make_items.py`
 - Item-Modelle nicht nötig: Vanilla referenziert ohnehin `item/<name>`
 
+## HUD (Herzen / Ruestung / Essen / Hotbar) — HD, nur 1.20.2+
+- `textures/gui/sprites/hud/heart/*.png` — **alle Herz-Varianten** als 36×36 (4× HD; Vanilla 9×9):
+  normal/hardcore/vergiftet/withered/gefroren/absorbierend/vehicle × voll/halb/container × blinken
+- `sprites/hud/armor_{empty,half,full}(_hunger).png`, `sprites/hud/food_{empty,half,full}(_hunger).png` — 36×36
+- Bonus: `hotbar.png` (728×88), `hotbar_selection.png` (96×96), `experience_bar_{background,progress}.png` (728×20), `crosshair.png` (60×60), `air_bubble*.png`
+- `make_hud.py`. Hinweis: ≤ 1.20.1 liegt der HUD im `icons.png`-Atlas — dort bleibt er Vanilla.
+
 ## Ruestungs-Layer (getragene Ruestung, HD)
 - `textures/models/armor/<material>_layer_1.png` + `_layer_2.png` in **256×128** (Vanilla 64×32 → 4× HD)
   für leather, chainmail, iron, golden, diamond, netherite — `make_armor.py`
