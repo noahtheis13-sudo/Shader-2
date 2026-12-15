@@ -623,6 +623,59 @@ MORE2["spruce_log_top"] = (rx_log_top(315, (150, 105, 60), (120, 82, 46)), 10, N
 MORE2["birch_log_top"] = (rx_log_top(316, (225, 218, 205), (200, 192, 178)), 10, None, False)
 TABLE.update(MORE2)
 
+# ---- expansion 3: stained glass / panes / lanterns / misc blocks ----
+MORE3 = {}
+for cname, dye in DYE.items():
+    MORE3[f"{cname}_stained_glass"] = (rx_simple(hash(cname) & 0xFFFF + 400, dye, 6, alpha=120), 160, None, False)
+def rx_glass_pane(seed):
+    def fn(x, y, res):
+        if x < 0.05 or x > 0.95 or y < 0.05 or y > 0.95:
+            return (205, 232, 248, 230)
+        return (0, 0, 0, 0)
+    return fn
+def rx_glass_pane_top(seed):
+    def fn(x, y, res):
+        if y < 0.25 or y > 0.75:
+            return (205, 232, 248, 230)
+        return (0, 0, 0, 0)
+    return fn
+def rx_chain(seed):
+    def fn(x, y, res):
+        cx = abs(x - 0.5)
+        if cx < 0.06 and fbm(seed, 10, x, y) > 0.35:
+            v = 120 + fbm(seed + 1, 8, x, y) * 60
+            return (v, v, v + 8, 255)
+        return (0, 0, 0, 0)
+    return fn
+def rx_lantern(seed, glow):
+    def fn(x, y, res):
+        if min(x, y, 1 - x, 1 - y) < 0.08:
+            return (45, 42, 48, 255)
+        d = math.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2)
+        if d < 0.30:
+            return glow
+        v = 90 + fbm(seed, 8, x, y) * 25
+        return (v, v * 0.95, v * 1.05, 255)
+    return fn
+MORE3.update({
+    "glass_pane": (rx_glass_pane(320), 150, None, False),
+    "glass_pane_top": (rx_glass_pane_top(321), 150, None, False),
+    "chain": (rx_chain(322), 100, None, False),
+    "lantern": (rx_lantern(323, (255, 210, 110, 255)), 200, None, False),
+    "soul_lantern": (rx_lantern(324, (110, 220, 230, 255)), 200, None, False),
+    "end_rod": (rx_log_side(325, (225, 222, 210)), 80, None, True),
+    "pointed_dripstone": (rx_simple(326, (160, 135, 110), 15), 10, None, False),
+    "amethyst_cluster": (rx_simple(327, (150, 100, 200), 18), 90, None, False),
+    "small_amethyst_bud": (rx_simple(328, (160, 115, 210), 18), 90, None, False),
+    "medium_amethyst_bud": (rx_simple(329, (155, 108, 205), 18), 90, None, False),
+    "large_amethyst_bud": (rx_simple(330, (148, 100, 200), 18), 90, None, False),
+    "composter": (rx_planks(331, (140, 105, 65)), 8, None, True),
+    "barrel_side": (rx_log_side(332, (145, 105, 62)), 10, None, True),
+    "barrel_top": (rx_log_top(333, (165, 125, 78), (130, 95, 58)), 10, None, False),
+    "barrel_bottom": (rx_log_top(334, (150, 112, 70), (120, 88, 54)), 10, None, False),
+})
+TABLE.update(MORE3)
+
 # ---------------------------------------------------------------- generate textures
 count = 0
 for name, (recipe, spec, hot, do_bevel) in TABLE.items():

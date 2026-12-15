@@ -611,6 +611,126 @@ ITEMS.update({
 for dn, dc in DISC_COLORS.items():
     ITEMS[dn] = (r_disc((dc[0], dc[1], dc[2], 255)), 60)
 
+# ---------------- expansion 3: spawn eggs, vehicles, books, fireworks, misc ----------------
+def r_spawn_egg(base_c):
+    def fn(img):
+        ellipse(img, 64, 68, 24, 30, (238, 232, 220, 255))       # egg
+        ellipse(img, 58, 56, 7, 9, (255, 250, 240, 255))
+        # mob-colored spots (lower 2/3)
+        for y in range(52, 98):
+            for x in range(40, 89):
+                if ((x - 64) / 24.0) ** 2 + ((y - 68) / 30.0) ** 2 <= 1.0 and y > 54:
+                    n = (x * 7 + y * 13) % 10
+                    if n < 4:
+                        px(img, x, y, base_c)
+    return fn
+
+def r_minecart(body_c, with_block=False):
+    def fn(img):
+        poly(img, [(28, 56), (100, 56), (92, 92), (36, 92)], (120, 120, 126, 255))   # tub
+        poly(img, [(32, 60), (96, 60), (92, 88), (40, 88)], shade(body_c, 0.8))
+        ellipse(img, 46, 96, 8, 5, (40, 40, 44, 255))
+        ellipse(img, 82, 96, 8, 5, (40, 40, 44, 255))
+        if with_block:
+            poly(img, [(50, 30), (78, 30), (78, 58), (50, 58)], body_c)
+    return fn
+
+def r_boat(hull_c):
+    def fn(img):
+        poly(img, [(24, 66), (104, 66), (92, 92), (36, 92)], hull_c)
+        poly(img, [(32, 70), (96, 70), (88, 86), (40, 86)], shade(hull_c, 0.7))
+        rect(img, 58, 40, 70, 68, shade(hull_c, 1.15))
+    return fn
+
+def r_bed(c):
+    def fn(img):
+        rect(img, 28, 44, 100, 84, c)                            # blanket
+        rect(img, 28, 44, 44, 84, (245, 242, 235, 255))         # pillow end
+        line(img, 44, 44, 44, 84, 3, shade(c, 0.75))
+        rect(img, 28, 84, 100, 92, shade(c, 0.7))
+    return fn
+
+def r_book(cover_c):
+    def fn(img):
+        rect(img, 38, 26, 92, 102, cover_c)
+        rect(img, 42, 30, 88, 98, (240, 232, 210, 255))           # pages
+        line(img, 64, 30, 64, 98, 3, (200, 190, 165, 255))
+        rect(img, 38, 26, 44, 102, shade(cover_c, 0.75))         # spine
+    return fn
+
+def r_rocket(img):
+    rect(img, 58, 40, 70, 96, (225, 225, 228, 255))
+    poly(img, [(58, 40), (64, 22), (70, 40)], (220, 80, 70, 255))
+    poly(img, [(58, 96), (48, 108), (58, 104)], (180, 60, 50, 255))
+    poly(img, [(70, 96), (80, 108), (70, 104)], (180, 60, 50, 255))
+    ellipse(img, 64, 60, 5, 7, (90, 200, 230, 255))
+
+def r_firework_star(c):
+    def fn(img):
+        poly(img, [(64, 24), (72, 54), (102, 62), (74, 70), (82, 100), (64, 78), (46, 100), (54, 70), (26, 62), (56, 54)], c)
+        ellipse(img, 64, 64, 8, 8, shade(c, 1.4))
+    return fn
+
+def r_bottle_plain(img):
+    rect(img, 58, 26, 70, 48, (205, 225, 238, 200))
+    ellipse(img, 64, 76, 23, 25, (205, 225, 238, 200))
+    rect(img, 60, 22, 68, 30, (150, 105, 60, 255))
+
+def r_exp_bottle(img):
+    r_bottle_plain(img)
+    ellipse(img, 64, 80, 17, 16, (120, 220, 120, 220))
+
+def r_wart(img):
+    r_lump((150, 40, 45, 255), 18)(img)
+
+def r_magma_cream(img):
+    ellipse(img, 64, 70, 24, 22, (240, 140, 60, 255))
+    ellipse(img, 58, 62, 8, 7, (255, 200, 120, 255))
+
+SPAWN = {
+    "zombie_spawn_egg": (90, 140, 90), "creeper_spawn_egg": (90, 190, 70), "skeleton_spawn_egg": (210, 210, 205),
+    "spider_spawn_egg": (60, 45, 40), "pig_spawn_egg": (240, 160, 160), "cow_spawn_egg": (140, 100, 65),
+    "chicken_spawn_egg": (240, 240, 235), "sheep_spawn_egg": (225, 225, 220), "enderman_spawn_egg": (30, 25, 35),
+    "blaze_spawn_egg": (240, 200, 60),
+}
+ITEMS.update({f"{n}": (r_spawn_egg((c[0], c[1], c[2], 255)), 10) for n, c in SPAWN.items()})
+ITEMS.update({
+    "minecart": (r_minecart((120, 120, 126, 255)), 60),
+    "chest_minecart": (r_minecart((150, 110, 65, 255), with_block=True), 30),
+    "furnace_minecart": (r_minecart((150, 60, 50, 255), with_block=True), 40),
+    "hopper_minecart": (r_minecart((110, 110, 115, 255), with_block=True), 40),
+    "tnt_minecart": (r_minecart((190, 50, 45, 255), with_block=True), 20),
+    "oak_boat": (r_boat((150, 110, 65, 255)), 20), "spruce_boat": (r_boat((110, 80, 48, 255)), 20),
+    "birch_boat": (r_boat((190, 175, 150, 255)), 20), "jungle_boat": (r_boat((130, 105, 62, 255)), 20),
+    "acacia_boat": (r_boat((160, 110, 60, 255)), 20), "dark_oak_boat": (r_boat((95, 65, 38, 255)), 20),
+    "mangrove_boat": (r_boat((130, 70, 62, 255)), 20), "cherry_boat": (r_boat((200, 160, 148, 255)), 20),
+    "bamboo_raft": (r_boat((215, 190, 100, 255)), 20),
+    "white_bed": (r_bed((200, 60, 55, 255)), 10),
+    "painting": (r_book((150, 110, 65, 255)), 10),
+    "armor_stand": (r_book((190, 190, 195, 255)), 30),
+    "firework_rocket": (r_rocket, 40),
+    "firework_star": (r_firework_star((240, 200, 60, 255)), 40),
+    "book": (r_book((120, 85, 50, 255)), 10),
+    "writable_book": (r_book((110, 75, 45, 255)), 10),
+    "written_book": (r_book((100, 65, 40, 255)), 10),
+    "knowledge_book": (r_book((70, 120, 90, 255)), 40),
+    "ender_chest": (r_book((60, 45, 75, 255)), 50),
+    "shulker_box": (r_book((150, 110, 175, 255)), 40),
+    "glass_bottle": (r_bottle_plain, 60),
+    "experience_bottle": (r_exp_bottle, 60),
+    "fermented_spider_eye": (r_ball((90, 60, 40, 255), 20), 10),
+    "magma_cream": (r_magma_cream, 50),
+    "nether_wart": (r_wart, 10),
+    "nether_brick": (r_ingot((110, 45, 50, 255)), 20),
+    "brick": (r_ingot((150, 82, 62, 255)), 10),
+    "clay_ball": (r_ball((160, 165, 178, 255), 22), 10),
+    "paper": (r_nametag, 10),
+    "bone_meal": (r_ball((235, 230, 215, 255), 20), 10),
+    "ink_sac": (r_ball((30, 30, 34, 255), 18), 10),
+    "glow_ink_sac": (r_ball((90, 230, 170, 255), 18), 60),
+    "spectral_arrow": (r_arrow, 60),
+})
+
 count = 0
 for name, (fn, spec) in ITEMS.items():
     img = canvas()

@@ -4,7 +4,7 @@ Prozedural generiertes HD-Texturpaket für Minecraft Java (1.21.x, `pack_format 
 Vanilla-Texturen sind 16×16 — dieses Pack rendert die Kernblöcke in **256×256 („Full HD")**, 16× schärfer.
 
 ## Inhalt
-- **230 Blöcke** als 256×256-Texturen (inkl. aller 16 Terracotta-/Wolle-/Beton-Farben und weiterer Familien): Stein-Familie (stone, cobblestone, mossy, stone_bricks, deepslate, bricks), Erze (coal/iron/gold/copper/redstone/lapis/diamond/emerald — jeweils als Stone- **und** Deepslate-Variante), Erdböcke (dirt, grass, sand, sandstone, gravel, clay, mud, netherrack, end_stone), Holz (alle 9 Log-/Planks-Arten), sowie obsidian, bedrock, glowstone, snow, ice, packed_ice, terracotta, white_wool, glass, oak_leaves.
+- **261 Blöcke** als 256×256-Texturen (inkl. aller 16 Terracotta-/Wolle-/Beton-Farben und weiterer Familien): Stein-Familie (stone, cobblestone, mossy, stone_bricks, deepslate, bricks), Erze (coal/iron/gold/copper/redstone/lapis/diamond/emerald — jeweils als Stone- **und** Deepslate-Variante), Erdböcke (dirt, grass, sand, sandstone, gravel, clay, mud, netherrack, end_stone), Holz (alle 9 Log-/Planks-Arten), sowie obsidian, bedrock, glowstone, snow, ice, packed_ice, terracotta, white_wool, glass, oak_leaves.
 - **Normal-Maps (`_n.png`) + Specular-Maps (`_s.png`)** für jeden dieser Blöcke → echter Relief-/Tiefeneffekt mit PBR-fähigen Shadern (OptiFine liest sie von Haus aus; Iris-Packs, die Normal/Specular lesen). *Hinweis: das Vibe Shaderpack ist composite-only und liest keine Normal-Maps — dafür brauchst du OptiFine oder einen PBR-Iris-Pack (z. B. BSL).*
 - **3D-Block-Modelle:** `models/block/cube.json` und `cube_bottom_top.json` werden überschrieben mit einem **abgeschrägten Rahmen (Bevel)**: erhabener Rand + zurückgesetztes Zentrum pro Fläche. Dadurch sehen **alle vollen Würfelblöcke 3D** aus (alles, was cube_all/cube_column/cube_bottom_top nutzt — Stein, Erze, dirt, planks, logs, grass …). Treppen, Slabs, Pflanzen, Zaun etc. behalten die Vanilla-Form (sind keine vollen Würfel).
 - Generiert mit `make_textures.py` (pure Python, keine Abhängigkeiten, seeded → reproduzierbar): `python3 make_textures.py`
@@ -27,9 +27,13 @@ Vanilla-Texturen sind 16×16 — dieses Pack rendert die Kernblöcke in **256×2
 - Im Spiel: **Optionen → Resource Packs → Vibe Texturepack** aktivieren → „Done" (+ **F3+T** zum Neuladen). Reihenfolge: oben in der Liste = gewinnt.
 
 ## Items (HD)
-- **146 Items** als 256×256-Sprites (+ `_n`/`_s`): alle 6 Werkzeug-/Rüstungs-Tiers (Holz/Stein/Eisen/Gold/Diamant/Netherite × Schwert/Spitzhacke/Axt/Schaufel/Hoe + Helm/Rüstung/Hose/Stiefel), Materialien (Erze, Ingots, Edelsteine, Redstone, Stäbe, Federn, Knochen …), Food (Apfel, Goldapfel, Brot, Steak, Keks …), Fernkampf/Misc (Bogen, Pfeil, Eimer, Schneeball, Enderauge …)
+- **194 Items** als 256×256-Sprites (+ `_n`/`_s`): alle 6 Werkzeug-/Rüstungs-Tiers (Holz/Stein/Eisen/Gold/Diamant/Netherite × Schwert/Spitzhacke/Axt/Schaufel/Hoe + Helm/Rüstung/Hose/Stiefel), Materialien (Erze, Ingots, Edelsteine, Redstone, Stäbe, Federn, Knochen …), Food (Apfel, Goldapfel, Brot, Steak, Keks …), Fernkampf/Misc (Bogen, Pfeil, Eimer, Schneeball, Enderauge …)
 - prozedural gezeichnet + 45°-Vanilla-Diagonale, generiert mit `make_items.py`
 - Item-Modelle nicht nötig: Vanilla referenziert ohnehin `item/<name>`
+
+## Ruestungs-Layer (getragene Ruestung, HD)
+- `textures/models/armor/<material>_layer_1.png` + `_layer_2.png` in **256×128** (Vanilla 64×32 → 4× HD)
+  für leather, chainmail, iron, golden, diamond, netherite — `make_armor.py`
 
 ## GUI (Inventar & Truhe)
 - `textures/gui/container/inventory.png` (256×256) — dunkles Panel + Inset-Slots, Vanilla-Slot-Layout beibehalten
