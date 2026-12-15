@@ -97,16 +97,27 @@ Iris-Variante (GLSL 150): `shaders/program/composite{,1..8}.{json,vsh,fsh}`
 Legacy OptiFine (GLSL 120): `shaders/composite{,1..8}.{vsh,fsh}`
 Gemeinsame Helfer: `shaders/lib/common.glsl` (GLSL 150 nutzt `#define texture2D texture`).
 
-## Installation (Iris)
+## Installation (Iris / OptiFine)
 
-1. [Iris Shaders](https://irisshaders.dev/) installieren (Fabric/Quilt/NeoForge).
-2. Diesen Ordner zippen — `shaders/`, `pack.png`, `README.md`, `LICENSE` auf oberster Ebene.
-3. zip nach `.minecraft/shaderpacks/` verschieben.
-4. Im Spiel: **Optionen → Video-Einstellungen → Shaderpacks → Vibe Shaderpack**.
-5. Anpassen: **Shaderpack-Einstellungen → VIBE → RAYTRACE** (`Path Tracing` aus = 0,
-   auf schwächeren PCs GI/AO runterdrehen).
+**Wichtig:** `shaders/` muss an der **Wurzel** des Shaderpacks liegen. Der „Download ZIP"-Button
+von GitHub packt alles in einen Extra-Ordner (`Shader-2-main/`) — das erkennt Minecraft/Iris **nicht**.
 
-Für **OptiFine ≤ 1.16.5** genügt die zip in `.minecraft/shaderpacks/` + „Shaders"-Menü.
+1. [Iris Shaders](https://irisshaders.dev/) installieren (Fabric/Quilt/NeoForge) — oder OptiFine ≤ 1.16.5.
+2. **Einfachste Variante:** oben im Repo die fertige **`vibe-shaderpack.zip`** anklicken und als Raw-Datei
+   herunterladen (`shaders/` liegt an der Zip-Wurzel) → zip **unverändert** nach `.minecraft/shaderpacks/` verschieben.
+   **Alternative:** „Code → Download ZIP" entpacken → den inneren Ordner (`Shader-2-main`) nach
+   `.minecraft/shaderpacks/` legen (Ordner-Form geht auch) und z. B. in `VibeShaderpack` umbenennen.
+   Niemals doppelt entpacken — `shaderpacks/X/X/shaders` wird nicht erkannt.
+3. Im Spiel: **Optionen → Video-Einstellungen → Shader Packs → „Vibe Shaderpack"** auswählen (Apply/Done).
+4. Anpassen: **Shaderpack-Einstellungen** → Profil-Button oben links (Sehr niedrig … Ultra) oder einzeln
+   unter **VIBE → BLOOM / COLOR / RAYTRACE / WORLD / FX** (47 Slider).
+
+### Troubleshooting („lädt nicht")
+- Pack erscheint **nicht in der Liste** → falscher Ordner (`shaderpacks/`, nicht `mods/` oder `resourcepacks/`)
+  oder Zip-Struktur falsch (siehe oben: `shaders/` an der Wurzel).
+- Pack erscheint, aber **Fehler beim Auswählen** → Iris schreibt die Shader-Fehler nach `logs/latest.log`
+  (bzw. `logs/debug.log`) — die Fehlerzeilen bitte schicken, dann wird gefixt.
+- Iris nutzt `shaders/program/` (GLSL 150 + JSON), Legacy-OptiFine ≤ 1.16.5 die GLSL-120-Dateien direkt in `shaders/`.
 
 ## Presets (Profile): Very Low bis Ultra
 
