@@ -1,0 +1,12 @@
+[package]
+name = "vibe-gen"
+version = "0.1.0"
+edition = "2021"
+description = "Vibe Texturepack generator (Rust): 4K upscale + detail noise for all PNGs"
+
+[dependencies]
+image = "0.25"
+png = "0.17"
+
+[profile.release]
+opt-level = 3
