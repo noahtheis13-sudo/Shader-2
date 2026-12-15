@@ -25,6 +25,10 @@ Vanilla-Texturen sind 16×16 — dieses Pack rendert die Kernblöcke in **256×2
 - **Aktivierung:** beide zips in `.minecraft/resourcepacks/`, dabei das **4K-Pack in der Liste OBEN** über das Basis-Pack → F3+T
 - Generiert mit `make_4k.py` (Pillow/numpy)
 
+> **Version:** `pack.mcmeta` ist auf **26.3** eingestellt (`pack_format 97` + `min/max_format 34–97`),
+> auf 26.3 erscheint das Pack also **ohne Warnung**. Aeltere Versionen (1.21.x–26.2) werden ueber den
+> Format-Bereich ebenfalls aktzeptiert; ≤ 1.20.1 nur mit Warnung (HUD-Sprites brauchen 1.20.2+, Bossbar-Legacy `bars.png` deckt ≤ 1.20.1 ab).
+
 ## Installation
 ⚠️ **Resourcepack, nicht Shaderpack!** Zip **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`!).
 - **Variante A (zip):** oben im Repo **`vibe-texturepack.zip`** anklicken → Raw-Datei laden → unverändert nach `.minecraft/resourcepacks/`.

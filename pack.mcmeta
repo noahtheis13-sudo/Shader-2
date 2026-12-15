@@ -1,6 +1,12 @@
 {
   "pack": {
-    "pack_format": 34,
-    "description": "Vibe Texturepack - 256x256 HD textures, normal/specular maps, 3D beveled blocks"
+    "pack_format": 97,
+    "min_format": 34,
+    "max_format": 97,
+    "supported_formats": {
+      "min_inclusive": 34,
+      "max_inclusive": 97
+    },
+    "description": "Vibe Texturepack - 256x256 HD Bloecke/Items/Mobs, 3D-Bloecke, GUI, Bossbars, HUD (26.3-kompatibel)"
   }
 }
