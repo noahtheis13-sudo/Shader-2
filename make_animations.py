@@ -126,22 +126,23 @@ def gen_lava(size, phase, flow, seed):
     a = np.full((size, size), 255.0)
     return np.stack([r, g, b, a], -1) / 255.0
 
-def gen_fire(size, i, n, seed, variant=0):
+def gen_fire(size, i, n, seed, variant=0, low_h=1.05, color=(255, 150, 30)):
+    """Feuer-Frame. Y=0 unten (Vanilla-Orientierung). low_h<1 -> 'Low Fire' (flammt nur unten)."""
     ph = i / n * 2 * math.pi
     n1 = fbm(size, seed, 4, 6)
     n2 = fbm(size, seed + 3, 3, 16)
     x = (np.arange(size) / size - 0.5) * 2
-    y = np.arange(size) / size          # 0 unten .. 1 oben
+    y = 1.0 - np.arange(size) / size    # Y=0 unten .. 1 oben (Bildzeile unten = letzter Index)
     X, Y = np.meshgrid(x, y)
     wob = (n1 - 0.5) * (0.9 + Y * 0.9) + 0.15 * np.sin(ph + Y * 5)
     width = (0.75 - Y * 0.55) * (1.0 - 0.25 * variant)
-    shape = ss((width - np.abs(X + wob)) * 6) * ss((1.05 - Y) * 2.2) * (0.6 + 0.6 * n2)
+    shape = ss((width - np.abs(X + wob)) * 6) * ss((low_h - Y) * 8.0) * (0.6 + 0.6 * n2)
     t = np.clip(Y + (n1 - 0.5) * 0.7, 0, 1)      # 0 unten -> 1 oben
-    r = 255 * np.ones_like(t)
-    g = np.clip(255 - t * 200 + 90 * (1 - t), 0, 255)
-    b = np.clip(120 * (1 - t) ** 3, 0, 255)
+    r = 255 * (1 - t * 0.2)
+    g = color[1] * (1 - t) + 255 * (1 - t) ** 2 * 0.9
+    b = color[2] * (1 - t) ** 2
     a = shape * (255 if variant == 0 else 210)
-    return np.stack([r, g, b, a], -1) / 255.0
+    return np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255), a], -1) / 255.0
 
 def gen_portal(size, i, n, seed):
     ph = i / n * 2 * math.pi
@@ -468,8 +469,10 @@ def main():
         ("water_flow", 8, 2, True, lambda s, i, n: gen_water(s, i / n * 2 * math.pi, True, 23)),
         ("lava_still", 10, 3, True, lambda s, i, n: gen_lava(s, i / n * 2 * math.pi, False, 31)),
         ("lava_flow", 10, 3, True, lambda s, i, n: gen_lava(s, i / n * 2 * math.pi, True, 47)),
-        ("fire_0", 16, 1, False, lambda s, i, n: gen_fire(s, i, n, 51, 0)),
-        ("fire_1", 16, 1, False, lambda s, i, n: gen_fire(s, i, n, 67, 1)),
+        ("fire_0", 16, 1, False, lambda s, i, n: gen_fire(s, i, n, 51, 0, low_h=0.55)),
+        ("fire_1", 16, 1, False, lambda s, i, n: gen_fire(s, i, n, 67, 1, low_h=0.55)),
+        ("soul_fire_0", 16, 1, False, lambda s, i, n: gen_fire(s, i, n, 83, 0, low_h=0.50, color=(90, 220, 255))),
+        ("soul_fire_1", 16, 1, False, lambda s, i, n: gen_fire(s, i, n, 97, 1, low_h=0.50, color=(90, 220, 255))),
         ("nether_portal", 12, 2, True, lambda s, i, n: gen_portal(s, i, n, 71)),
         ("kelp", 8, 2, True, lambda s, i, n: gen_kelp(s, i, n, 83)),
         ("kelp_plant", 8, 2, True, lambda s, i, n: gen_kelp(s, i, n, 89)),

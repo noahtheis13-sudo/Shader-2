@@ -70,3 +70,4 @@ ghast_tear magma_cream spider_eye rotten_flesh
 bow arrow spectral_arrow shield fishing_rod crossbow firework_rocket fire_charge
 water_bucket lava_bucket bucket milk_bucket flint_and_steel clock compass elytra trident totem_of_undying
 potion splash_potion lingering_potion name_tag saddle armor_stand painting book writable_book knowledge_book paper
+mace

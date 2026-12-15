@@ -36,7 +36,7 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 ## Installation
 ⚠️ **Resourcepack, nicht Shaderpack!** Zip **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`!).
 - **Variante A (fertige Zips, alle aktivieren):** das Pack liegt als **Teil-Zips** im Repo (GitHub begrenzt einzelne Dateien auf 100 MB, deshalb 3 Teile mit eindeutigen Dateipfaden — im Spiel einfach **alle 3 in der Liste aktivieren**, Reihenfolge egal):
-  - `vibe-4k-teil1.zip` (~88 MB) · `vibe-4k-teil2.zip` (~88 MB) · `vibe-4k-teil3.zip` (~72 MB)
+  - `vibe-4k-teil1.zip` (~88 MB) · `vibe-4k-teil2.zip` (~88 MB) · `vibe-4k-teil3.zip` (~82 MB)
 
   anklicken → „Raw"/Download → alle 3 **unverändert** nach `.minecraft/resourcepacks/` legen.
 - **Variante B (ganzes Repo als ein Pack):** „Code → Download ZIP" bzw. `git clone https://github.com/noahtheis13-sudo/Shader-2.git` → der Repo-Root IST bereits das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel, ~166 MB) → nach `.minecraft/resourcepacks/` verschieben und z. B. in `VibeTexturepack` umbenennen.
@@ -67,6 +67,14 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 - `textures/gui/container/inventory.png` (**1024×1024**) — dunkles Panel + Inset-Slots, Vanilla-Slot-Layout beibehalten
 - `generic_54.png` (Doppeltruhe), `dispenser.png`, `crafting_table.png`, `furnace.png` (mit Flamme/Pfeil), `hopper.png` — alles im selben dunklen Stil
 - generiert via `make_gui.py`
+
+## PvP-„Low“-Features (Low Fire / Low Totem + Totem-Pop / Low Mace / Low Shield)
+- **Low Fire:** `fire_0`/`fire_1` (neu auch `soul_fire_0`/`soul_fire_1`) sind animierte 4K-Streifen, bei denen die Flammen nur die **unteren ~55 %** des Frames füllen (oben transparent) — gilt für Block-Feuer UND den „brennt“-Bildschirm-Overlay. Soul Fire in Cyan, ebenfalls low.
+- **Low Totem:** `models/item/totem_of_undying.json` skaliert das Totem-Icon im Inventar/Hotbar auf 72 %.
+- **Totem-Pop klein:** `particles/totem_of_undying.json` zeigt auf eigene `particle/totem_pop_0..7.png` (kleiner gold-grüner Funke, 256²) — der Endstab-Partikel (vanilla `glitter_*`) bleibt unangetastet.
+- **Low Mace:** neue 4K-Textur `item/mace.png` (+ `_n`/`_s`, in `priority-4k.txt`) + `models/item/mace.json` mit kleinerem GUI-/Hand-Display (Parent bleibt `item/handheld_mace`, Animationen bleiben erhalten).
+- **Low Shield:** `models/item/shield.json` + `shield_blocking.json` — Vanilla-Display übernommen, aber **Erste-Person tiefer und kleiner** (weniger Sicht-blockade beim Blocken). Schild-Textur war bereits 4K.
+- Erzeugt mit `make_pvp_low.py` (Low Fire/Soul Fire in `make_animations.py` via `low_h`).
 
 ## Auflösungs-Stufen: 4K für die Meistbenutzten, HD (256²) für den Rest
 - **4K (1024×1024):** alle Texturen, deren Name in **`priority-4k.txt`** steht (Stein/Erde, alle Erze, Holz, Wolle/Terracotta/Beton/Glas-Farben, Quarz, Lichtquellen, wichtigste Items wie Werkzeuge/Rüstungen/Essen/Rohstoffe) — plus **alle Animationen** (Streifen bleiben immer 4K) und Entities/GUI/HUD/Rüstung.
