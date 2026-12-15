@@ -20,6 +20,11 @@ Vanilla-Texturen sind 16×16 — dieses Pack rendert die Kernblöcke in **256×2
 - Legacy ≤ 1.20.1: `assets/minecraft/textures/gui/bars.png` (256×256-Atlas, weiß → getönt) ebenfalls neu.
 - Generiert mit `make_bossbars.py`.
 
+## 4K-Overlay (1024×1024)
+- Extra-Pack `vibe-texturepack-4k/` (zip: **`vibe-texturepack-4k.zip`** oben im Repo): **69 wichtigste Blöcke + 41 Items in 1024×1024** (Basis 256er bicubic-hochskaliert + Detail-Noise + Unsharp; `_n`/`_s` ebenfalls 1024)
+- **Aktivierung:** beide zips in `.minecraft/resourcepacks/`, dabei das **4K-Pack in der Liste OBEN** über das Basis-Pack → F3+T
+- Generiert mit `make_4k.py` (Pillow/numpy)
+
 ## Installation
 ⚠️ **Resourcepack, nicht Shaderpack!** Zip **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`!).
 - **Variante A (zip):** oben im Repo **`vibe-texturepack.zip`** anklicken → Raw-Datei laden → unverändert nach `.minecraft/resourcepacks/`.
