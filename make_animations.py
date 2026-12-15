@@ -239,6 +239,72 @@ def new_lantern_base(size, seed, frame_col, core_col):
     a = np.full((size, size), 255.0)
     return np.stack([r, g, b, a], -1) / 255.0
 
+def gen_furnace_on(size, i, n, seed, base=(110, 108, 105), fire=(255, 130, 40)):
+    """Ofen-Front im An-Zustand: dunkles Fenster mit animiertem Feuer-Gluehen."""
+    ph = i / n * 2 * math.pi
+    img = np.zeros((size, size, 4), np.float32)
+    n1 = fbm(size, seed, 4, 6)
+    f = 1 + (n1 - 0.5) * 0.2
+    img[..., 0] = base[0] / 255 * f; img[..., 1] = base[1] / 255 * f; img[..., 2] = base[2] / 255 * f
+    img[..., 3] = 1.0
+    # Rahmen
+    edge = np.zeros((size, size), bool)
+    edge[:6, :] = edge[-6:, :] = edge[:, :6] = edge[:, -6:] = True
+    img[..., :3] = np.where(edge[..., None], 0.25, img[..., :3])
+    # Fenster
+    x0, y0, x1, y1 = int(size*0.34), int(size*0.47), int(size*0.66), int(size*0.78)
+    img[y0:y1, x0:x1, :3] = 0.06
+    g = fbm(size, seed + 8, 4, 8)
+    glow = ss((g - 0.38 - 0.1 * math.sin(ph)) * 4) * (0.7 + 0.3 * math.sin(ph * 2))
+    gw = glow[y0:y1, x0:x1]
+    img[y0:y1, x0:x1, 0] = 0.95 * gw + 0.18
+    img[y0:y1, x0:x1, 1] = 0.5 * gw + 0.08
+    img[y0:y1, x0:x1, 2] = 0.12 * gw + 0.04
+    return img
+
+def gen_redstone_dust(size, i, n, seed, mode="line0"):
+    """Redstone-Dust animiert: line0 waagerecht, line1 senkrecht, overlay flaechig, dot Punkt."""
+    ph = i / n * 2 * math.pi
+    img = np.zeros((size, size, 4), np.float32)
+    x = np.arange(size) / size
+    X, Y = np.meshgrid(x, x)
+    n1 = fbm(size, seed, 3, 12)
+    pulse = 0.75 + 0.25 * math.sin(ph)
+    if mode == "line0":
+        m = np.abs(Y - 0.5) < 0.06
+    elif mode == "line1":
+        m = np.abs(X - 0.5) < 0.06
+    elif mode == "dot":
+        m = np.sqrt((X - 0.5) ** 2 + (Y - 0.5) ** 2) < 0.12
+    else:  # overlay
+        m = np.ones_like(X, bool)
+    m = m & (n1 > 0.25)
+    r = (1.0 * pulse + 0.2) * m
+    g = (0.15 * pulse) * m
+    b = (0.08 * pulse) * m
+    img[..., 0] = np.clip(r, 0, 1); img[..., 1] = np.clip(g, 0, 1); img[..., 2] = np.clip(b, 0, 1)
+    img[..., 3] = np.where(m, 0.9, 0.0)
+    return img
+
+def gen_campfire_log(size, i, n, seed, glow_color=(255, 140, 40)):
+    """Lagerfeuer-Log mit pulsierender Glut."""
+    ph = i / n * 2 * math.pi
+    img = np.zeros((size, size, 4), np.float32)
+    n1 = fbm(size, seed, 4, 6)
+    f = 1 + (n1 - 0.5) * 0.25
+    img[..., 0] = 0.42 * f; img[..., 1] = 0.28 * f; img[..., 2] = 0.16 * f
+    img[..., 3] = 1.0
+    # Glut an den Enden
+    x = np.arange(size) / size
+    X, Y = np.meshgrid(x, x)
+    ends = (np.sqrt((X - 0.12) ** 2 + (Y - 0.5) ** 2) < 0.16) | (np.sqrt((X - 0.88) ** 2 + (Y - 0.5) ** 2) < 0.16)
+    pulse = 0.6 + 0.4 * math.sin(ph)
+    g = glow_color
+    img[..., 0] = np.where(ends, g[0] / 255 * pulse + 0.1, img[..., 0])
+    img[..., 1] = np.where(ends, g[1] / 255 * pulse * 0.6 + 0.05, img[..., 1])
+    img[..., 2] = np.where(ends, g[2] / 255 * pulse * 0.3 + 0.03, img[..., 2])
+    return img
+
 # ------------------------------------------------------- item generators ----
 def gen_pearl(size, i, n, seed=11):
     """Enderperle: dunkle Kugel mit rotierendem gruen-lila Swirl + Glanz."""
@@ -518,6 +584,17 @@ def main():
         ("fire_1", 16, 1, False, lambda s, i, n: gen_fire(s, i, n, 67, 1, low_h=0.55)),
         ("soul_fire_0", 16, 1, False, lambda s, i, n: gen_fire(s, i, n, 83, 0, low_h=0.50, color=(90, 220, 255))),
         ("soul_fire_1", 16, 1, False, lambda s, i, n: gen_fire(s, i, n, 97, 1, low_h=0.50, color=(90, 220, 255))),
+        ("furnace_front_on", 8, 2, True, lambda s, i, n: gen_furnace_on(s, i, n, 61)),
+        ("blast_furnace_front_on", 8, 2, True, lambda s, i, n: gen_furnace_on(s, i, n, 62, base=(60, 60, 66), fire=(255, 170, 60))),
+        ("smoker_front_on", 8, 2, True, lambda s, i, n: gen_furnace_on(s, i, n, 63, base=(95, 80, 60), fire=(255, 200, 120))),
+        ("campfire_fire", 10, 1, False, lambda s, i, n: gen_fire(s, i, n, 64, 0, low_h=0.85, color=(255, 160, 40))),
+        ("soul_campfire_fire", 10, 1, False, lambda s, i, n: gen_fire(s, i, n, 65, 0, low_h=0.85, color=(90, 220, 255))),
+        ("campfire_log_lit", 6, 2, True, lambda s, i, n: gen_campfire_log(s, i, n, 66)),
+        ("soul_campfire_log_lit", 6, 2, True, lambda s, i, n: gen_campfire_log(s, i, n, 67, glow_color=(90, 220, 255))),
+        ("redstone_dust_line0", 6, 2, True, lambda s, i, n: gen_redstone_dust(s, i, n, 68, "line0")),
+        ("redstone_dust_line1", 6, 2, True, lambda s, i, n: gen_redstone_dust(s, i, n, 69, "line1")),
+        ("redstone_dust_overlay", 6, 2, True, lambda s, i, n: gen_redstone_dust(s, i, n, 70, "overlay")),
+        ("redstone_dust_dot", 6, 2, True, lambda s, i, n: gen_redstone_dust(s, i, n, 71, "dot")),
         ("nether_portal", 12, 2, True, lambda s, i, n: gen_portal(s, i, n, 71)),
         ("kelp", 8, 2, True, lambda s, i, n: gen_kelp(s, i, n, 83)),
         ("kelp_plant", 8, 2, True, lambda s, i, n: gen_kelp(s, i, n, 89)),

@@ -35,10 +35,10 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 
 ## Installation
 ⚠️ **Resourcepack, nicht Shaderpack!** Zip **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`!).
-- **Variante A (fertige Zips, alle aktivieren):** das Pack liegt als **Teil-Zips** im Repo (GitHub begrenzt einzelne Dateien auf 100 MB, deshalb 3 Teile mit eindeutigen Dateipfaden — im Spiel einfach **alle 3 in der Liste aktivieren**, Reihenfolge egal):
-  - `vibe-4k-teil1.zip` (~94 MB) · `vibe-4k-teil2.zip` (~94 MB) · `vibe-4k-teil3.zip` (~80 MB)
+- **Variante A (fertige Zips, alle aktivieren):** das Pack liegt als **Teil-Zips** im Repo (GitHub begrenzt einzelne Dateien auf 100 MB, deshalb 5 Teile mit eindeutigen Dateipfaden — im Spiel einfach **alle 5 in der Liste aktivieren**, Reihenfolge egal):
+  - `vibe-4k-teil1.zip` … `vibe-4k-teil5.zip` (je ~91–94 MB)
 
-  anklicken → „Raw"/Download → alle 3 **unverändert** nach `.minecraft/resourcepacks/` legen.
+  anklicken → „Raw"/Download → alle 5 **unverändert** nach `.minecraft/resourcepacks/` legen.
 - **Variante B (ganzes Repo als ein Pack):** „Code → Download ZIP" bzw. `git clone https://github.com/noahtheis13-sudo/Shader-2.git` → der Repo-Root IST bereits das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel, ~166 MB) → nach `.minecraft/resourcepacks/` verschieben und z. B. in `VibeTexturepack` umbenennen.
 - Im Spiel: **Optionen → Resource Packs → Vibe Texturepack** (bzw. alle 3 Teil-Packs) aktivieren → „Done" (+ **F3+T** zum Neuladen).
 
@@ -68,6 +68,13 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 - `generic_54.png` (Doppeltruhe), `dispenser.png`, `crafting_table.png`, `furnace.png` (mit Flamme/Pfeil), `hopper.png` — alles im selben dunklen Stil
 - generiert via `make_gui.py`
 
+## Erweiterungsrunde (`make_more.py`) — viele neue Blöcke, Items, GUIs, Animationen
+- **~195 neue Blöcke** (je + `_n`/`_s`): Mineralblöcke (Diamant/Emrald/Gold/Eisen/Lapis/Kohle/Rohmetalle/Redstone/Netherite), Nether-Erze, Ancient Debris, **Glasierte Terracotta ×16**, Prismarine-Familie, **Shulker-Boxen ×17**, 5 Korallenblöcke, Maschinen (Ofen/Hochofen/Smoker/Dispenser/Dropper/Observer/Piston/Hopper/Verzauberungstisch/Beacon/Amboss/Kessel/Braustand/Lectern/Kartographie/Fletching/Schmiedetisch/Schleifstein/Webstuhl/Steinmetz/Campfire), Redstone (Redstone-Block, Torches, Hebel, Repeater, Komparator, alle Schienen), End-Portal-Rahmen, Zielblock, Drachenei, Spawner, Honigblock, Leitern, Cobweb, Chiseled-*, Resin/Sulfur/Cinnabar (26.x), uvm.
+- **+41 animierte Streifen:** Ofen-Fronten „an“ glühen animiert (`furnace_front_on`, `blast_furnace_front_on`, `smoker_front_on`), Campfire-Fire/Log, **Redstone-Dust** (line0/line1/overlay/dot pulsiert), und **30 swayende Pflanzen/Blumen** (Löwenzahn, Mohn, Tulpen, Gräser, Farne, …) als 8-Frame-Wind-Sway in 4K.
+- **~86 neue Items** (+ `_n`/`_s`): Rohmetalle, Nuggets, Glowstone Dust, Zucker, Weizen, Samen, Kupfer-Werkzeuge/Rüstung/Speer, alle Speere (Holz→Netherite), Schere, Spyglass, Bürste, 16 Farbstoffe uvm.
+- **17 neue GUI-Screens** (4K, dunkles Panel wie Inventar): Verzauberung, Amboss, Beacon, Braustand, Villager-Handel, Shulker-Box, Blast Furnace, Smoker, Kartographie, Schleifstein, Webstuhl, Steinmetz, Crafter, Gamemode-Switcher, Pferd, Nautilus.
+- Alles prozedural via `make_more.py` (seeded); neue Priority-Namen automatisch in `priority-4k.txt`.
+
 ## PvP-„Low“-Features (Low Fire / Low Totem + Totem-Pop / Low Mace / Low Shield)
 - **Low Fire:** `fire_0`/`fire_1` (neu auch `soul_fire_0`/`soul_fire_1`) sind animierte 4K-Streifen, bei denen die Flammen nur die **unteren ~55 %** des Frames füllen (oben transparent) — gilt für Block-Feuer UND den „brennt“-Bildschirm-Overlay. Soul Fire in Cyan, ebenfalls low.
 - **Low Totem:** `models/item/totem_of_undying.json` skaliert das Totem-Icon im Inventar/Hotbar auf 72 %.
@@ -95,4 +102,4 @@ Animiert über vertikale Frame-Streifen (`X.png` = N Frames à 1024²/256² übe
 - Texturen: 1024×1024 RGBA PNG. Prozedurale Rezepte (Value-Noise/fBm, Risse, Adern, Ziegelmuster, Jahresringe, Erz-Adern) + eingebackenes Bevel (Lichtkante oben/links, Schattenkante unten/rechts), Basis bei 256×256 gezeichnet und dann per Rust-Generator (Lanczos3 ×4 + Detail-Noise) auf 4K gebracht.
 - Normal-Maps per Sobel aus der Höhenkarte, Specular-Maps (Erze/glänzend heller).
 - Modelle: 31 Elemente pro Würfel (1 innerer Kern + 6 Flächen × (4 Rahmenbalken + 1 zurückgesetzte Platte)), komplett innerhalb 0..16 → kein Z-Fighting mit Nachbarblöcken; `cullface` bleibt gesetzt, angrenzende feste Blöcke verdecken die Seitenflächen korrekt.
-- Pack-Größe: 1830 PNGs (950 in 4K / 402 in HD 256², davon 55 Animations-Streifen + 229 Partikel-Frames) + 55 `.mcmeta` + pack.png (512×512), zusammen ~248 MB. Fertige Zips: **`vibe-4k-teil1.zip` … `vibe-4k-teil3.zip`** im Repo (je < 100 MB, alle 3 aktivieren) — oder das ganze Repo als ein Pack (siehe Installation).
+- Pack-Größe: 2747 Dateien (~467 MB): 1420 Blöcke (1111 in 4K / 309 in HD 256²), 745 Items (415 in 4K / 330 in HD), 100 Animations-Streifen + `.mcmeta`, 229 Partikel-Frames, 23 GUI-Screens (4K), Mobs/Armor/HUD (4K). Fertige Zips: **`vibe-4k-teil1.zip` … `vibe-4k-teil5.zip`** (je < 100 MB, alle 5 aktivieren) — oder das ganze Repo als ein Pack (siehe Installation).
