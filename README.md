@@ -31,6 +31,11 @@ Vanilla-Texturen sind 16×16 — dieses Pack rendert die Kernblöcke in **256×2
 - prozedural gezeichnet + 45°-Vanilla-Diagonale, generiert mit `make_items.py`
 - Item-Modelle nicht nötig: Vanilla referenziert ohnehin `item/<name>`
 
+## Mobs / Entities (HD)
+- **31 Mobs** als 4× HD (64×32 → 256×128, 64×64 → 256×256) unter `textures/entity/` (flach + Gruppen-Unterordner, doppelt schadet nicht):
+  Pig, Cow, Sheep, Chicken, Creeper, Zombie, Husk, Drowned, Skeleton, Stray, Wither-Skeleton, Spider, Cave-Spider, Enderman, Endermite, Silverfish, Slime, Magma-Cube, Blaze, Ghast, Witch, Villager, Wolf, Ocelot, Cat, Parrot, Bee, Bat, Phantom, Guardian, Wither
+- Strategie: Grundfarbe + Noise auf der ganzen Sheet (UV-sicher), Gesicht in die Vanilla-Kopf-Front-Region — `make_entities.py`
+
 ## HUD (Herzen / Ruestung / Essen / Hotbar) — HD, nur 1.20.2+
 - `textures/gui/sprites/hud/heart/*.png` — **alle Herz-Varianten** als 36×36 (4× HD; Vanilla 9×9):
   normal/hardcore/vergiftet/withered/gefroren/absorbierend/vehicle × voll/halb/container × blinken
