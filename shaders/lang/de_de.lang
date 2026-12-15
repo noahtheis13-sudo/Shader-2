@@ -1,0 +1,14 @@
+# Vibe Shaderpack - Deutsche Beschriftungen (Profile)
+profile.VERY_LOW=Sehr niedrig
+profile.VERY_LOW.comment=Sehr niedrig - laeuft auf jedem PC. Path Tracing, Godrays, Wolken und 3D-Bloecke aus, alle Staerken reduziert.
+profile.LOW=Niedrig
+profile.LOW.comment=Niedrig - leichtgewichtig. Path Tracing und Godrays aus, dezente Effekte.
+profile.MEDIUM=Mittel
+profile.MEDIUM.comment=Mittel - Standard-Werte des Packs. Gutes Gleichgewicht aus Qualitaet und Performance.
+profile.HIGH=Hoch
+profile.HIGH.comment=Hoch - staerkere GI, Reflektionen, Godrays und DoF aktiv.
+profile.VERYHIGH=Sehr hoch
+profile.VERYHIGH.comment=Sehr hoch - maximale Qualitaet, braucht eine starke GPU.
+profile.ULTRA=Ultra
+profile.ULTRA.comment=Ultra - alles auf Maximum. Nur fuer High-End-PCs / Screenshots.
+profile.comment=Sehr niedrig / Niedrig - alter Laptop. Mittel - Standard. Hoch / Sehr hoch / Ultra - starke GPU. Eigene Aenderungen zeigen "Custom".

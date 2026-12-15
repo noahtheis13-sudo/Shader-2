@@ -1,0 +1,9 @@
+{
+    "vertex": "composite4.vsh",
+    "fragment": "composite4.fsh",
+    "blend": {
+        "func": "add",
+        "srcrgb": "one",
+        "dstrgb": "zero"
+    }
+}

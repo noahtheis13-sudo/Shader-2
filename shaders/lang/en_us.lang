@@ -1,0 +1,14 @@
+# Vibe Shaderpack - English labels (profiles)
+profile.VERY_LOW=Very Low
+profile.VERY_LOW.comment=Very Low - runs on any PC. Path tracing, godrays, clouds and 3D blocks off, all strengths reduced.
+profile.LOW=Low
+profile.LOW.comment=Low - lightweight. Path tracing and godrays off, subtle effects.
+profile.MEDIUM=Medium
+profile.MEDIUM.comment=Medium - the pack's default values. Good quality/performance balance.
+profile.HIGH=High
+profile.HIGH.comment=High - stronger GI, reflections, godrays and DoF enabled.
+profile.VERYHIGH=Very High
+profile.VERYHIGH.comment=Very High - maximum quality, needs a strong GPU.
+profile.ULTRA=Ultra
+profile.ULTRA.comment=Ultra - everything maxed out. For high-end PCs / screenshots only.
+profile.comment=Very Low / Low - old laptop. Medium - default. High / Very High / Ultra - strong GPU. Manual changes show "Custom".
