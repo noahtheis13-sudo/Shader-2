@@ -35,10 +35,10 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 
 ## Installation
 ⚠️ **Resourcepack, nicht Shaderpack!** Zip **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`!).
-- **Variante A (fertige Zips, alle aktivieren):** das 4K-Pack liegt als **Teil-Zips** im Repo (GitHub begrenzt einzelne Dateien auf 100 MB, deshalb 4 Teile mit eindeutigen Dateipfaden — im Spiel einfach **alle 4 in der Liste aktivieren**, Reihenfolge egal):
-  - `vibe-4k-teil1.zip` (~88 MB) · `vibe-4k-teil2.zip` (~88 MB) · `vibe-4k-teil3.zip` (~88 MB) · `vibe-4k-teil4.zip` (~21 MB)
+- **Variante A (fertige Zips, alle aktivieren):** das Pack liegt als **Teil-Zips** im Repo (GitHub begrenzt einzelne Dateien auf 100 MB, deshalb 3 Teile mit eindeutigen Dateipfaden — im Spiel einfach **alle 3 in der Liste aktivieren**, Reihenfolge egal):
+  - `vibe-4k-teil1.zip` (~88 MB) · `vibe-4k-teil2.zip` (~88 MB) · `vibe-4k-teil3.zip` (~72 MB)
 
-  anklicken → „Raw"/Download → alle 4 **unverändert** nach `.minecraft/resourcepacks/` legen.
+  anklicken → „Raw"/Download → alle 3 **unverändert** nach `.minecraft/resourcepacks/` legen.
 - **Variante B (ganzes Repo als ein Pack):** „Code → Download ZIP" bzw. `git clone https://github.com/noahtheis13-sudo/Shader-2.git` → der Repo-Root IST bereits das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel, ~166 MB) → nach `.minecraft/resourcepacks/` verschieben und z. B. in `VibeTexturepack` umbenennen.
 - Im Spiel: **Optionen → Resource Packs → Vibe Texturepack** (bzw. alle 3 Teil-Packs) aktivieren → „Done" (+ **F3+T** zum Neuladen).
 
@@ -68,6 +68,11 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 - `generic_54.png` (Doppeltruhe), `dispenser.png`, `crafting_table.png`, `furnace.png` (mit Flamme/Pfeil), `hopper.png` — alles im selben dunklen Stil
 - generiert via `make_gui.py`
 
+## Auflösungs-Stufen: 4K für die Meistbenutzten, HD (256²) für den Rest
+- **4K (1024×1024):** alle Texturen, deren Name in **`priority-4k.txt`** steht (Stein/Erde, alle Erze, Holz, Wolle/Terracotta/Beton/Glas-Farben, Quarz, Lichtquellen, wichtigste Items wie Werkzeuge/Rüstungen/Essen/Rohstoffe) — plus **alle Animationen** (Streifen bleiben immer 4K) und Entities/GUI/HUD/Rüstung.
+- **HD (256×256):** der Rest in `block/`/`item/` (z. B. TNT, Composter, Spawn-Eggs, Boote, Musik-Discs, seltene Deko-Blöcke) — Spart ~37 MB und VRAM, sieht bei den seltenen Sachen niemand.
+- Umschalten selbst gemacht mit dem Rust-Generator: `./generator/target/release/vibe-gen hd assets priority-4k.txt` (Runter auf HD) bzw. `... 4k assets` (wieder hoch — animierte Streifen werden dabei automatisch übersprungen). Namen in `priority-4k.txt` einfach ergänzen/löschen, um die Stufe zu wechseln.
+
 ## Animationen (alles außer Entities — `textures/entity/` bleibt unangetastet)
 Animiert über vertikale Frame-Streifen (`X.png` = N Frames à 1024²/256² übereinander) + `X.png.mcmeta` (`{"animation":{"frametime":N,"interpolate":true}}`). Erzeugt mit `make_animations.py` (seeded, reproduzierbar). **55 animierte Texturen + 229 nummerierte Partikel-Frames:**
 - **Flüssigkeiten:** `water_still`/`water_flow` (8 Frames, kachelbares Noise scrollt nahtlos, helle Kaustiken), `lava_still`/`lava_flow` (10 Frames, dunkle Kruste + glühende Adern, pulsierend)
@@ -81,4 +86,4 @@ Animiert über vertikale Frame-Streifen (`X.png` = N Frames à 1024²/256² übe
 - Texturen: 1024×1024 RGBA PNG. Prozedurale Rezepte (Value-Noise/fBm, Risse, Adern, Ziegelmuster, Jahresringe, Erz-Adern) + eingebackenes Bevel (Lichtkante oben/links, Schattenkante unten/rechts), Basis bei 256×256 gezeichnet und dann per Rust-Generator (Lanczos3 ×4 + Detail-Noise) auf 4K gebracht.
 - Normal-Maps per Sobel aus der Höhenkarte, Specular-Maps (Erze/glänzend heller).
 - Modelle: 31 Elemente pro Würfel (1 innerer Kern + 6 Flächen × (4 Rahmenbalken + 1 zurückgesetzte Platte)), komplett innerhalb 0..16 → kein Z-Fighting mit Nachbarblöcken; `cullface` bleibt gesetzt, angrenzende feste Blöcke verdecken die Seitenflächen korrekt.
-- Pack-Größe: 1830 PNGs (4K, davon 55 Animations-Streifen + 229 Partikel-Frames) + 55 `.mcmeta` + pack.png (512×512), zusammen ~284 MB. Fertige Zips: **`vibe-4k-teil1.zip` … `vibe-4k-teil4.zip`** im Repo (je < 100 MB, alle 4 aktivieren) — oder das ganze Repo als ein Pack (siehe Installation).
+- Pack-Größe: 1830 PNGs (950 in 4K / 402 in HD 256², davon 55 Animations-Streifen + 229 Partikel-Frames) + 55 `.mcmeta` + pack.png (512×512), zusammen ~248 MB. Fertige Zips: **`vibe-4k-teil1.zip` … `vibe-4k-teil3.zip`** im Repo (je < 100 MB, alle 3 aktivieren) — oder das ganze Repo als ein Pack (siehe Installation).

@@ -1,0 +1,72 @@
+# priority-4k.txt — Basis-Namen (ohne .png / _n / _s), die in 4K (1024x1024) bleiben.
+# Alles andere in textures/block/ und textures/item/ wird von `vibe-gen hd` auf HD (256x256) runterskaliert.
+# Animierte Streifen (mit .png.mcmeta) bleiben immer 4K. Eine Zeile = ein Name. # = Kommentar.
+
+# ---- Stein / Erdboden (meistgenutzt) ----
+stone cobblestone mossy_cobblestone stone_bricks mossy_stone_bricks bricks cracked_stone_bricks
+deepslate deepslate_bricks deepslate_tiles cracked_deepslate_bricks
+dirt grass_block_side grass_block_top podzol_side podzol_top mycelium_side mycelium_top
+sand red_sand gravel clay mud packed_mud mud_bricks
+sandstone sandstone_top red_sandstone red_sandstone_top
+gravel granite diorite andesite polished_granite polished_diorite polished_andesite tuff smooth_stone
+snow snow_block ice packed_ice
+
+# ---- Erze (Stein + Deepslate) ----
+coal_ore iron_ore gold_ore copper_ore redstone_ore lapis_ore diamond_ore emerald_ore
+deepslate_coal_ore deepslate_iron_ore deepslate_gold_ore deepslate_copper_ore
+deepslate_redstone_ore deepslate_lapis_ore deepslate_diamond_ore deepslate_emerald_ore
+
+# ---- Nether / End / Obsidian ----
+netherrack end_stone end_stone_bricks obsidian crying_obsidian bedrock
+nether_bricks red_nether_bricks cracked_nether_bricks
+
+# ---- Glas / Wolle / Terracotta / Beton / Farbe (Bausteine) ----
+glass tinted_glass glass_pane glass_pane_top
+black_stained_glass blue_stained_glass brown_stained_glass cyan_stained_glass gray_stained_glass green_stained_glass light_blue_stained_glass light_gray_stained_glass lime_stained_glass magenta_stained_glass orange_stained_glass pink_stained_glass purple_stained_glass red_stained_glass white_stained_glass yellow_stained_glass
+black_wool blue_wool brown_wool cyan_wool gray_wool green_wool light_blue_wool light_gray_wool lime_wool magenta_wool orange_wool pink_wool purple_wool red_wool white_wool yellow_wool
+black_terracotta blue_terracotta brown_terracotta cyan_terracotta gray_terracotta green_terracotta light_blue_terracotta light_gray_terracotta lime_terracotta magenta_terracotta orange_terracotta pink_terracotta purple_terracotta red_terracotta white_terracotta yellow_terracotta terracotta
+black_concrete blue_concrete brown_concrete cyan_concrete gray_concrete green_concrete light_blue_concrete light_gray_concrete lime_concrete magenta_concrete orange_concrete pink_concrete purple_concrete red_concrete white_concrete yellow_concrete
+
+# ---- Holz (alle 9 Arten) ----
+oak_planks spruce_planks birch_planks jungle_planks acacia_planks dark_oak_planks mangrove_planks cherry_planks bamboo_planks
+oak_log spruce_log birch_log jungle_log acacia_log dark_oak_log mangrove_log cherry_log
+oak_log_top spruce_log_top birch_log_top jungle_log_top acacia_log_top dark_oak_log_top mangrove_log_top cherry_log_top
+oak_leaves spruce_leaves birch_leaves jungle_leaves acacia_leaves dark_oak_leaves mangrove_leaves cherry_leaves azalea_leaves flowering_azalea_leaves
+
+# ---- Werkbank / Lager ----
+crafting_table_front crafting_table_side crafting_table_top barrel_side barrel_top barrel_bottom bookshelf
+
+# ---- Quarz ----
+quartz_block quartz_bricks quartz_pillar quartz_pillar_top smooth_quartz chiseled_quartz_block
+
+# ---- Licht / Lampen (animierte bleiben eh 4K) ----
+lantern soul_lantern shroomlight glowstone sea_lantern ochre_froglight pearlescent_froglight verdant_froglight jack_o_lantern redstone_lamp redstone_lamp_on magma_block
+
+# ---- Metall / Diverses oft Genutztes ----
+iron_bars copper_block cut_copper copper_grate chiseled_copper
+waxed_copper_block waxed_cut_copper waxed_copper_grate waxed_chiseled_copper
+amethyst_block amethyst_cluster large_amethyst_bud medium_amethyst_bud small_amethyst_bud budding_amethyst
+slime_block honeycomb_block sponge wet_sponge
+
+# ================= ITEMS (meistgenutzt) =================
+# Werkzeuge (Holz/Stein/Eisen/Diamant/Netherite)
+wooden_sword wooden_pickaxe wooden_axe wooden_shovel wooden_hoe
+stone_sword stone_pickaxe stone_axe stone_shovel stone_hoe
+iron_sword iron_pickaxe iron_axe iron_shovel iron_hoe
+diamond_sword diamond_pickaxe diamond_axe diamond_shovel diamond_hoe
+netherite_sword netherite_pickaxe netherite_axe netherite_shovel netherite_hoe
+# Ruestung (Eisen/Diamant/Netherite)
+iron_helmet iron_chestplate iron_leggings iron_boots
+diamond_helmet diamond_chestplate diamond_leggings diamond_boots
+netherite_helmet netherite_chestplate netherite_leggings netherite_boots
+# Essen
+apple golden_apple bread cooked_beef cooked_porkchop baked_potato carrot cookie melon_slice chicken
+# Rohstoffe / Materialien
+coal iron_ingot gold_ingot copper_ingot diamond emerald lapis_lazuli redstone quartz netherite_ingot amethyst_shard
+blaze_rod blaze_powder ender_pearl ender_eye gunpowder string leather feather bone slime_ball egg snowball stick
+brick nether_brick clay_ball charcoal prismarine_shard prismarine_crystals echo_shard phantom_membrane
+ghast_tear magma_cream spider_eye rotten_flesh
+# Ausruestung / Werkzeuge
+bow arrow spectral_arrow shield fishing_rod crossbow firework_rocket fire_charge
+water_bucket lava_bucket bucket milk_bucket flint_and_steel clock compass elytra trident totem_of_undying
+potion splash_potion lingering_potion name_tag saddle armor_stand painting book writable_book knowledge_book paper

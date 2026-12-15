@@ -3,7 +3,8 @@
 //! Block/Item-RGB-Texturen feines Detail-Noise drauf (2 Oktaven Value-Noise),
 //! damit 1024er nicht „plastisch" wirken. _n/_s/GUI/Entity bleiben glatt.
 //! Nutzung: vibe-gen 4k <assets_dir>
-use image::{ImageBuffer, Rgba};
+use image::{GenericImageView, ImageBuffer, Rgba};
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -132,16 +133,88 @@ fn walk(dir: &Path, factor: u32, count: &mut usize, skipped: &mut usize) {
     }
 }
 
+/// Prioritaetsliste laden: eine Basis-Namen pro Zeile (ohne .png/_n/_s), # = Kommentar.
+fn load_priority(path: &Path) -> HashSet<String> {
+    let mut set = HashSet::new();
+    if let Ok(s) = fs::read_to_string(path) {
+        for line in s.lines() {
+            for tok in line.split_whitespace() {
+                if !tok.starts_with('#') {
+                    set.insert(tok.to_string());
+                }
+            }
+        }
+    }
+    set
+}
+
+/// "hd"-Modus: alles in block/ und item/, das NICHT in der Prioritaetsliste steht und
+/// kein animierter Streifen ist, wird von 1024 auf 256 (HD) runterskaliert.
+fn walk_hd(dir: &Path, prio: &HashSet<String>, done: &mut usize, kept: &mut usize, saved: &mut u64) {
+    if let Ok(rd) = fs::read_dir(dir) {
+        for e in rd.flatten() {
+            let p: PathBuf = e.path();
+            if p.is_dir() {
+                walk_hd(&p, prio, done, kept, saved);
+            } else if p.extension().map(|e| e == "png").unwrap_or(false) {
+                let s = p.to_string_lossy().to_string();
+                if !(s.contains("/block/") || s.contains("/item/")) {
+                    continue; // entity/gui/armor/hud bleiben unangetastet
+                }
+                if is_animated_strip(&p) {
+                    continue; // Animationen bleiben 4K
+                }
+                let stem = p.file_stem().unwrap().to_string_lossy().to_string();
+                let base = stem.strip_suffix("_n").or_else(|| stem.strip_suffix("_s")).unwrap_or(&stem).to_string();
+                if prio.contains(&base) {
+                    *kept += 1;
+                    continue; // meistbenutzt -> bleibt 4K
+                }
+                if let Ok(img) = image::open(&p) {
+                    let (w, h) = img.dimensions();
+                    if w == 1024 && h == 1024 {
+                        let old = fs::metadata(&p).map(|m| m.len()).unwrap_or(0);
+                        let small = image::imageops::resize(&img.to_rgba8(), 256, 256, image::imageops::FilterType::Lanczos3);
+                        let tmp = p.with_extension("png.tmp");
+                        if save_png_best(&small, &tmp).is_ok() && fs::rename(&tmp, &p).is_ok() {
+                            let new = fs::metadata(&p).map(|m| m.len()).unwrap_or(0);
+                            *saved += old.saturating_sub(new);
+                            *done += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    if args.len() < 3 || args[1] != "4k" {
-        eprintln!("Nutzung: vibe-gen 4k <assets_dir>   (skaliert alle PNGs x4 hoch)");
+    if args.len() < 3 {
+        eprintln!("Nutzung: vibe-gen 4k <assets_dir>            (alle PNGs x4 hoch, Animationen bleiben)");
+        eprintln!("        vibe-gen hd <assets_dir> <prio_file>  (block/item ohne Prioritaet -> HD 256)");
         std::process::exit(1);
     }
     let dir = PathBuf::from(&args[2]);
-    let mut count = 0usize;
-    let mut skipped = 0usize;
     let t = std::time::Instant::now();
-    walk(&dir, 4, &mut count, &mut skipped);
-    println!("DONE: {} PNGs auf 4K (x4), {} animierte Streifen uebersprungen, in {:?}", count, skipped, t.elapsed());
+    if args[1] == "4k" {
+        let mut count = 0usize;
+        let mut skipped = 0usize;
+        walk(&dir, 4, &mut count, &mut skipped);
+        println!("DONE 4k: {} PNGs auf 4K (x4), {} animierte Streifen uebersprungen, in {:?}", count, skipped, t.elapsed());
+    } else if args[1] == "hd" {
+        if args.len() < 4 {
+            eprintln!("Nutzung: vibe-gen hd <assets_dir> <priority_file>");
+            std::process::exit(1);
+        }
+        let prio = load_priority(Path::new(&args[3]));
+        let mut done = 0usize;
+        let mut kept = 0usize;
+        let mut saved = 0u64;
+        walk_hd(&dir, &prio, &mut done, &mut kept, &mut saved);
+        println!("DONE hd: {} PNGs auf HD (256) runterskaliert, {} in 4K behalten (Priority), ~{:.1} MB gespart, in {:?}", done, kept, saved as f64 / 1e6, t.elapsed());
+    } else {
+        eprintln!("unbekannter Modus '{}' (erwartet: 4k oder hd)", args[1]);
+        std::process::exit(1);
+    }
 }
