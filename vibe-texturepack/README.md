@@ -9,6 +9,17 @@ Vanilla-Texturen sind 16×16 — dieses Pack rendert die Kernblöcke in **256×2
 - **3D-Block-Modelle:** `models/block/cube.json` und `cube_bottom_top.json` werden überschrieben mit einem **abgeschrägten Rahmen (Bevel)**: erhabener Rand + zurückgesetztes Zentrum pro Fläche. Dadurch sehen **alle vollen Würfelblöcke 3D** aus (alles, was cube_all/cube_column/cube_bottom_top nutzt — Stein, Erze, dirt, planks, logs, grass …). Treppen, Slabs, Pflanzen, Zaun etc. behalten die Vanilla-Form (sind keine vollen Würfel).
 - Generiert mit `make_textures.py` (pure Python, keine Abhängigkeiten, seeded → reproduzierbar): `python3 make_textures.py`
 
+## Bossbars (Wither & Enderdrache) — boss-passend gestaltet
+- Shaderpacks können die Bossbar **nicht** ändern (HUD läuft nicht durch die Shader-Pipeline) —
+  dafür ist dieses Resourcepack zuständig.
+- Ab 1.20.2 liegen die Bars als Sprites in `assets/minecraft/textures/gui/sprites/boss_bar/` (alle **22** Vanilla-Dateien überschrieben, je 182×5):
+  - **Enderdrache = PINK**, **Wither = PURPLE** (Vanilla-Vorgabe) — beide „progress"-Stil.
+    Weil die Plain-Sprites pro Farbe eigene Dateien sind (`pink_*`, `purple_*` …), bekommt der Drache
+    eine **magenta-rosa Glanzleiste**, der Wither eine **düster-violette** mit dunkler Kante.
+  - Alle 7 Farben (blue/green/pink/purple/red/white/yellow) + Notched-Varianten (6/10/12/20, weiß → vom Spiel getönt, z. B. Raid) neu gestaltet: dunkler abgeschrägter Track, glossige Füllung mit hellem Grat.
+- Legacy ≤ 1.20.1: `assets/minecraft/textures/gui/bars.png` (256×256-Atlas, weiß → getönt) ebenfalls neu.
+- Generiert mit `make_bossbars.py`.
+
 ## Installation
 ⚠️ **Resourcepack, nicht Shaderpack!** Zip **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`!).
 - Direkt aus GitHub: oben im Repo **`vibe-texturepack.zip`** anklicken → Raw-Datei laden → in `resourcepacks/` verschieben. (GitHubs „Download ZIP" würde wieder einen Extra-Ordner `Shader-2-main/` drumlegen — beim Resourcepack ist das egal, weil die zip im Repo schon korrekt strukturiert ist.)
