@@ -23,15 +23,18 @@ METHODE 1 (EMPFOHLEN, am einfachsten) — install.bat per Doppelklick
 
     del "$env:TEMP\dl.ps1" -EA SilentlyContinue
     iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1' -OutFile "$env:TEMP\dl.ps1" -UseBasicParsing
-    & "$env:TEMP\dl.ps1"
+    powershell -ExecutionPolicy Bypass -File "$env:TEMP\dl.ps1"
 
   Fehler bei iwr? Dann stattdessen:
 
     iwr 'https://github.com/noahtheis13-sudo/Shader-2/raw/main/download.ps1' -OutFile "$env:TEMP\dl.ps1" -UseBasicParsing
-    & "$env:TEMP\dl.ps1"
+    powershell -ExecutionPolicy Bypass -File "$env:TEMP\dl.ps1"
 
   NICHT verschachtelt "powershell -Command "..."" tippen — die aeussere
   Shell frisst sonst die $Variablen (leere Werte, Parsefehler).
+  WICHTIG: Skripte IMMER mit 'powershell -ExecutionPolicy Bypass -File <pfad>'
+  starten (sonst: "Ausfuehrung von Skripts deaktiviert"). Einmalig pro Fenster
+  genuegt auch:  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
   Alternativ per Browser: download.ps1 speichern (Strg+S):
     https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1
@@ -43,24 +46,6 @@ METHODE 1 (EMPFOHLEN, am einfachsten) — install.bat per Doppelklick
   direkt nach %appdata%\.minecraft\resourcepacks.
   -> warten bis: "FERTIG: 42/42 Teile geprueft"
   (Anderer Zielordner, z. B. anderer Launcher: -OutDir "D:\...\.minecraft\resourcepacks")
-
-    del "$env:TEMP\dl.ps1" -EA SilentlyContinue
-    iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1' -OutFile "$env:TEMP\dl.ps1" -UseBasicParsing
-    & "$env:TEMP\dl.ps1"
-
-  Kommt bei der iwr-Zeile ein Fehler, stattdessen diese Zeile probieren:
-
-    iwr 'https://github.com/noahtheis13-sudo/Shader-2/raw/main/download.ps1' -OutFile "$env:TEMP\dl.ps1" -UseBasicParsing
-    & "$env:TEMP\dl.ps1"
-
-  Alternativ per Browser: URL oeffnen und als dl.ps1 speichern (Strg+S):
-    https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1
-  dann in PowerShell:
-    powershell -ExecutionPolicy Bypass -File C:\Users\<DU>\Downloads\dl.ps1
-
-  Der Downloader laedt alle 42 Teile (je ~15 MB), probiert pro Teil automatisch
-  5 Mirror-Hosts, prueft Byte-Groesse + SHA256 + pack.mcmeta im Zip und legt alles
-  direkt nach %appdata%\.minecraft\resourcepacks.
   -> warten bis: "FERTIG: 42/42 Teile geprueft"
 
 ---------------------------------------------------------------------
@@ -95,7 +80,7 @@ IM SPIEL AKTIVIEREN
 ---------------------------------------------------------------------
 DIAGNOSE (wenn Downloads fehlschlagen): Host-Test direkt im PS-Fenster:
     iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/diagnose.ps1' -OutFile "$env:TEMP\dg.ps1" -UseBasicParsing
-    & "$env:TEMP\dg.ps1"
+    powershell -ExecutionPolicy Bypass -File "$env:TEMP\dg.ps1"
   -> Output hierher schicken (zeigt pro Host bytes/sha_ok/Fehler).
   Mini-Tests: Vibe4K-Testpaket.zip (erscheint als "Vibe TESTPaket" in der Liste),
   Vibe4K-Probe.zip (Diamantbloecke werden knallrosa im Spiel).
