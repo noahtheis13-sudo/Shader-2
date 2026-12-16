@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Vibe Texturepack 4K - Auto-Downloader (Multi-Host + Retry + SHA256)
+# Vibe Texturepack 4K - Auto-Downloader (Multi-Host + Retry + SHA256 + Zip-Check + git-Fallback)
 set -u
 OUT="${1:-$HOME/.minecraft/resourcepacks}"
 mkdir -p "$OUT"
@@ -54,6 +54,7 @@ FILES=(
   "Vibe4K-Teil41.zip:15403733:195093078fcc7ee8b45513fe37788e151d7b9094cf77b6aab17cf6406e143571"
   "Vibe4K-Teil42.zip:1833974:29fe137877604c2944daad218398f585d36bc377bc88f386aa42889d5f1ebf4f"
 )
+zip_ok() { python3 -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); sys.exit(0 if 'pack.mcmeta' in z.namelist() else 1)" "$1" 2>/dev/null; }
 ok=0; total=${#FILES[@]}; fail=""
 for e in "${FILES[@]}"; do
   n="${e%%:*}"; rest="${e#*:}"; b="${rest%%:*}"; s="${rest#*:}"
@@ -63,19 +64,30 @@ for e in "${FILES[@]}"; do
     tries=0
     while [ $tries -lt 3 ] && [ $done -eq 0 ]; do
       tries=$((tries+1))
-      curl -fL --retry 2 --connect-timeout 15 --max-time 300 -o "$dest" "$h$n" 2>/dev/null || echo "  $n von $h: curl-Fehler"
+      curl -fL --retry 2 --connect-timeout 15 --max-time 300 -o "$dest" "$h$n" 2>/dev/null || echo "  $n <- $h : curl-Fehler"
       sz=$(stat -c%s "$dest" 2>/dev/null || stat -f%z "$dest" 2>/dev/null || echo 0)
       if [ "$sz" = "$b" ]; then
         x=$(sha256sum "$dest" 2>/dev/null | cut -d" " -f1 || shasum -a 256 "$dest" 2>/dev/null | cut -d" " -f1)
-        if [ "$x" = "$s" ]; then echo "OK  $n von $h (Versuch $tries)"; ok=$((ok+1)); done=1; fi
+        if [ "$x" = "$s" ] && zip_ok "$dest"; then echo "OK  $n von $h (Versuch $tries)"; ok=$((ok+1)); done=1; fi
       else
-        echo "  Groesse/Hash falsch: $n von $h ($sz statt $b)"
+        echo "  Pruefung falsch: $n von $h ($sz statt $b Bytes)"
       fi
       sleep 1
     done
   done
   [ $done -eq 0 ] && fail="$fail $n"
 done
-echo "FERTIG: $ok/$total Teile geprueft in $OUT"
-[ -n "$fail" ] && echo "FEHLGESCHLAGEN:$fail -> siehe DOWNLOAD.txt (5 Mirror) oder: git clone https://github.com/noahtheis13-sudo/Shader-2.git"
+echo "FERTIG: $ok/$total Teile geprueft (Hash+Zip) in $OUT"
+if [ -n "$fail" ]; then
+  echo "FEHLGESCHLAGEN:$fail"
+  echo "Fallback: diagnose.sh ausfuehren + Output melden, oder git:"
+  if command -v git >/dev/null 2>&1; then
+    git clone --depth 1 https://github.com/noahtheis13-sudo/Shader-2.git /tmp/Shader-2-clone && {
+      dest="$OUT/VibeTexturepack4K"; mkdir -p "$dest"
+      cp /tmp/Shader-2-clone/pack.mcmeta /tmp/Shader-2-clone/pack.png "$dest/"
+      cp -r /tmp/Shader-2-clone/assets "$dest/"
+      echo "Ordner-Paket fertig: $dest"
+    }
+  fi
+fi
 echo "Im Spiel: Optionen -> Ressourcenpakete -> ALLE 'Vibe Texturepack 4K - Teil x/42' aktivieren -> F3+T"

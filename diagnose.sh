@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Vibe Texturepack 4K - Host-Diagnose
+HOSTS=(
+  "https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/"
+  "https://github.com/noahtheis13-sudo/Shader-2/raw/main/"
+  "https://raw.githack.com/noahtheis13-sudo/Shader-2/main/"
+  "https://cdn.jsdelivr.net/gh/noahtheis13-sudo/Shader-2@main/"
+  "https://cdn.statically.io/gh/noahtheis13-sudo/Shader-2/main/"
+)
+TEST="Vibe4K-Teil1.zip"; EXPECT=15124636; SHA="c38f93cf0480748523b7873dc6d6146ed94d543a60842b197e3c2bf59cbcbfd9"
+for h in "${HOSTS[@]}"; do
+  out=$(curl -fL --connect-timeout 15 --max-time 120 -s -o /tmp/diag.zip -w "%{http_code} %{size_download} %{time_total}" "$h$TEST" 2>&1) || out="CURL-FEHLER: $out"
+  if [ -f /tmp/diag.zip ]; then
+    x=$(sha256sum /tmp/diag.zip 2>/dev/null | cut -d" " -f1 || shasum -a 256 /tmp/diag.zip 2>/dev/null | cut -d" " -f1)
+    [ "$x" = "$SHA" ] && ok=JA || ok=NEIN
+    echo "$h  -> $out  sha_ok=$ok"
+  else
+    echo "$h  -> $out"
+  fi
+  rm -f /tmp/diag.zip
+done
+echo "soll: bytes=$EXPECT sha_ok=JA -> diese Zeile bitte melden"

@@ -2,14 +2,14 @@ VIBE TEXTUREPACK 4K - ALLE DATEIEN DOWNLOADEN
 =============================================
 
 BESTE METHODE: download.ps1 (Windows) bzw. download.sh (Mac/Linux) ausfuehren!
-  -> probiert automatisch 5 Mirror-Hosts, mit Retry + SHA256-Pruefung.
+  -> probiert automatisch 5 Mirror-Hosts, Retry, Byte-Groessen- + SHA256-Pruefung,
+     validiert jedes Zip (pack.mcmeta) und hat git-clone-Fallback.
+  -> wenn Downloads nicht klappen: diagnose.ps1 / diagnose.sh ausfuehren und Output melden!
 
 Manuell: Dateien UNENTPACKT in den resourcepacks-Ordner legen, ALLE im Spiel aktivieren.
-Nach JEDEM Download pruefen: Rechtsklick -> Eigenschaften -> Groesse muss EXAKT der
-"Bytes"-Angabe sein! Zu klein = abgeschnittener Download = NOCHMAL laden.
-Dateiendung muss .zip sein (nicht .zip.crdownload).
+Groessen-Pruefung: Rechtsklick -> Eigenschaften -> muss EXAKT "Bytes" sein (zu klein = abgeschnitten).
 
-Erlaubte Mirror-Hosts (alle liefern dieselben Dateien):
+Mirror-Hosts (alle liefern dieselben Dateien):
   https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/<DATEI>
   https://github.com/noahtheis13-sudo/Shader-2/raw/main/<DATEI>
   https://raw.githack.com/noahtheis13-sudo/Shader-2/main/<DATEI>

@@ -1,6 +1,16 @@
-# Vibe Texturepack 4K - Auto-Downloader (Multi-Host + Retry + SHA256)
+# Vibe Texturepack 4K - Auto-Downloader (Multi-Host + Retry + SHA256 + Zip-Check + git-Fallback)
 param([string]$OutDir = "$env:APPDATA\.minecraft\resourcepacks")
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+function Test-PackZip([string]$p) {
+  try {
+    $z = [System.IO.Compression.ZipFile]::OpenRead($p)
+    $ok = $false
+    foreach ($e in $z.Entries) { if ($e.FullName -eq "pack.mcmeta") { $ok = $true; break } }
+    $z.Dispose()
+    return $ok
+  } catch { return $false }
+}
 $hosts = @(
   "https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/",
   "https://github.com/noahtheis13-sudo/Shader-2/raw/main/",
@@ -61,21 +71,31 @@ foreach ($f in $files) {
     $tries=0
     while ($tries -lt 3 -and -not $done) {
       $tries++
-      try { Invoke-WebRequest -Uri ($h+$f.n) -OutFile $dest -UseBasicParsing -TimeoutSec 180 } catch { Write-Host "  $($f.n) von $h : $($_.Exception.Message)" }
+      try { Invoke-WebRequest -Uri ($h+$f.n) -OutFile $dest -UseBasicParsing -TimeoutSec 180 } catch { Write-Host "  $($f.n) <- $h : $($_.Exception.Message)" }
       if ((Test-Path $dest) -and (Get-Item $dest).Length -eq $f.b) {
         $x=(Get-FileHash $dest -Algorithm SHA256).Hash.ToLower()
-        if ($x -eq $f.s) { $ok++; Write-Host "OK  $($f.n) von $h (Versuch $tries)"; $done=$true }
-        else { Write-Host "  Hash falsch: $($f.n) von $h" }
-      } else { Write-Host "  Groesse falsch: $($f.n) von $h" }
+        if ($x -eq $f.s -and (Test-PackZip $dest)) { $ok++; Write-Host "OK  $($f.n) von $h (Versuch $tries)"; $done=$true }
+        else { Write-Host "  Pruefung falsch (hash/zip): $($f.n) von $h" }
+      } else { if (Test-Path $dest) { Write-Host "  Groesse falsch: $($f.n) von $h : $((Get-Item $dest).Length) statt $($f.b)" } }
       if (-not $done) { Start-Sleep -Seconds 1 }
     }
   }
   if (-not $done) { $fail += $f.n }
 }
-Write-Host "FERTIG: $ok / $($files.Count) Teile geprueft in $OutDir"
+Write-Host "FERTIG: $ok / $($files.Count) Teile geprueft (Hash+Zip) in $OutDir"
 if ($fail.Count -gt 0) {
-  Write-Host "FEHLGESCHLAGEN: $($fail -join `", `")"
-  Write-Host "-> diese manuell ueber DOWNLOAD.txt (5 Mirror-Hosts) oder per git clone laden:"
-  Write-Host "   git clone https://github.com/noahtheis13-sudo/Shader-2.git"
+  Write-Host "FEHLGESCHLAGEN: $($fail -join ", ")"
+  Write-Host "Fallback-Optionen: 1) diagnose.ps1 ausfuehren + Output schicken  2) git clone (siehe unten)  3) manuell ueber DOWNLOAD.txt"
+  if (Get-Command git -ErrorAction SilentlyContinue) {
+    Write-Host "git-Fallback: clone das ganze Repo als EIN Ordner-Paket ..."
+    $clone = Join-Path $env:TEMP "Shader-2-clone"
+    if (-not (Test-Path (Join-Path $clone "pack.mcmeta"))) { git clone --depth 1 https://github.com/noahtheis13-sudo/Shader-2.git $clone }
+    $dest2 = Join-Path $OutDir "VibeTexturepack4K"
+    New-Item -ItemType Directory -Force -Path $dest2 | Out-Null
+    Copy-Item (Join-Path $clone "pack.mcmeta") -Destination $dest2 -Force
+    Copy-Item (Join-Path $clone "pack.png") -Destination $dest2 -Force
+    Copy-Item (Join-Path $clone "assets") -Destination $dest2 -Recurse -Force
+    Write-Host "Ordner-Paket fertig: $dest2  (im Spiel als 'Vibe Texturepack 4K' aktivieren)"
+  }
 }
-Write-Host "Im Spiel: Optionen -> Ressourcenpakete -> ALLE 'Vibe Texturepack 4K - Teil x/42' aktivieren (linke Spalte) -> Fertig -> F3+T"
+Write-Host "Im Spiel: Optionen -> Ressourcenpakete -> ALLE 'Vibe Texturepack 4K - Teil x/42' aktivieren (linke Spalte, oben) -> Fertig -> F3+T"

@@ -19,7 +19,14 @@ METHODE 1 (EMPFOHLEN) — AUTO-DOWNLOADER: Multi-Host + Retry + SHA256
   (Eigenen Zielordner: ... dl.ps1 -OutDir "D:\...\.minecraft\resourcepacks"
    bzw.  bash download.sh /pfad/zu/resourcepacks)
   -> warten bis: "FERTIG: N/N Teile geprueft". Steht weniger, sind die
-     fehlenden unter "FEHLGESCHLAGEN" listed -> die nochmal einzeln laden.
+     fehlenden unter "FEHLGESCHLAGEN" listed.
+     Der Downloader validiert jedes Zip (pack.mcmeta-Check) und hat einen
+     git-clone-Fallback (legt das Pack als EINEN Ordner an).
+
+  WENN ES NICHT KLAPPT — DIAGNOSE (2 Minuten, sagt genau welcher Host bei dir stirbt):
+    Windows: powershell -ExecutionPolicy Bypass -Command "iwr https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/diagnose.ps1 -OutFile $env:TEMP\diag.ps1; & $env:TEMP\diag.ps1"
+    Mac/Linux: curl -fsSL https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/diagnose.sh | bash
+  -> Output hierher schicken (zeigt pro Host: bytes + sha_ok + Fehler).
 
 ---------------------------------------------------------------------
 METHODE 2 — MANUELL
@@ -35,11 +42,14 @@ METHODE 2 — MANUELL
   neu laden. Endung muss .zip sein (nicht .zip.crdownload).
 
 ---------------------------------------------------------------------
-METHODE 3 — EIN ORDNER PER GIT (garantiert heil, kein Zip-Aerger)
+METHODE 3 — EIN ORDNER (garantiert heil, kein Zip-Aerger, nur EIN Pack-Eintrag)
 ---------------------------------------------------------------------
-    git clone https://github.com/noahtheis13-sudo/Shader-2.git
-  -> Ordner "Shader-2" IST das fertige Pack (pack.mcmeta + assets/ an der
-     Wurzel) -> nach resourcepacks/ verschieben.
+  a) git:   git clone https://github.com/noahtheis13-sudo/Shader-2.git
+            -> Ordner "Shader-2" IST das fertige Pack (pack.mcmeta + assets/
+               an der Wurzel) -> nach resourcepacks/ verschieben.
+  b) Browser: auf github.com/noahtheis13-sudo/Shader-2 oben rechts gruener
+     "Code"-Button -> "Download ZIP" -> entpacken -> Ordner "Shader-2-main"
+     nach resourcepacks/ verschieben. (Laedt das ganze Repo, ~1 GB.)
 
 ---------------------------------------------------------------------
 IM SPIEL AKTIVIEREN
