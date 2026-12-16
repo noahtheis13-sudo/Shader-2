@@ -34,11 +34,12 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 > Format-Bereich ebenfalls akzeptiert; ≤ 1.20.1 nur mit Warnung (HUD-Sprites brauchen 1.20.2+, Bossbar-Legacy `bars.png` deckt ≤ 1.20.1 ab).
 
 ## Installation (Schritt für Schritt auch in `INSTALL.txt` im Repo)
-⚠️ **Resourcepack, nicht Shaderpack!** Zips **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`, nicht entpacken!).
-- **Variante A (fertige Zips — alle 7 aktivieren):** GitHub begrenzt einzelne Dateien auf 100 MB, deshalb liegt das Pack als 7 Teile im Repo: **`Vibe4K-Teil1.zip` … `Vibe4K-Teil7.zip`** (je ≤ ~94 MB). Anklicken → „Download“ → alle 7 nach `resourcepacks/` → im Spiel **Optionen → Resource Packs → alle 7 „Vibe4K-Teil“-Einträge einschalten** → Fertig → F3+T.
-- **Variante B (ein Ordner):** „Code → Download ZIP“ (oder `git clone`) → entpacken → der Ordner `Shader-2-main` IST das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel) → als `VibeTexturepack` nach `.minecraft/resourcepacks/` verschieben → aktivieren → F3+T.
-- `pack.mcmeta`: `pack_format 97`, `max_format [97,1]` → auf **26.3 ohne Inkompatibel-Warnung**; `min_format 34` deckt 1.21.x–26.2 ab.
-- Fehlerbehebung: falscher Ordner (muss `resourcepacks` sein), nicht alle 7 Teile an, Zip bei Variante B nicht entpackt — siehe `INSTALL.txt`.
+⚠️ **Resourcepack, nicht Shaderpack!** → im Spiel **Optionen → Ressourcenpakete** (nicht „Shader-Packs“). Zips **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`, nicht entpacken, nicht in Unterordner!).
+- **Schritt 0 — Ordner-Test:** kleines **`Vibe4K-Testpaket.zip`** laden (Link in `INSTALL.txt`) und in den resourcepacks-Ordner legen. Erscheint es im Spiel als „Vibe TESTPaket“, ist der Ordner richtig. Am sichersten: im Spiel unter Ressourcenpakete auf **„Pakete-Ordner öffnen“** klicken.
+- **Variante A (fertige Zips — alle 7 aktivieren):** GitHub begrenzt einzelne Dateien auf 100 MB, deshalb liegt das Pack als 7 Teile im Repo: **`Vibe4K-Teil1.zip` … `Vibe4K-Teil7.zip`** (je ≤ ~94 MB). Direkt-Links zum Download stehen in `INSTALL.txt` (`raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-TeilN.zip`). Alle 7 nach `resourcepacks/` → im Spiel **alle 7 „Vibe Texturepack 4K“-Einträge einschalten** (oben in die linke Spalte) → Fertig → F3+T.
+- **Variante B (ein Ordner):** „Code → Download ZIP“ (oder `git clone`) → entpacken → der Ordner `Shader-2-main` IST das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel) → als Ordner nach `.minecraft/resourcepacks/` verschieben → aktivieren → F3+T.
+- `pack.mcmeta`: `pack_format 97`, `min_format 34`, `max_format [97,1]`, `supported_formats 34–[97,1]` → auf **26.3 (Format 97.1) ohne Inkompatibel-Warnung**; Bereich deckt 1.21.x–26.2 ab.
+- **Fehlerbehebung „wird nicht angezeigt“:** Checkliste in `INSTALL.txt` (Ordner = `resourcepacks` direkt, Datei endet auf `.zip`, Download vollständig, alle 7 Teile, Liste neu geladen via F3+T, Java Edition, richtiger Launcher-Ordner).
 
 ## Items (4K)
 - **194 Items** als **1024×1024**-Sprites (+ `_n`/`_s`): alle 6 Werkzeug-/Rüstungs-Tiers (Holz/Stein/Eisen/Gold/Diamant/Netherite × Schwert/Spitzhacke/Axt/Schaufel/Hoe + Helm/Rüstung/Hose/Stiefel), Materialien (Erze, Ingots, Edelsteine, Redstone, Stäbe, Federn, Knochen …), Food (Apfel, Goldapfel, Brot, Steak, Keks …), Fernkampf/Misc (Bogen, Pfeil, Eimer, Schneeball, Enderauge …)

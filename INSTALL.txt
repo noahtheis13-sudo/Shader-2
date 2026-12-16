@@ -1,31 +1,69 @@
-VIBE TEXTUREPACK 4K — SO INSTALlierst DU ES RICHTIG (Minecraft Java 26.3)
-=========================================================================
+VIBE TEXTUREPACK 4K — SO WIRD ES ANGEZEIGT & GELADEN (Minecraft Java 26.3)
+==========================================================================
 
-WICHTIG: Das ist ein RESOURCEPACK (Texturen), KEIN Shaderpack!
+WICHTIG: Das ist ein RESOURCENPAKET (Texturen), KEIN Shaderpack!
+  -> Im Spiel: Optionen -> Ressourcenpakete (NICHT "Shader-Packs"!)
 
-SCHRITT 1 — ZIPs DOWNLOADEN
-  Auf GitHub im Repo noahtheis13-sudo/Shader-2 die 7 Dateien anklicken:
-    Vibe4K-Teil1.zip ... Vibe4K-Teil7.zip
-  je "Download" klicken (rohe Datei). ALLE 7 werden gebraucht.
-  (Alternative: oben "Code" -> "Download ZIP" laden und ENTpacken —
-   der innere Ordner "Shader-2-main" ist das fertige Pack.)
+---------------------------------------------------------------------
+SCHRITT 0 — TEST: Zeigt Minecraft überhaupt Packs aus diesem Ordner?
+---------------------------------------------------------------------
+  1. Diese EINE kleine Datei laden (im Browser öffnen):
+       https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Testpaket.zip
+  2. Nach .minecraft/resourcepacks/ legen (siehe Schritt 1).
+  3. Im Spiel: Optionen -> Ressourcenpakete.
+     -> Erscheint dort "Vibe TESTPaket"?  = Ordner ist RICHTIG -> weiter bei Schritt 2.
+     -> Erscheint NICHTS?              = falscher Ordner / Datei nicht .zip -> FEHLERBEHEBUNG unten.
 
-SCHRITT 2 — IN DEN RICHTIGEN ORDNER LEGEN
-  Windows:  %appdata%\.minecraft\resourcepacks\
-  Mac:      ~/Library/Application Support/minecraft/resourcepacks/
-  Linux:    ~/.minecraft/resourcepacks/
-  ALLE 7 Zips UNVERÄNDERT dorthin kopieren (NICHT entpacken, NICHT nach shaderpacks/!)
+---------------------------------------------------------------------
+SCHRITT 1 — RICHTIGEN ORDNER FINDEN (am sichersten)
+---------------------------------------------------------------------
+  Im Spiel: Optionen -> Ressourcenpakete -> unten Button "Pakete-Ordner öffnen".
+  Dieser Ordner wird geöffnet — genau DA hinein gehören die Zips.
+  (Hand-Pfade: Windows %appdata%\.minecraft\resourcepacks\   Mac ~/Library/Application
+   Support/minecraft/resourcepacks/   Linux ~/.minecraft/resourcepacks/)
+  ACHTUNG: Ordner heißt "resourcepacks" (mit s), NICHT "shaderpacks"!
 
+---------------------------------------------------------------------
+SCHRITT 2 — ALLE 7 TEILE DOWNLOADEN (NICHT ENTPACKEN!)
+---------------------------------------------------------------------
+  Direkt-Links (jede Zeile im Browser öffnen, Download abwarten):
+    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil1.zip
+    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil2.zip
+    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil3.zip
+    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil4.zip
+    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil5.zip
+    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil6.zip
+    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil7.zip
+  (Auf GitHub geht auch: Datei anklicken -> oben rechts "Download"-Pfeil.)
+  Alle 7 Zips DIREKT in den resourcepacks-Ordner legen:
+    - NICHT entpacken, NICHT in einen Unterordner, ALLE 7 (jede ca. 53–94 MB).
+    - Datei muss wirklich auf ".zip" enden (nicht ".zip.crdownload" / ".part" = unvollständiger Download).
+  Alternative statt 7 Zips: oben "Code" -> "Download ZIP" -> entpacken -> der innere
+    Ordner "Shader-2-main" IST ein fertiges Pack (pack.mcmeta + assets/ an der Wurzel)
+    -> als Ordner nach resourcepacks/ verschieben.
+
+---------------------------------------------------------------------
 SCHRITT 3 — IM SPIEL AKTIVIEREN
-  Optionen -> Resource Packs ... -> ALLE 7 "Vibe4K-Teil"-Einträge ANSCHALTEN
-  (oben in der Liste = gewinnt; Reihenfolge untereinander egal) -> "Fertig" -> F3+T
+---------------------------------------------------------------------
+  Optionen -> Ressourcenpakete -> ALLE 7 Einträge "Vibe Texturepack 4K"
+  von der rechten in die linke Spalte ziehen (oben = höchste Priorität)
+  -> "Fertig" -> Fertig. Liste neu laden: Screen verlassen/wieder öffnen oder F3+T.
 
-FERTIG. Wenn es rot "inkompatibel" zeigt: du spielst nicht 26.3 —
-dann im Pack-Ordner die Datei pack.mcmeta öffnen und pack_format auf die
-Nummer deiner Version setzen (siehe minecraft.wiki/w/Pack_format).
+---------------------------------------------------------------------
+FEHLERBEHEBUNG: "wird mir nicht angezeigt"
+---------------------------------------------------------------------
+  [ ] Liegen die Zips DIREKT in resourcepacks (kein Unterordner)?
+  [ ] Endet der Dateiname wirklich auf ".zip"? (Windows: Dateiendungen einblenden!)
+  [ ] Download komplett? (jeder Teil 53–94 MB; bei wenigen KB neu laden)
+  [ ] Richtiger .minecraft-Ordner? (Launcher mit eigener Instanz -> im Spiel
+      "Pakete-Ordner öffnen" benutzen, dann landet man automatisch richtig)
+  [ ] Schaust du in "Ressourcenpakete", nicht in "Shader-Packs"?
+  [ ] Java Edition (nicht Bedrock)?  /version im Chat zeigt die Version.
+  [ ] Liste neu gescannt? (Screen zu & auf, oder F3+T)
+  [ ] Test-Zip (Schritt 0) wird angezeigt? -> dann ist der Ordner richtig und
+      es fehlt nur ein Teil / ein Download war kaputt.
 
-FEHLERBEHEBUNG
-  - Pack wird nicht angezeigt? -> falscher Ordner (resourcepacks, nicht shaderpacks!)
-  - Nur manche Texturen neu? -> nicht alle 7 Zips aktiviert
-  - "kann nicht benutzt werden"/Fehlermeldung? -> sag mir GENAU, was im Spiel steht
-    (Version, Farbe des Packs in der Liste, exakter Text).
+  Wenn es danach immer noch nicht geht, schick mir bitte:
+  1) deine Minecraft-Version (/version), 2) GENAU, was in der Ressourcenpakete-Liste
+  steht (am besten Screenshot), 3) den kompletten Pfad deines resourcepacks-Ordners,
+  4) die Dateinamen so wie sie im Ordner stehen (mit Endung).
