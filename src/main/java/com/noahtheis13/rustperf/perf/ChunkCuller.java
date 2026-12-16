@@ -3,7 +3,6 @@ package com.noahtheis13.rustperf.perf;
 import com.noahtheis13.rustperf.RustPerfMod;
 import com.noahtheis13.rustperf.nativebridge.NativeBridge;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -16,15 +15,26 @@ public final class ChunkCuller {
     private static final double NEAR = 0.05;
     private static final double FAR = 512.0;
 
+    private static int tickCounter;
+
     private ChunkCuller() {
     }
 
     public static void onClientTick(MinecraftClient client) {
-        if (!NativeBridge.isLoaded() || client.world == null || client.player == null) {
+        tickCounter++;
+        if (tickCounter % 100 != 0) {
             return;
         }
-        if (client.age % 100 != 0) {
-            return;
+        int[] result = runCull(client);
+        if (result != null) {
+            RustPerfMod.LOGGER.debug("Native cull: {}/{} chunks visible around ({}, {})",
+                result[1], result[0], result[2], result[3]);
+        }
+    }
+
+    public static int[] runCull(MinecraftClient client) {
+        if (!NativeBridge.isLoaded() || client.world == null || client.player == null) {
+            return null;
         }
 
         ChunkPos center = client.player.getChunkPos();
@@ -36,18 +46,15 @@ public final class ChunkCuller {
         }
 
         Vec3d cam = client.gameRenderer.getCamera().getPos();
-        float yaw = client.player.getYaw();
-        float pitch = client.player.getPitch();
-        GameRenderer renderer = client.gameRenderer;
-        double fovDeg = renderer.getFov(client.gameRenderer.getCamera(), 0.0f, true);
+        double yawRad = Math.toRadians(client.player.getYaw());
+        double pitchRad = Math.toRadians(client.player.getPitch());
+        double fovDeg = client.options.getFov().getValue();
         double aspect = (double) client.getWindow().getWidth() / client.getWindow().getHeight();
         double tanHalfV = Math.tan(Math.toRadians(fovDeg) / 2.0);
         double tanHalfH = tanHalfV * aspect;
 
         double[] planes = FrustumUtil.buildPlanes(
-            cam.x, cam.y, cam.z,
-            Math.toRadians(yaw), Math.toRadians(pitch),
-            tanHalfH, tanHalfV, NEAR, FAR);
+            cam.x, cam.y, cam.z, yawRad, pitchRad, tanHalfH, tanHalfV, NEAR, FAR);
 
         int[] xs = new int[chunks.size()];
         int[] zs = new int[chunks.size()];
@@ -57,8 +64,6 @@ public final class ChunkCuller {
         }
 
         long visibleMask = NativeBridge.cullChunks(planes, xs, zs);
-        int visible = Long.bitCount(visibleMask);
-        RustPerfMod.LOGGER.debug("Native cull: {}/{} chunks visible around ({}, {})",
-            visible, chunks.size(), center.x, center.z);
+        return new int[]{chunks.size(), Long.bitCount(visibleMask), center.x, center.z};
     }
 }

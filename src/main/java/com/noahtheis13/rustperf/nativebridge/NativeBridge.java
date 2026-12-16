@@ -21,4 +21,10 @@ public final class NativeBridge {
     public static native int nativeVersion();
 
     public static native long cullChunks(double[] planes, int[] chunkX, int[] chunkZ);
+
+    public static native int[] computeHeightmap(int[] blocks, int width, int depth, int height, int minY);
+
+    public static native long[] packPalette(int[] states, int bitsPerEntry);
+
+    public static native int[] unpackPalette(long[] packed, int bitsPerEntry, int count);
 }

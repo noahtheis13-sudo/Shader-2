@@ -1,8 +1,9 @@
-use jni::objects::{JClass, JDoubleArray, JIntArray};
-use jni::sys::{jint, jlong};
+use jni::objects::{JClass, JDoubleArray, JIntArray, JLongArray};
+use jni::sys::{jint, jintArray, jlong, jlongArray};
 use jni::JNIEnv;
+use rayon::prelude::*;
 
-const ABI_VERSION: jint = 1;
+const ABI_VERSION: jint = 2;
 const PLANE_COUNT: usize = 6;
 const PLANE_FLOATS: usize = 4;
 const CHUNK_SIZE: f64 = 16.0;
@@ -66,6 +67,130 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_cullCh
     mask
 }
 
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_computeHeightmap(
+    env: JNIEnv,
+    _class: JClass,
+    blocks: JIntArray,
+    width: jint,
+    depth: jint,
+    height: jint,
+    min_y: jint,
+) -> jintArray {
+    let w = width as usize;
+    let d = depth as usize;
+    let h = height as usize;
+    let len = env.get_array_length(&blocks).unwrap_or(0) as usize;
+    if w == 0 || d == 0 || h == 0 || len != w * d * h {
+        return std::ptr::null_mut();
+    }
+    let mut buf = vec![0i32; len];
+    if env.get_int_array_region(blocks, 0, &mut buf).is_err() {
+        return std::ptr::null_mut();
+    }
+
+    let plane = w * d;
+    let heights: Vec<jint> = (0..plane)
+        .into_par_iter()
+        .map(|i| {
+            let x = i % w;
+            let z = i / w;
+            let mut top = -1i64;
+            for y in (0..h).rev() {
+                if buf[x + z * w + y * plane] != 0 {
+                    top = y as i64;
+                    break;
+                }
+            }
+            (min_y as i64 + top) as jint
+        })
+        .collect();
+
+    let arr = match env.new_int_array(heights.len() as i32) {
+        Ok(a) => a,
+        Err(_) => return std::ptr::null_mut(),
+    };
+    if env.set_int_array_region(&arr, 0, &heights).is_err() {
+        return std::ptr::null_mut();
+    }
+    arr.as_raw()
+}
+
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_packPalette(
+    env: JNIEnv,
+    _class: JClass,
+    states: JIntArray,
+    bits: jint,
+) -> jlongArray {
+    let len = env.get_array_length(&states).unwrap_or(0) as usize;
+    let bits = (bits as usize).clamp(1, 32);
+    let mut buf = vec![0i32; len];
+    if len > 0 && env.get_int_array_region(states, 0, &mut buf).is_err() {
+        return std::ptr::null_mut();
+    }
+    let packed = pack_bits(&buf, bits);
+    let arr = match env.new_long_array(packed.len() as i32) {
+        Ok(a) => a,
+        Err(_) => return std::ptr::null_mut(),
+    };
+    let as_jlong: Vec<jlong> = packed.iter().map(|&v| v as jlong).collect();
+    if env.set_long_array_region(&arr, 0, &as_jlong).is_err() {
+        return std::ptr::null_mut();
+    }
+    arr.as_raw()
+}
+
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_unpackPalette(
+    env: JNIEnv,
+    _class: JClass,
+    packed: JLongArray,
+    bits: jint,
+    count: jint,
+) -> jintArray {
+    let bits = (bits as usize).clamp(1, 32);
+    let count = count.max(0) as usize;
+    let len = env.get_array_length(&packed).unwrap_or(0) as usize;
+    let mut buf = vec![0i64; len];
+    if len > 0 && env.get_long_array_region(packed, 0, &mut buf).is_err() {
+        return std::ptr::null_mut();
+    }
+    let states = unpack_bits(&buf, bits, count);
+    let arr = match env.new_int_array(states.len() as i32) {
+        Ok(a) => a,
+        Err(_) => return std::ptr::null_mut(),
+    };
+    if env.set_int_array_region(&arr, 0, &states).is_err() {
+        return std::ptr::null_mut();
+    }
+    arr.as_raw()
+}
+
+fn pack_bits(values: &[i32], bits: usize) -> Vec<u64> {
+    let per_long = 64 / bits;
+    let longs = values.len().div_ceil(per_long);
+    let mask: u64 = if bits >= 32 { u64::from(u32::MAX) } else { (1u64 << bits) - 1 };
+    let mut out = vec![0u64; longs];
+    for (i, &v) in values.iter().enumerate() {
+        let slot = (i % per_long) * bits;
+        out[i / per_long] |= ((v as u32 as u64) & mask) << slot;
+    }
+    out
+}
+
+fn unpack_bits(packed: &[i64], bits: usize, count: usize) -> Vec<jint> {
+    let per_long = 64 / bits;
+    let mask: u64 = if bits >= 32 { u64::from(u32::MAX) } else { (1u64 << bits) - 1 };
+    let mut out = Vec::with_capacity(count);
+    for i in 0..count {
+        let slot = (i % per_long) * bits;
+        let v = ((packed[i / per_long] as u64) >> slot) & mask;
+        out.push(v as u32 as jint);
+    }
+    out
+}
+
 fn aabb_visible(planes: &[f64], min_x: f64, max_x: f64, min_z: f64, max_z: f64) -> bool {
     for p in 0..PLANE_COUNT {
         let base = p * PLANE_FLOATS;
@@ -117,5 +242,52 @@ mod tests {
     fn chunk_beyond_far_plane_is_culled() {
         let p = planes_90deg();
         assert!(!aabb_visible(&p, 0.0, 16.0, 600.0, 616.0));
+    }
+
+    #[test]
+    fn palette_roundtrip() {
+        let values: Vec<i32> = (0..1000).map(|i| (i * 7 + 3) % 16).collect();
+        for bits in [1usize, 4, 5, 8, 16, 32] {
+            let max_val = if bits >= 32 { i32::MAX } else { (1i32 << bits) - 1 };
+            let clipped: Vec<i32> = values.iter().map(|v| (*v).min(max_val)).collect();
+            let packed = pack_bits(&clipped, bits);
+            let back = unpack_bits(&packed.iter().map(|&v| v as i64).collect::<Vec<_>>(), bits, clipped.len());
+            assert_eq!(back, clipped, "roundtrip failed for bits={}", bits);
+        }
+    }
+
+    #[test]
+    fn palette_packed_size_is_smaller_than_int_array() {
+        let values = vec![5i32; 4096];
+        let packed = pack_bits(&values, 4);
+        assert!(packed.len() * 8 < values.len() * 4);
+    }
+
+    #[test]
+    fn heightmap_finds_top_block() {
+        let w = 2usize;
+        let d = 2usize;
+        let h = 4usize;
+        let plane = w * d;
+        let mut blocks = vec![0i32; w * d * h];
+        blocks[0 + 0 * w + 2 * plane] = 1;
+        blocks[1 + 1 * w + 0 * plane] = 1;
+        let min_y = -64i32;
+        let heights: Vec<jint> = (0..plane)
+            .into_par_iter()
+            .map(|i| {
+                let x = i % w;
+                let z = i / w;
+                let mut top = -1i64;
+                for y in (0..h).rev() {
+                    if blocks[x + z * w + y * plane] != 0 {
+                        top = y as i64;
+                        break;
+                    }
+                }
+                (min_y as i64 + top) as jint
+            })
+            .collect();
+        assert_eq!(heights, vec![-62, -65, -65, -64]);
     }
 }
