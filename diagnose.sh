@@ -7,7 +7,7 @@ HOSTS=(
   "https://cdn.jsdelivr.net/gh/noahtheis13-sudo/Shader-2@main/"
   "https://cdn.statically.io/gh/noahtheis13-sudo/Shader-2/main/"
 )
-TEST="Vibe4K-Teil1.zip"; EXPECT=15123200; SHA="cb9b12c31b89ed2ec7e2c18bc3fc0b40e77aeed639a3c42e59680a067205c400"
+TEST="Vibe4K-Teil1.zip"; EXPECT=15125078; SHA="fc8a9a0f749305345bc914a1c0422d34226d80ee52ec35423db80203e1c1502e"
 for h in "${HOSTS[@]}"; do
   out=$(curl -fL --connect-timeout 15 --max-time 120 -s -o /tmp/diag.zip -w "%{http_code} %{size_download} %{time_total}" "$h$TEST" 2>&1) || out="CURL-FEHLER: $out"
   if [ -f /tmp/diag.zip ]; then
