@@ -1,0 +1,31 @@
+VIBE TEXTUREPACK 4K — SO INSTALlierst DU ES RICHTIG (Minecraft Java 26.3)
+=========================================================================
+
+WICHTIG: Das ist ein RESOURCEPACK (Texturen), KEIN Shaderpack!
+
+SCHRITT 1 — ZIPs DOWNLOADEN
+  Auf GitHub im Repo noahtheis13-sudo/Shader-2 die 7 Dateien anklicken:
+    Vibe4K-Teil1.zip ... Vibe4K-Teil7.zip
+  je "Download" klicken (rohe Datei). ALLE 7 werden gebraucht.
+  (Alternative: oben "Code" -> "Download ZIP" laden und ENTpacken —
+   der innere Ordner "Shader-2-main" ist das fertige Pack.)
+
+SCHRITT 2 — IN DEN RICHTIGEN ORDNER LEGEN
+  Windows:  %appdata%\.minecraft\resourcepacks\
+  Mac:      ~/Library/Application Support/minecraft/resourcepacks/
+  Linux:    ~/.minecraft/resourcepacks/
+  ALLE 7 Zips UNVERÄNDERT dorthin kopieren (NICHT entpacken, NICHT nach shaderpacks/!)
+
+SCHRITT 3 — IM SPIEL AKTIVIEREN
+  Optionen -> Resource Packs ... -> ALLE 7 "Vibe4K-Teil"-Einträge ANSCHALTEN
+  (oben in der Liste = gewinnt; Reihenfolge untereinander egal) -> "Fertig" -> F3+T
+
+FERTIG. Wenn es rot "inkompatibel" zeigt: du spielst nicht 26.3 —
+dann im Pack-Ordner die Datei pack.mcmeta öffnen und pack_format auf die
+Nummer deiner Version setzen (siehe minecraft.wiki/w/Pack_format).
+
+FEHLERBEHEBUNG
+  - Pack wird nicht angezeigt? -> falscher Ordner (resourcepacks, nicht shaderpacks!)
+  - Nur manche Texturen neu? -> nicht alle 7 Zips aktiviert
+  - "kann nicht benutzt werden"/Fehlermeldung? -> sag mir GENAU, was im Spiel steht
+    (Version, Farbe des Packs in der Liste, exakter Text).

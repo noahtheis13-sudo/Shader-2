@@ -150,7 +150,7 @@ for r in BEVELED_ROOTS:
 print("[5b] 3D-Bevel-Modelle ok")
 
 # ---- 6: Zips ----
-zips = sorted(glob.glob(os.path.join(ROOT, "vibe-4k-teil*.zip")))
+zips = sorted(glob.glob(os.path.join(ROOT, "Vibe4K-Teil*.zip"))) + sorted(glob.glob(os.path.join(ROOT, "vibe-4k-teil*.zip")))
 if not zips:
     err("keine teil-zips gefunden")
 else:

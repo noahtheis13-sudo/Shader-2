@@ -33,14 +33,12 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 > auf 26.3 erscheint das Pack also **ohne Warnung**. Ältere Versionen (1.21.x–26.2) werden über den
 > Format-Bereich ebenfalls akzeptiert; ≤ 1.20.1 nur mit Warnung (HUD-Sprites brauchen 1.20.2+, Bossbar-Legacy `bars.png` deckt ≤ 1.20.1 ab).
 
-## Installation
-⚠️ **Resourcepack, nicht Shaderpack!** Zip **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`!).
-- **Variante A (fertige Zips, alle aktivieren):** das Pack liegt als **Teil-Zips** im Repo (GitHub begrenzt einzelne Dateien auf 100 MB, deshalb 7 Teile mit eindeutigen Dateipfaden — im Spiel einfach **alle 7 in der Liste aktivieren**, Reihenfolge egal):
-  - `vibe-4k-teil1.zip` … `vibe-4k-teil7.zip` (je ≤ ~94 MB)
-
-  anklicken → „Raw"/Download → alle 7 **unverändert** nach `.minecraft/resourcepacks/` legen.
-- **Variante B (ganzes Repo als ein Pack):** „Code → Download ZIP" bzw. `git clone https://github.com/noahtheis13-sudo/Shader-2.git` → der Repo-Root IST bereits das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel, ~166 MB) → nach `.minecraft/resourcepacks/` verschieben und z. B. in `VibeTexturepack` umbenennen.
-- Im Spiel: **Optionen → Resource Packs → Vibe Texturepack** (bzw. alle 3 Teil-Packs) aktivieren → „Done" (+ **F3+T** zum Neuladen).
+## Installation (Schritt für Schritt auch in `INSTALL.txt` im Repo)
+⚠️ **Resourcepack, nicht Shaderpack!** Zips **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`, nicht entpacken!).
+- **Variante A (fertige Zips — alle 7 aktivieren):** GitHub begrenzt einzelne Dateien auf 100 MB, deshalb liegt das Pack als 7 Teile im Repo: **`Vibe4K-Teil1.zip` … `Vibe4K-Teil7.zip`** (je ≤ ~94 MB). Anklicken → „Download“ → alle 7 nach `resourcepacks/` → im Spiel **Optionen → Resource Packs → alle 7 „Vibe4K-Teil“-Einträge einschalten** → Fertig → F3+T.
+- **Variante B (ein Ordner):** „Code → Download ZIP“ (oder `git clone`) → entpacken → der Ordner `Shader-2-main` IST das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel) → als `VibeTexturepack` nach `.minecraft/resourcepacks/` verschieben → aktivieren → F3+T.
+- `pack.mcmeta`: `pack_format 97`, `max_format [97,1]` → auf **26.3 ohne Inkompatibel-Warnung**; `min_format 34` deckt 1.21.x–26.2 ab.
+- Fehlerbehebung: falscher Ordner (muss `resourcepacks` sein), nicht alle 7 Teile an, Zip bei Variante B nicht entpackt — siehe `INSTALL.txt`.
 
 ## Items (4K)
 - **194 Items** als **1024×1024**-Sprites (+ `_n`/`_s`): alle 6 Werkzeug-/Rüstungs-Tiers (Holz/Stein/Eisen/Gold/Diamant/Netherite × Schwert/Spitzhacke/Axt/Schaufel/Hoe + Helm/Rüstung/Hose/Stiefel), Materialien (Erze, Ingots, Edelsteine, Redstone, Stäbe, Federn, Knochen …), Food (Apfel, Goldapfel, Brot, Steak, Keks …), Fernkampf/Misc (Bogen, Pfeil, Eimer, Schneeball, Enderauge …)
@@ -106,4 +104,4 @@ Animiert über vertikale Frame-Streifen (`X.png` = N Frames à 1024²/256² übe
 - Texturen: 1024×1024 RGBA PNG. Prozedurale Rezepte (Value-Noise/fBm, Risse, Adern, Ziegelmuster, Jahresringe, Erz-Adern) + eingebackenes Bevel (Lichtkante oben/links, Schattenkante unten/rechts), Basis bei 256×256 gezeichnet und dann per Rust-Generator (Lanczos3 ×4 + Detail-Noise) auf 4K gebracht.
 - Normal-Maps per Sobel aus der Höhenkarte, Specular-Maps (Erze/glänzend heller).
 - Modelle: 31 Elemente pro Würfel (1 innerer Kern + 6 Flächen × (4 Rahmenbalken + 1 zurückgesetzte Platte)), komplett innerhalb 0..16 → kein Z-Fighting mit Nachbarblöcken; `cullface` bleibt gesetzt, angrenzende feste Blöcke verdecken die Seitenflächen korrekt.
-- Pack-Größe: 5631 Dateien in assets/ (~540 MB): **alle** Vanilla-Blöcke abgedeckt (unsere ~470 prozedural in 4K/HD, der Rest als HD-256²-Upscale der Vanilla-Textur), alle GUI-Dateien (Container 4K, Sprites ×4), 745 Items, 128 Animations-Streifen + mcmeta, 229+ Partikel-Frames, Mobs/Armor/HUD (4K). Fertige Zips: **`vibe-4k-teil1.zip` … `vibe-4k-teil7.zip`** (je < 100 MB, alle 7 aktivieren) — oder das ganze Repo als ein Pack (siehe Installation).
+- Pack-Größe: 5631 Dateien in assets/ (~540 MB): **alle** Vanilla-Blöcke abgedeckt (unsere ~470 prozedural in 4K/HD, der Rest als HD-256²-Upscale der Vanilla-Textur), alle GUI-Dateien (Container 4K, Sprites ×4), 745 Items, 128 Animations-Streifen + mcmeta, 229+ Partikel-Frames, Mobs/Armor/HUD (4K). Fertige Zips: **`Vibe4K-Teil1.zip` … `Vibe4K-Teil7.zip`** (je < 100 MB, alle 7 aktivieren) — oder das ganze Repo als ein Pack (siehe Installation).
