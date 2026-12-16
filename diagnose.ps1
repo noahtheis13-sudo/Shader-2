@@ -5,7 +5,7 @@ $hosts = @(
   "https://github.com/noahtheis13-sudo/Shader-2/raw/main/",
   "https://raw.githack.com/noahtheis13-sudo/Shader-2/main/",
   "https://cdn.jsdelivr.net/gh/noahtheis13-sudo/Shader-2@main/",
-  "https://cdn.statically.io/gh/noahtheis13-sudo/Shader-2/main/",
+  "https://cdn.statically.io/gh/noahtheis13-sudo/Shader-2/main/"
 )
 $test = "Vibe4K-Teil1.zip"; $expect = 15124636; $sha = "c38f93cf0480748523b7873dc6d6146ed94d543a60842b197e3c2bf59cbcbfd9"
 foreach ($h in $hosts) {

@@ -16,7 +16,7 @@ $hosts = @(
   "https://github.com/noahtheis13-sudo/Shader-2/raw/main/",
   "https://raw.githack.com/noahtheis13-sudo/Shader-2/main/",
   "https://cdn.jsdelivr.net/gh/noahtheis13-sudo/Shader-2@main/",
-  "https://cdn.statically.io/gh/noahtheis13-sudo/Shader-2/main/",
+  "https://cdn.statically.io/gh/noahtheis13-sudo/Shader-2/main/"
 )
 $files = @(
   @{ n="Vibe4K-Teil1.zip"; b=15124636; s="c38f93cf0480748523b7873dc6d6146ed94d543a60842b197e3c2bf59cbcbfd9" },
@@ -60,7 +60,7 @@ $files = @(
   @{ n="Vibe4K-Teil39.zip"; b=15189327; s="889f7ca18f922674e2e021bdcc7abae9e1bf025b30dde511957d660c76217b4f" },
   @{ n="Vibe4K-Teil40.zip"; b=15213456; s="580b29bdc13a3af85166f0930080d02f2edbd3c1e192092ad5b3680bf09a9cf2" },
   @{ n="Vibe4K-Teil41.zip"; b=15403733; s="195093078fcc7ee8b45513fe37788e151d7b9094cf77b6aab17cf6406e143571" },
-  @{ n="Vibe4K-Teil42.zip"; b=1833974; s="29fe137877604c2944daad218398f585d36bc377bc88f386aa42889d5f1ebf4f" },
+  @{ n="Vibe4K-Teil42.zip"; b=1833974; s="29fe137877604c2944daad218398f585d36bc377bc88f386aa42889d5f1ebf4f" }
 )
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $ok=0; $fail=@()
