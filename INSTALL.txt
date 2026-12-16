@@ -38,9 +38,11 @@ SCHRITT 2 — ALLE 7 TEILE DOWNLOADEN (NICHT ENTPACKEN!)
   Alle 7 Zips DIREKT in den resourcepacks-Ordner legen:
     - NICHT entpacken, NICHT in einen Unterordner, ALLE 7 (jede ca. 53–94 MB).
     - Datei muss wirklich auf ".zip" enden (nicht ".zip.crdownload" / ".part" = unvollständiger Download).
-  Alternative statt 7 Zips: oben "Code" -> "Download ZIP" -> entpacken -> der innere
-    Ordner "Shader-2-main" IST ein fertiges Pack (pack.mcmeta + assets/ an der Wurzel)
-    -> als Ordner nach resourcepacks/ verschieben.
+  Alternative statt 7 Zips: oben "Code" -> "Download ZIP" -> **UNBEDINGT ENTPACKEN** ->
+    der innere Ordner "Shader-2-main" IST ein fertiges Pack (pack.mcmeta + assets/ an der
+    Wurzel) -> als Ordner nach resourcepacks/ verschieben.
+    !!! Das Repo-Zip selbst (mit Unterordner "Shader-2-main/") in resourcepacks legen
+        zeigt Minecraft NICHT an — pack.mcmeta muss an der ZIP-Wurzel liegen !!!
 
 ---------------------------------------------------------------------
 SCHRITT 3 — IM SPIEL AKTIVIEREN
@@ -62,6 +64,12 @@ FEHLERBEHEBUNG: "wird mir nicht angezeigt"
   [ ] Liste neu gescannt? (Screen zu & auf, oder F3+T)
   [ ] Test-Zip (Schritt 0) wird angezeigt? -> dann ist der Ordner richtig und
       es fehlt nur ein Teil / ein Download war kaputt.
+  [ ] Repo-Zip ("Code -> Download ZIP") wirklich ENTPACKT und den inneren Ordner
+      "Shader-2-main" (nicht das Zip!) nach resourcepacks/ gelegt?
+  [ ] Launcher mit eigenem Profil/Instanz-Verzeichnis (Prism, CurseForge, ATLauncher...)?
+      -> dann NICHT manuell nach .minecraft suchen, sondern im Spiel den Button
+      "Pakete-Ordner öffnen" verwenden — der öffnet den richtigen Ordner.
+  [ ] Java Edition auf dem PC (nicht Bedrock/Konsole)? Nur Java liest resourcepacks/.
 
   Wenn es danach immer noch nicht geht, schick mir bitte:
   1) deine Minecraft-Version (/version), 2) GENAU, was in der Ressourcenpakete-Liste
