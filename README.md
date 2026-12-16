@@ -35,10 +35,10 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 
 ## Installation
 ⚠️ **Resourcepack, nicht Shaderpack!** Zip **unverändert** nach `.minecraft/resourcepacks/` legen (nicht `shaderpacks/`!).
-- **Variante A (fertige Zips, alle aktivieren):** das Pack liegt als **Teil-Zips** im Repo (GitHub begrenzt einzelne Dateien auf 100 MB, deshalb 5 Teile mit eindeutigen Dateipfaden — im Spiel einfach **alle 5 in der Liste aktivieren**, Reihenfolge egal):
-  - `vibe-4k-teil1.zip` … `vibe-4k-teil5.zip` (je ~91–94 MB)
+- **Variante A (fertige Zips, alle aktivieren):** das Pack liegt als **Teil-Zips** im Repo (GitHub begrenzt einzelne Dateien auf 100 MB, deshalb 7 Teile mit eindeutigen Dateipfaden — im Spiel einfach **alle 7 in der Liste aktivieren**, Reihenfolge egal):
+  - `vibe-4k-teil1.zip` … `vibe-4k-teil7.zip` (je ≤ ~94 MB)
 
-  anklicken → „Raw"/Download → alle 5 **unverändert** nach `.minecraft/resourcepacks/` legen.
+  anklicken → „Raw"/Download → alle 7 **unverändert** nach `.minecraft/resourcepacks/` legen.
 - **Variante B (ganzes Repo als ein Pack):** „Code → Download ZIP" bzw. `git clone https://github.com/noahtheis13-sudo/Shader-2.git` → der Repo-Root IST bereits das fertige Pack (`pack.mcmeta` + `assets/` an der Wurzel, ~166 MB) → nach `.minecraft/resourcepacks/` verschieben und z. B. in `VibeTexturepack` umbenennen.
 - Im Spiel: **Optionen → Resource Packs → Vibe Texturepack** (bzw. alle 3 Teil-Packs) aktivieren → „Done" (+ **F3+T** zum Neuladen).
 
@@ -75,6 +75,10 @@ Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nö
 - **17 neue GUI-Screens** (4K, dunkles Panel wie Inventar): Verzauberung, Amboss, Beacon, Braustand, Villager-Handel, Shulker-Box, Blast Furnace, Smoker, Kartographie, Schleifstein, Webstuhl, Steinmetz, Crafter, Gamemode-Switcher, Pferd, Nautilus.
 - Alles prozedural via `make_more.py` (seeded); neue Priority-Namen automatisch in `priority-4k.txt`.
 
+## Voll-Abdeckung (`make_all.py` + `validate_pack.py`)
+- **Jeder Vanilla-26.3-Block und jede Vanilla-GUI-Datei ist abgedeckt** (Quelle: offizieller 26.3-Asset-Mirror). Fehlende Blöcke wurden aus der Vanilla-Textur ×16 auf **HD 256²** hochskaliert (+ Detail-Noise + `_n`/`_s`); Vanilla-Animations-Streifen bleiben als HD-Streifen animiert (mcmeta übernommen). Fehlende GUI/Sprite-Dateien ×4.
+- **Validierung ohne Fehler:** `python3 validate_pack.py` prüft ALLE PNGs (Signatur/Göße), alle 128 mcmeta (valides JSON + saubere Streifen-Geometrie), alle JSONs, **Voll-Abdeckung gegen Vanilla 26.3**, Auflösungs-Regeln (priority-4k.txt → 1024, sonst 256; Streifen 256/1024) und die Zips (integer, pack.mcmeta drin, alle Dateien abgedeckt, mcmeta nie ohne PNG). Ergebnis: **ALL CHECKS PASSED**.
+
 ## PvP-„Low“-Features (Low Fire / Low Totem + Totem-Pop / Low Mace / Low Shield)
 - **Low Fire:** `fire_0`/`fire_1` (neu auch `soul_fire_0`/`soul_fire_1`) sind animierte 4K-Streifen, bei denen die Flammen nur die **unteren ~55 %** des Frames füllen (oben transparent) — gilt für Block-Feuer UND den „brennt“-Bildschirm-Overlay. Soul Fire in Cyan, ebenfalls low.
 - **Low Totem:** `models/item/totem_of_undying.json` skaliert das Totem-Icon im Inventar/Hotbar auf 72 %.
@@ -102,4 +106,4 @@ Animiert über vertikale Frame-Streifen (`X.png` = N Frames à 1024²/256² übe
 - Texturen: 1024×1024 RGBA PNG. Prozedurale Rezepte (Value-Noise/fBm, Risse, Adern, Ziegelmuster, Jahresringe, Erz-Adern) + eingebackenes Bevel (Lichtkante oben/links, Schattenkante unten/rechts), Basis bei 256×256 gezeichnet und dann per Rust-Generator (Lanczos3 ×4 + Detail-Noise) auf 4K gebracht.
 - Normal-Maps per Sobel aus der Höhenkarte, Specular-Maps (Erze/glänzend heller).
 - Modelle: 31 Elemente pro Würfel (1 innerer Kern + 6 Flächen × (4 Rahmenbalken + 1 zurückgesetzte Platte)), komplett innerhalb 0..16 → kein Z-Fighting mit Nachbarblöcken; `cullface` bleibt gesetzt, angrenzende feste Blöcke verdecken die Seitenflächen korrekt.
-- Pack-Größe: 2747 Dateien (~467 MB): 1420 Blöcke (1111 in 4K / 309 in HD 256²), 745 Items (415 in 4K / 330 in HD), 100 Animations-Streifen + `.mcmeta`, 229 Partikel-Frames, 23 GUI-Screens (4K), Mobs/Armor/HUD (4K). Fertige Zips: **`vibe-4k-teil1.zip` … `vibe-4k-teil5.zip`** (je < 100 MB, alle 5 aktivieren) — oder das ganze Repo als ein Pack (siehe Installation).
+- Pack-Größe: 5631 Dateien in assets/ (~540 MB): **alle** Vanilla-Blöcke abgedeckt (unsere ~470 prozedural in 4K/HD, der Rest als HD-256²-Upscale der Vanilla-Textur), alle GUI-Dateien (Container 4K, Sprites ×4), 745 Items, 128 Animations-Streifen + mcmeta, 229+ Partikel-Frames, Mobs/Armor/HUD (4K). Fertige Zips: **`vibe-4k-teil1.zip` … `vibe-4k-teil7.zip`** (je < 100 MB, alle 7 aktivieren) — oder das ganze Repo als ein Pack (siehe Installation).
