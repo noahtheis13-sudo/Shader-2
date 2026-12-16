@@ -1,66 +1,71 @@
-VIBE TEXTUREPACK 4K — SO WIRD ES GELADEN (Minecraft Java 26.3, Windows ohne git)
-===============================================================================
+VIBE TEXTUREPACK 4K — SO WIRD ES GELADEN (Minecraft Java 26.3, Windows)
+======================================================================
 
 WICHTIG: Das ist ein RESOURCENPAKET (Texturen), KEIN Shaderpack!
   -> Im Spiel: Optionen -> Ressourcenpakete (NICHT "Shader-Packs"!)
 
-!! raw.githubusercontent.com scheint bei dir blockiert zu sein !!
-   -> benutze die githack- bzw. github.com/raw-Links (siehe unten).
-   -> VORHER alte Skript-Datei loeschen:  del %TEMP%\dl.ps1
+!! Niemals verschachtelt "powershell -Command "..."" tippen —
+   dabei frisst die aeussere Shell die $Variablen (leere Werte, Parsefehler) !!
+!! raw.githubusercontent.com kann blockiert sein -> githack/github-Links benutzen !!
 
 ---------------------------------------------------------------------
-METHODE 1 (EMPFOHLEN) — AUTO-DOWNLOADER (Multi-Host + Retry + SHA256 + Zip-Check)
+METHODE 1 (EMPFOHLEN) — AUTO-DOWNLOADER
 ---------------------------------------------------------------------
-  Dieser Eine-Zeiler holt zuerst download.ps1 von githack (Fallback: github.com/raw),
-  loescht vorher die alte Datei und fuehrt dann den Downloader aus:
+  PowerShell-Fenster ist schon offen? Dann diese Zeilen DIREKT einkopieren
+  (eine nach der anderen, Enter nach jeder Zeile):
 
-  powershell -ExecutionPolicy Bypass -Command "$f=Join-Path $env:TEMP 'dl.ps1'; Remove-Item $f -EA SilentlyContinue; try { iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1' -OutFile $f -UseBasicParsing } catch { iwr 'https://github.com/noahtheis13-sudo/Shader-2/raw/main/download.ps1' -OutFile $f -UseBasicParsing }; if (Test-Path $f) { & $f } else { Write-Host 'SKRIPT-DOWNLOAD-FEHLER - siehe Methode 2/3' }"
+    del "$env:TEMP\dl.ps1" -EA SilentlyContinue
+    iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1' -OutFile "$env:TEMP\dl.ps1" -UseBasicParsing
+    & "$env:TEMP\dl.ps1"
 
-  Alternativ per Browser: diese URL oeffnen und als dl.ps1 speichern (Strg+S):
+  Kommt bei der iwr-Zeile ein Fehler, stattdessen diese Zeile probieren:
+
+    iwr 'https://github.com/noahtheis13-sudo/Shader-2/raw/main/download.ps1' -OutFile "$env:TEMP\dl.ps1" -UseBasicParsing
+    & "$env:TEMP\dl.ps1"
+
+  Alternativ per Browser: URL oeffnen und als dl.ps1 speichern (Strg+S):
     https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1
   dann in PowerShell:
     powershell -ExecutionPolicy Bypass -File C:\Users\<DU>\Downloads\dl.ps1
 
   Der Downloader laedt alle 42 Teile (je ~15 MB), probiert pro Teil automatisch
-  5 Mirror-Hosts (raw.githubusercontent, github.com/raw, githack, jsDelivr, statically),
-  prueft Byte-Groesse + SHA256 + pack.mcmeta im Zip und legt alles direkt nach
-  %appdata%\.minecraft\resourcepacks.
+  5 Mirror-Hosts, prueft Byte-Groesse + SHA256 + pack.mcmeta im Zip und legt alles
+  direkt nach %appdata%\.minecraft\resourcepacks.
   -> warten bis: "FERTIG: 42/42 Teile geprueft"
 
 ---------------------------------------------------------------------
-METHODE 2 — MANUELL PRO DATEI (ohne Skript)
+METHODE 2 — MANUELL PRO DATEI (nur Browser)
 ---------------------------------------------------------------------
-  In DOWNLOAD.txt (Repo) steht pro Datei: 5 Host-URLs + exakte Bytes + SHA256.
-  Nimm die Hosts, die bei dir gehen, z. B.:
+  DOWNLOAD.txt im Repo listet pro Datei: 5 Host-URLs + exakte Bytes + SHA256.
+  Z. B. im Browser oeffnen:
     https://github.com/noahtheis13-sudo/Shader-2/raw/main/Vibe4K-Teil1.zip
     https://raw.githack.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil1.zip
-  Oder auf github.com die Datei anklicken -> Download-Button (Pfeil oben rechts).
+  oder auf github.com die Datei anklicken -> Download-Button oben rechts.
   Alle 42 Zips UNENTPACKT in den resourcepacks-Ordner legen.
   Ordner finden: im Spiel Optionen -> Ressourcenpakete -> "Pakete-Ordner oeffnen".
   Pruefen: Rechtsklick -> Eigenschaften -> Groesse muss EXAKT der Bytes-Angabe in
-  DOWNLOAD.txt sein (zu klein = abgeschnitten -> neu laden). Endung muss .zip sein.
+  DOWNLOAD.txt sein (Teil1 = 15124636 Bytes; zu klein = abgeschnitten -> neu laden).
+  Endung muss .zip sein (nicht .zip.crdownload).
 
 ---------------------------------------------------------------------
-METHODE 3 — GANZES REPO ALS ZIP (ohne git, nur Browser, EIN Pack-Eintrag)
+METHODE 3 — GANZES REPO ALS ZIP (nur Browser, EIN Pack-Eintrag)
 ---------------------------------------------------------------------
-  1. Auf https://github.com/noahtheis13-sudo/Shader-2 oben rechts gruener Button
-     "Code" -> "Download ZIP" klicken (laedt ~1 GB, dauert).
-  2. ZIP entpacken -> Ordner "Shader-2-main" IST das fertige Pack
-     (pack.mcmeta + assets/ an der Wurzel).
-  3. Ordner nach resourcepacks/ verschieben (siehe Methode 2 wie man den Ordner findet).
+  1. https://github.com/noahtheis13-sudo/Shader-2 -> gruener "Code" -> "Download ZIP"
+     (laedt ~1 GB, dauert).
+  2. ZIP entpacken -> Ordner "Shader-2-main" IST das fertige Pack.
+  3. Nach resourcepacks/ verschieben (Ordner siehe Methode 2).
 
 ---------------------------------------------------------------------
 IM SPIEL AKTIVIEREN
 ---------------------------------------------------------------------
-  Optionen -> Ressourcenpakete -> ALLE Eintraege "Vibe Texturepack 4K - Teil x/42"
-  (bzw. den einen Ordner-Eintrag aus Methode 3) in die linke Spalte ziehen
+  Optionen -> Ressourcenpakete -> ALLE "Vibe Texturepack 4K - Teil x/42"
+  (bzw. den einen Ordner aus Methode 3) in die linke Spalte ziehen
   (oben = hoechste Prioritaet) -> Fertig -> F3+T.
 
 ---------------------------------------------------------------------
-DIAGNOSE (wenn Downloads fehlschlagen)
----------------------------------------------------------------------
-  Skript von githack holen und ausfuehren (zeigt pro Host bytes/sha/Fehler):
-    powershell -ExecutionPolicy Bypass -Command "$f=Join-Path $env:TEMP 'dg.ps1'; Remove-Item $f -EA SilentlyContinue; iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/diagnose.ps1' -OutFile $f -UseBasicParsing; if (Test-Path $f) { & $f }"
-  -> Output hierher schicken.
-  Mini-Tests: Vibe4K-Testpaket.zip (erscheint als "Vibe TESTPaket" in der Liste)
-  und Vibe4K-Probe.zip (Diamantbloecke werden knallrosa im Spiel).
+DIAGNOSE (wenn Downloads fehlschlagen): Host-Test direkt im PS-Fenster:
+    iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/diagnose.ps1' -OutFile "$env:TEMP\dg.ps1" -UseBasicParsing
+    & "$env:TEMP\dg.ps1"
+  -> Output hierher schicken (zeigt pro Host bytes/sha_ok/Fehler).
+  Mini-Tests: Vibe4K-Testpaket.zip (erscheint als "Vibe TESTPaket" in der Liste),
+  Vibe4K-Probe.zip (Diamantbloecke werden knallrosa im Spiel).
