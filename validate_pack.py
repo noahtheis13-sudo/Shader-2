@@ -134,6 +134,21 @@ for sub in ("block", "item"):
                 err(f"verwaistes {f} ohne Basis")
 print("[5] Aufloesung/Priority ok")
 
+# ---- 5b: 3D-Modelle ----
+MB = os.path.join(ASSETS, "minecraft", "models", "block")
+BEVELED_ROOTS = ["cube", "cube_bottom_top", "cube_column_horizontal", "cube_directional",
+                 "cube_mirrored", "cube_north_west_mirrored",
+                 "cube_column_uv_locked_x", "cube_column_uv_locked_y", "cube_column_uv_locked_z"]
+for r in BEVELED_ROOTS:
+    p = os.path.join(MB, r + ".json")
+    if not os.path.exists(p):
+        err(f"3D-Bevel-Modell fehlt: {r}.json")
+    else:
+        d = json.load(open(p))
+        if len(d.get("elements", [])) < 10:
+            err(f"3D-Bevel-Modell {r}.json hat zu wenig Elemente ({len(d.get('elements', []))})")
+print("[5b] 3D-Bevel-Modelle ok")
+
 # ---- 6: Zips ----
 zips = sorted(glob.glob(os.path.join(ROOT, "vibe-4k-teil*.zip")))
 if not zips:
