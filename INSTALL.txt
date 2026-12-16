@@ -9,10 +9,40 @@ WICHTIG: Das ist ein RESOURCENPAKET (Texturen), KEIN Shaderpack!
 !! raw.githubusercontent.com kann blockiert sein -> githack/github-Links benutzen !!
 
 ---------------------------------------------------------------------
-METHODE 1 (EMPFOHLEN) — AUTO-DOWNLOADER
+METHODE 1 (EMPFOHLEN, am einfachsten) — install.bat per Doppelklick
 ---------------------------------------------------------------------
-  PowerShell-Fenster ist schon offen? Dann diese Zeilen DIREKT einkopieren
-  (eine nach der anderen, Enter nach jeder Zeile):
+  1. Diese URL im Browser oeffnen und als install.bat speichern (Strg+S):
+       https://raw.githack.com/noahtheis13-sudo/Shader-2/main/install.bat
+     (Fallback: https://github.com/noahtheis13-sudo/Shader-2/raw/main/install.bat)
+  2. install.bat DOPPELKLICKEN (oder Rechtsklick -> Als Administrator ausfuehren).
+     -> laedt automatisch download.ps1 und alle 42 Teile mit Pruefung.
+  3. Warten bis "FERTIG: 42/42 Teile geprueft".
+
+  Wer lieber tippt (PowerShell-Fenster offen — NUR die Code-Zeilen kopieren,
+  nicht den "PS C:\...>"-Prompt und nicht den Copyright-Banner!):
+
+    del "$env:TEMP\dl.ps1" -EA SilentlyContinue
+    iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1' -OutFile "$env:TEMP\dl.ps1" -UseBasicParsing
+    & "$env:TEMP\dl.ps1"
+
+  Fehler bei iwr? Dann stattdessen:
+
+    iwr 'https://github.com/noahtheis13-sudo/Shader-2/raw/main/download.ps1' -OutFile "$env:TEMP\dl.ps1" -UseBasicParsing
+    & "$env:TEMP\dl.ps1"
+
+  NICHT verschachtelt "powershell -Command "..."" tippen — die aeussere
+  Shell frisst sonst die $Variablen (leere Werte, Parsefehler).
+
+  Alternativ per Browser: download.ps1 speichern (Strg+S):
+    https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1
+  dann EINE Zeile in PowerShell:
+    powershell -ExecutionPolicy Bypass -File C:\Users\<DU>\Downloads\download.ps1
+
+  Der Downloader laedt alle 42 Teile (je ~15 MB), probiert pro Teil automatisch
+  5 Mirror-Hosts, prueft Byte-Groesse + SHA256 + pack.mcmeta im Zip und legt alles
+  direkt nach %appdata%\.minecraft\resourcepacks.
+  -> warten bis: "FERTIG: 42/42 Teile geprueft"
+  (Anderer Zielordner, z. B. anderer Launcher: -OutDir "D:\...\.minecraft\resourcepacks")
 
     del "$env:TEMP\dl.ps1" -EA SilentlyContinue
     iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/download.ps1' -OutFile "$env:TEMP\dl.ps1" -UseBasicParsing
