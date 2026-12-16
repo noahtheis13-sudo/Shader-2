@@ -5,56 +5,54 @@ WICHTIG: Das ist ein RESOURCENPAKET (Texturen), KEIN Shaderpack!
   -> Im Spiel: Optionen -> Ressourcenpakete (NICHT "Shader-Packs"!)
 
 ---------------------------------------------------------------------
-METHODE 1 (EMPFOHLEN) — AUTO-DOWNLOADER, alles automatisch + geprueft
+METHODE 1 (EMPFOHLEN) — AUTO-DOWNLOADER: Multi-Host + Retry + SHA256
 ---------------------------------------------------------------------
-  Der Downloader laedt ALLE 25 Teile mit Retry und SHA256-Pruefung und legt
-  sie direkt in den richtigen resourcepacks-Ordner.
+  Laedt ALLE Teile automatisch und prueft jeden Download (Byte-Groesse +
+  SHA256). Probiert bei Fehlern automatisch 5 Mirror-Hosts durch
+  (raw.githubusercontent.com, github.com/raw, raw.githack.com, jsDelivr,
+  statically.io) — egal welcher Host bei dir blockiert ist, ein anderer klappt.
 
   Windows (PowerShell):
     powershell -ExecutionPolicy Bypass -Command "iwr https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/download.ps1 -OutFile $env:TEMP\dl.ps1; & $env:TEMP\dl.ps1"
   Mac/Linux:
     curl -fsSL https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/download.sh | bash
-  (Zielordner kann man hinten anhaengen:  ... dl.ps1 -OutDir "D:\Games\mc\.minecraft\resourcepacks"
+  (Eigenen Zielordner: ... dl.ps1 -OutDir "D:\...\.minecraft\resourcepacks"
    bzw.  bash download.sh /pfad/zu/resourcepacks)
-  -> Ausgabe "FERTIG: 25/25 Teile geprueft" abwarten. Steht dort weniger,
-     laeuft der Downloader die kaputten nochmal (er macht 6 Versuche pro Teil).
+  -> warten bis: "FERTIG: N/N Teile geprueft". Steht weniger, sind die
+     fehlenden unter "FEHLGESCHLAGEN" listed -> die nochmal einzeln laden.
 
 ---------------------------------------------------------------------
-METHODE 2 — MANUELL (falls Methode 1 nicht geht)
+METHODE 2 — MANUELL
 ---------------------------------------------------------------------
-  Alle Links + exakte Byte-Groessen + SHA256 stehen in DOWNLOAD.txt im Repo.
-  Link-Muster: https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-TeilN.zip
-  (N = 1..25). Dateien UNENTPACKT direkt in den resourcepacks-Ordner legen.
-  Richtigen Ordner am sichersten so finden:
-    Im Spiel: Optionen -> Ressourcenpakete -> Button "Pakete-Ordner oeffnen".
-  (Hand-Pfade nur offizieller Launcher: Windows %appdata%\.minecraft\resourcepacks\
-   Mac ~/Library/Application Support/minecraft/resourcepacks/  Linux ~/.minecraft/resourcepacks/
-   Bei Prism/CurseForge/ATLauncher IMMER den Button benutzen!)
-  NACH JEDEM DOWNLOAD PRUEFEN: Rechtsklick -> Eigenschaften -> "Groesse" muss
-  EXAKT der Bytes-Angabe in DOWNLOAD.txt sein (z. B. Teil1 = 25125816 Bytes).
-  Zu klein = abgeschnitten -> neu laden. Endung muss .zip sein (.crdownload = unvollstaendig).
+  Alle Links + exakte Byte-Groessen + SHA256 + 5 Mirror-Hosts stehen in
+  DOWNLOAD.txt im Repo. Link-Muster (N = Teil-Nummer):
+    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-TeilN.zip
+  Dateien UNENTPACKT direkt in den resourcepacks-Ordner legen.
+  Richtigen Ordner am sichersten: Im Spiel Optionen -> Ressourcenpakete ->
+  Button "Pakete-Ordner oeffnen" (bei Prism/CurseForge IMMER dieser Button!).
+  NACH JEDEM DOWNLOAD PRUEFEN: Rechtsklick -> Eigenschaften -> Groesse muss
+  EXAKT der Bytes-Angabe in DOWNLOAD.txt sein. Zu klein = abgeschnitten ->
+  neu laden. Endung muss .zip sein (nicht .zip.crdownload).
 
 ---------------------------------------------------------------------
-METHODE 3 — EIN ORDNER PER GIT (ohne viele Downloads)
+METHODE 3 — EIN ORDNER PER GIT (garantiert heil, kein Zip-Aerger)
 ---------------------------------------------------------------------
     git clone https://github.com/noahtheis13-sudo/Shader-2.git
-  -> Ordner "Shader-2" IST das fertige Pack (pack.mcmeta + assets/ an der Wurzel)
-  -> nach resourcepacks/ verschieben.
+  -> Ordner "Shader-2" IST das fertige Pack (pack.mcmeta + assets/ an der
+     Wurzel) -> nach resourcepacks/ verschieben.
 
 ---------------------------------------------------------------------
 IM SPIEL AKTIVIEREN
 ---------------------------------------------------------------------
-  Optionen -> Ressourcenpakete -> ALLE Eintraege "Vibe Texturepack 4K - Teil x/25"
-  in die linke Spalte ziehen (oben = hoechste Prioritaet) -> Fertig -> F3+T.
-  An den Teil-Nummern (x/25) sieht man sofort, ob ein Teil fehlt!
+  Optionen -> Ressourcenpakete -> ALLE Eintraege "Vibe Texturepack 4K -
+  Teil x/N" in die linke Spalte ziehen (oben = hoechste Prioritaet) -> Fertig
+  -> F3+T. An der Nummerierung (x/N) sieht man sofort, ob ein Teil fehlt!
 
 ---------------------------------------------------------------------
-DIAGNOSE (nur wenn etwas nicht klappt)
+DIAGNOSE
 ---------------------------------------------------------------------
-  - Vibe4K-Testpaket.zip (93 KB): muss als "Vibe TESTPaket" in der Liste erscheinen.
-    Link: .../main/Vibe4K-Testpaket.zip
+  - Vibe4K-Testpaket.zip (93 KB): muss als "Vibe TESTPaket" in der Liste
+    erscheinen -> dann ist der Ordner richtig.
   - Vibe4K-Probe.zip: faerbt Diamantbloecke knallrosa, Dirt knallgruen.
     Wenn DAS im Spiel bunt ist, funktioniert das Pack-System einwandfrei.
-    Links: .../main/Vibe4K-Probe.zip  (alle Links in DOWNLOAD.txt)
-  - Fehlt in der Liste ein "Teil x/25" -> genau dieser Download war kaputt ->
-    Groesse gegen DOWNLOAD.txt pruefen und diesen Teil neu laden.
+  - Links fuer beides: in DOWNLOAD.txt (alle Dateien aufgefuehrt).
