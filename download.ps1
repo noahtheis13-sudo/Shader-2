@@ -85,7 +85,8 @@ foreach ($f in $files) {
 Write-Host "FERTIG: $ok / $($files.Count) Teile geprueft (Hash+Zip) in $OutDir"
 if ($fail.Count -gt 0) {
   Write-Host "FEHLGESCHLAGEN: $($fail -join ", ")"
-  Write-Host "Fallback-Optionen: 1) diagnose.ps1 ausfuehren + Output schicken  2) git clone (siehe unten)  3) manuell ueber DOWNLOAD.txt"
+  Write-Host "Fallback-Optionen: 1) diagnose.ps1 ausfuehren + Output schicken  2) OHNE git: auf github.com/noahtheis13-sudo/Shader-2 -> Code -> Download ZIP -> entpacken -> Shader-2-main nach resourcepacks  3) manuell ueber DOWNLOAD.txt (Hosts: githack / github.com/raw / jsdelivr / statically)"
+  if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Host "git nicht installiert -> nimm stattdessen: github.com/noahtheis13-sudo/Shader-2 -> Code -> Download ZIP -> entpacken -> Shader-2-main nach resourcepacks" }
   if (Get-Command git -ErrorAction SilentlyContinue) {
     Write-Host "git-Fallback: clone das ganze Repo als EIN Ordner-Paket ..."
     $clone = Join-Path $env:TEMP "Shader-2-clone"
