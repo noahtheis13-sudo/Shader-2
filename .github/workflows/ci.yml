@@ -10,6 +10,10 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     steps:
+      - name: Enable git sha256 object format
+        run: |
+          git config --global core.repositoryformatversion 1
+          git config --global extensions.objectformat sha256
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref || github.ref_name }}
@@ -22,6 +26,10 @@ jobs:
   java:
     runs-on: ubuntu-latest
     steps:
+      - name: Enable git sha256 object format
+        run: |
+          git config --global core.repositoryformatversion 1
+          git config --global extensions.objectformat sha256
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref || github.ref_name }}
