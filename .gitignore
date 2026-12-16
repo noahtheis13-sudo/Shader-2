@@ -1,2 +1,10 @@
-/vibe-texturepack.zip
-generator/target/
+.gradle/
+build/
+run/
+out/
+target/
+*.class
+__pycache__/
+.idea/
+.vscode/
+.DS_Store
