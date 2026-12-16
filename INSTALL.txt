@@ -93,6 +93,25 @@ IM SPIEL AKTIVIEREN
   (oben = hoechste Prioritaet) -> Fertig -> F3+T.
 
 ---------------------------------------------------------------------
+PROBLEM: "Laedt nicht fertig" / haengt beim Laden / OutOfMemory
+---------------------------------------------------------------------
+  Das Pack ist ~674 MB PNGs (~10 GB entpackt) — Minecraft stitcht beim
+  Laden ALLE Block/Item/GUI-Texturen in Textur-Atlanten. Dafuer braucht das
+  Spiel VIEL RAM:
+  1) NoRiskClient: Profil "Fabric 26.3" bearbeiten -> Java/Speicher ->
+     -Xmx auf 8G stellen (PC mit 16 GB RAM; bei 32 GB ruhig 12G).
+     (Offizieller Launcher: Profil -> More Options -> JVM Arguments -Xmx8G)
+  2) ERSTES LADEN DAUERT LANGE: 3-10 Minuten bei 674 MB Texturen —
+     Geduld, NICHT abbrechen! (Welt Beitritt / F3+T -> Ladebalken bewegt sich.)
+  3) Crash mit OutOfMemory? -> -Xmx weiter erhoehen; PC-RAM checken
+     (8-GB-PC: max ~6G fuer Minecraft).
+  4) Notfall bei wenig RAM: nicht alle 42 Teile aktivieren (z. B. nur Teil
+     1-10) — fehlende Texturen fallen auf Vanilla zurueck, Laden geht schneller.
+  5) Wenn es weiter haengt, schicken: letzte 50 Zeilen von
+     ...\NoRiskClientV3\data\profiles\Fabric 26.3\logs\latest.log
+     + PC-RAM gesamt + eingestelltes -Xmx + bei welcher Prozentanzeige es haengt.
+
+---------------------------------------------------------------------
 DIAGNOSE (wenn Downloads fehlschlagen): Host-Test direkt im PS-Fenster:
     iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/diagnose.ps1' -OutFile "$env:TEMP\dg.ps1" -UseBasicParsing
     powershell -ExecutionPolicy Bypass -File "$env:TEMP\dg.ps1"
