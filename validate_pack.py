@@ -12,7 +12,7 @@ Prueft:
      (Quelle: /tmp/va, Env VANILLA) existiert auch bei uns.
   5. Aufloesung: block/item in priority-4k.txt -> 1024, sonst 256 (ausser Streifen -> 1024 breit);
      gui/ root + container -> 1024; entity/models -> 1024; keine verwaisten _n/_s.
-  6. Zips (vibe-4k-teil*.zip): integer, enthalten pack.mcmeta, alle Disk-Dateien abgedeckt.
+  6. Zips (Vibe4K-Teil*.zip): integer, enthalten pack.mcmeta, alle Disk-Dateien abgedeckt.
 Nutzung: python3 validate_pack.py
 """
 import os, sys, json, struct, glob, zipfile

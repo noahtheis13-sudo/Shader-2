@@ -1,0 +1,139 @@
+VIBE TEXTUREPACK 4K - ALLE TEILE DOWNLOADEN
+=========================================
+
+Jede Datei UNENTPACKT in den resourcepacks-Ordner legen und ALLE im Spiel aktivieren.
+Nach JEDEM Download pruefen: Rechtsklick -> Eigenschaften -> "Groesse" muss EXAKT
+der "Bytes"-Angabe unten sein! Zu klein = abgeschnittener Download = NOCHMAL laden.
+Dateiendung muss .zip sein (nicht .zip.crdownload). SHA256 optional pruefbar mit:
+  Windows: certutil -hashfile Vibe4K-Teil1.zip SHA256   (Vergleich: SHA256SUMS.txt)
+
+Vibe4K-Teil1.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil1.zip
+  Bytes:  25125816
+  SHA256: 5bf391a26bc2bd479a58696541f6f5be4cda935926c4d4a6a07bf350eb05292e
+
+Vibe4K-Teil2.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil2.zip
+  Bytes:  25125535
+  SHA256: 4656040e0f375afea374776f371926602b973b15fdb012fe7fe170f5644982b5
+
+Vibe4K-Teil3.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil3.zip
+  Bytes:  25126237
+  SHA256: b89cde7843b5df8e2ff2d3994e691e4788e5c7f3a801ea70718b6f203089a931
+
+Vibe4K-Teil4.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil4.zip
+  Bytes:  25126441
+  SHA256: 86c0214e223f0f42224bde7f9ec8495c6cbdde0f268c95fe273bd0259806b7b0
+
+Vibe4K-Teil5.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil5.zip
+  Bytes:  25126763
+  SHA256: 8bdec370508ecdaca6cd06c912b9c3352c403a693785df7725c2fb41d3631254
+
+Vibe4K-Teil6.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil6.zip
+  Bytes:  25127380
+  SHA256: ae64210ec281f69dcf6849c97a9a59c1f01c14f865e46279efac43d845adc453
+
+Vibe4K-Teil7.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil7.zip
+  Bytes:  25128159
+  SHA256: ce0b91374bebd3d58b591999dc728b8e1a484acc54ebff64a1168f7bc7f74e09
+
+Vibe4K-Teil8.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil8.zip
+  Bytes:  25128580
+  SHA256: 9028dc4c681a8023e7d7c94e9ee0436d0c2122966bc6c232ca8fc3e28ee28b5d
+
+Vibe4K-Teil9.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil9.zip
+  Bytes:  25128690
+  SHA256: f294407365d71b15952d771c30f3cf0327954c58f06c952c522047eb9059ae99
+
+Vibe4K-Teil10.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil10.zip
+  Bytes:  25129227
+  SHA256: 0d5a724a99439f00500fb7fee0faf9b776761cbfd745852a44014f3962fb5cb0
+
+Vibe4K-Teil11.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil11.zip
+  Bytes:  25129753
+  SHA256: fd911f8f6ccbaa21cf590cd543293dd00de7b92e0cadaa26e40b71b1d5f47fd4
+
+Vibe4K-Teil12.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil12.zip
+  Bytes:  25129911
+  SHA256: c7754eca193e85f0beb28c5f504cb568cc642d449e3d503e32c050601377515f
+
+Vibe4K-Teil13.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil13.zip
+  Bytes:  25134093
+  SHA256: 28a85bf697063ac1503e4e8ce71dd0071440e6b385d71b2ffe9316ab02692aed
+
+Vibe4K-Teil14.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil14.zip
+  Bytes:  25136849
+  SHA256: a7c75ca82433cbaa42a8f27d147394f87faefe52a197672bcb618ef00c04ac60
+
+Vibe4K-Teil15.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil15.zip
+  Bytes:  25138709
+  SHA256: 5c9e98065fa62bcdc0f552edd452601b29b4a12993a7a51ec058069753b64e6e
+
+Vibe4K-Teil16.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil16.zip
+  Bytes:  25139818
+  SHA256: 1a1fe7b84e293cf00f372a6be72e53baa9b7c62e25e314e240947b4b70f7c832
+
+Vibe4K-Teil17.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil17.zip
+  Bytes:  25141509
+  SHA256: 67a3d3f8381fcb01380a35a92d69fbaed5848ca3fdfe6d44c456fcaae7fa89f8
+
+Vibe4K-Teil18.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil18.zip
+  Bytes:  25145456
+  SHA256: 98cce199ab8dd73028bb35716a13b7591f5310d90fd7c7a801ec0bdeb0f9c589
+
+Vibe4K-Teil19.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil19.zip
+  Bytes:  25157903
+  SHA256: 9254b3c5532458859e2c980756f2bfba9478f8e3310280f5a9f4e8188c7cc6eb
+
+Vibe4K-Teil20.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil20.zip
+  Bytes:  25187693
+  SHA256: 49a40e6fd3e399e43bd91014885dd55cfdbe7f278b85e016b1b907ab00ac19fa
+
+Vibe4K-Teil21.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil21.zip
+  Bytes:  25211340
+  SHA256: bf1a25a1cef69c14bc8248d0b1f7a16054c01108ff71c79e3d5eac0ae398e124
+
+Vibe4K-Teil22.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil22.zip
+  Bytes:  25227946
+  SHA256: b8b7b07dcf603085cd6f7d740a7ce321551d59450cd20eb336948ae516b48af1
+
+Vibe4K-Teil23.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil23.zip
+  Bytes:  25246414
+  SHA256: 6b79d8aa34b210276ecbcc51f321c95d230e53385550733bcf831bbd4af39c33
+
+Vibe4K-Teil24.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil24.zip
+  Bytes:  25298042
+  SHA256: 5ad52d1c48ac6e2bff2eb9c45d5e16f9e6fbcb430c3eba8c11a621f499972277
+
+Vibe4K-Teil25.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil25.zip
+  Bytes:  17251714
+  SHA256: d1334f2845fd35e3e3ab55785bb42777fb2ad776d97415c0afed2479bd477357
+
+Vibe4K-Testpaket.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Testpaket.zip
+  Bytes:  93149
+  SHA256: 63866fe7dcc591feae16b576aca2ff59b4c1883be120bc59c96d3138a33789d0
+

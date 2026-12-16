@@ -5,73 +5,64 @@ WICHTIG: Das ist ein RESOURCENPAKET (Texturen), KEIN Shaderpack!
   -> Im Spiel: Optionen -> Ressourcenpakete (NICHT "Shader-Packs"!)
 
 ---------------------------------------------------------------------
-SCHRITT 0 — TEST: Zeigt Minecraft überhaupt Packs aus diesem Ordner?
+SCHRITT 0 — TEST: Zeigt dein Ordner ueberhaupt Packs an?
 ---------------------------------------------------------------------
-  1. Diese EINE kleine Datei laden (im Browser öffnen):
+  1. Dieses eine kleine Zip laden (93 KB):
        https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Testpaket.zip
-  2. Nach .minecraft/resourcepacks/ legen (siehe Schritt 1).
-  3. Im Spiel: Optionen -> Ressourcenpakete.
-     -> Erscheint dort "Vibe TESTPaket"?  = Ordner ist RICHTIG -> weiter bei Schritt 2.
-     -> Erscheint NICHTS?              = falscher Ordner / Datei nicht .zip -> FEHLERBEHEBUNG unten.
+  2. In den resourcepacks-Ordner legen (Schritt 1).
+  3. Erscheint "Vibe TESTPaket" in Optionen -> Ressourcenpakete?
+     JA  = Ordner richtig -> weiter bei Schritt 2.
+     NEIN = falscher Ordner / Datei nicht .zip -> siehe FEHLERBEHEBUNG.
 
 ---------------------------------------------------------------------
 SCHRITT 1 — RICHTIGEN ORDNER FINDEN (am sichersten)
 ---------------------------------------------------------------------
-  Im Spiel: Optionen -> Ressourcenpakete -> unten Button "Pakete-Ordner öffnen".
-  Dieser Ordner wird geöffnet — genau DA hinein gehören die Zips.
-  (Hand-Pfade: Windows %appdata%\.minecraft\resourcepacks\   Mac ~/Library/Application
-   Support/minecraft/resourcepacks/   Linux ~/.minecraft/resourcepacks/)
-  ACHTUNG: Ordner heißt "resourcepacks" (mit s), NICHT "shaderpacks"!
+  Im Spiel: Optionen -> Ressourcenpakete -> Button "Pakete-Ordner oeffnen".
+  Dort liegen die Zips DIREKT (kein Unterordner, NICHT entpacken).
+  Hand-Pfade (nur offizieller Launcher):
+    Windows %appdata%\.minecraft\resourcepacks\   Mac ~/Library/Application
+    Support/minecraft/resourcepacks/   Linux ~/.minecraft/resourcepacks/
+  Bei Prism / CurseForge / ATLauncher / Mehreren Profilen: IMMER den Button
+  "Pakete-Ordner oeffnen" benutzen — die manuellen Pfade zeigen dann auf das
+  falsche Profil!
 
 ---------------------------------------------------------------------
-SCHRITT 2 — ALLE 7 TEILE DOWNLOADEN (NICHT ENTPACKEN!)
+SCHRITT 2 — ALLE TEILE DOWNLOADEN (viele kleine, je ca. 25 MB!)
 ---------------------------------------------------------------------
-  Direkt-Links (jede Zeile im Browser öffnen, Download abwarten):
-    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil1.zip
-    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil2.zip
-    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil3.zip
-    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil4.zip
-    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil5.zip
-    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil6.zip
-    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil7.zip
-  (Auf GitHub geht auch: Datei anklicken -> oben rechts "Download"-Pfeil.)
-  Alle 7 Zips DIREKT in den resourcepacks-Ordner legen:
-    - NICHT entpacken, NICHT in einen Unterordner, ALLE 7 (jede ca. 53–94 MB).
-    - Datei muss wirklich auf ".zip" enden (nicht ".zip.crdownload" / ".part" = unvollständiger Download).
-  Alternative statt 7 Zips: oben "Code" -> "Download ZIP" -> **UNBEDINGT ENTPACKEN** ->
-    der innere Ordner "Shader-2-main" IST ein fertiges Pack (pack.mcmeta + assets/ an der
-    Wurzel) -> als Ordner nach resourcepacks/ verschieben.
-    !!! Das Repo-Zip selbst (mit Unterordner "Shader-2-main/") in resourcepacks legen
-        zeigt Minecraft NICHT an — pack.mcmeta muss an der ZIP-Wurzel liegen !!!
+  Das Pack liegt als mehrere Teile im Repo: Vibe4K-Teil1.zip, Teil2.zip, ...
+  (Nummerierung und ALLE Direkt-Links + exakte Byte-Groessen + SHA256 stehen
+  in der Datei DOWNLOAD.txt bzw. SHA256SUMS.txt im Repo-Root.)
+  Link-Muster (N = 1..Anzahl):
+    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-TeilN.zip
+  ALLE Teile UNENTPACKT direkt in den resourcepacks-Ordner legen.
+
+  !!! WICHTIG nach JEDEM Download pruefen !!!
+  Rechtsklick auf die Datei -> Eigenschaften -> "Groesse" muss EXAKT der
+  "Bytes"-Angabe in DOWNLOAD.txt entsprechen. Ist sie kleiner, war der Download
+  abgeschnitten -> Minecraft zeigt das Pack dann NICHT an! -> nochmal laden.
+  Dateiendung muss wirklich .zip sein (nicht .zip.crdownload / .part).
+  Optional Pruefsumme (Windows): certutil -hashfile Vibe4K-Teil1.zip SHA256
+  und mit SHA256SUMS.txt vergleichen.
+
+  Alternative ohne viele Downloads:
+    git clone https://github.com/noahtheis13-sudo/Shader-2.git
+    -> der geklonte Ordner "Shader-2" IST das fertige Pack (pack.mcmeta +
+       assets/ an der Wurzel) -> als Ordner nach resourcepacks/ verschieben.
 
 ---------------------------------------------------------------------
 SCHRITT 3 — IM SPIEL AKTIVIEREN
 ---------------------------------------------------------------------
-  Optionen -> Ressourcenpakete -> ALLE 7 Einträge "Vibe Texturepack 4K"
-  von der rechten in die linke Spalte ziehen (oben = höchste Priorität)
-  -> "Fertig" -> Fertig. Liste neu laden: Screen verlassen/wieder öffnen oder F3+T.
+  Optionen -> Ressourcenpakete -> ALLE Eintraege "Vibe Texturepack 4K"
+  von rechts nach links ziehen (oben = hoechste Prioritaet) -> Fertig -> F3+T.
 
 ---------------------------------------------------------------------
-FEHLERBEHEBUNG: "wird mir nicht angezeigt"
+FEHLERBEHEBUNG
 ---------------------------------------------------------------------
-  [ ] Liegen die Zips DIREKT in resourcepacks (kein Unterordner)?
-  [ ] Endet der Dateiname wirklich auf ".zip"? (Windows: Dateiendungen einblenden!)
-  [ ] Download komplett? (jeder Teil 53–94 MB; bei wenigen KB neu laden)
-  [ ] Richtiger .minecraft-Ordner? (Launcher mit eigener Instanz -> im Spiel
-      "Pakete-Ordner öffnen" benutzen, dann landet man automatisch richtig)
-  [ ] Schaust du in "Ressourcenpakete", nicht in "Shader-Packs"?
-  [ ] Java Edition (nicht Bedrock)?  /version im Chat zeigt die Version.
-  [ ] Liste neu gescannt? (Screen zu & auf, oder F3+T)
-  [ ] Test-Zip (Schritt 0) wird angezeigt? -> dann ist der Ordner richtig und
-      es fehlt nur ein Teil / ein Download war kaputt.
-  [ ] Repo-Zip ("Code -> Download ZIP") wirklich ENTPACKT und den inneren Ordner
-      "Shader-2-main" (nicht das Zip!) nach resourcepacks/ gelegt?
-  [ ] Launcher mit eigenem Profil/Instanz-Verzeichnis (Prism, CurseForge, ATLauncher...)?
-      -> dann NICHT manuell nach .minecraft suchen, sondern im Spiel den Button
-      "Pakete-Ordner öffnen" verwenden — der öffnet den richtigen Ordner.
-  [ ] Java Edition auf dem PC (nicht Bedrock/Konsole)? Nur Java liest resourcepacks/.
-
-  Wenn es danach immer noch nicht geht, schick mir bitte:
-  1) deine Minecraft-Version (/version), 2) GENAU, was in der Ressourcenpakete-Liste
-  steht (am besten Screenshot), 3) den kompletten Pfad deines resourcepacks-Ordners,
-  4) die Dateinamen so wie sie im Ordner stehen (mit Endung).
+  - Testpaket erscheint, aber einzelne Vibe4K-Teil fehlen in der Liste?
+    -> deren Download war abgeschnitten (Datei zu klein). Groesse mit
+       DOWNLOAD.txt vergleichen und NEU laden. ALLE Teile muessen im Ordner
+       liegen UND in der Liste aktiv (links) sein!
+  - Gar nichts erscheint? -> Schritt 0 (Testpaket) machen; Ordner ueber den
+    Button "Pakete-Ordner oeffnen" waehlen; Endung .zip pruefen; Java Edition.
+  - "Code -> Download ZIP" vom Repo nur als ENTPACKTE Ordner-Variante nutzen
+    (Zip mit Unterordner "Shader-2-main/" zeigt Minecraft nicht an!).
