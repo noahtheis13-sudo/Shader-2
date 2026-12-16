@@ -71,6 +71,21 @@ METHODE 3 — GANZES REPO ALS ZIP (nur Browser, EIN Pack-Eintrag)
   3. Nach resourcepacks/ verschieben (Ordner siehe Methode 2).
 
 ---------------------------------------------------------------------
+NO RISK CLIENT / ANDERE LAUNCHER (eigenes Profil-Verzeichnis!)
+---------------------------------------------------------------------
+  NoRiskClient & Co. liegen NICHT in .minecraft, sondern z. B. in:
+    %appdata%\norisk\NoRiskClientV3\data\profiles\<PROFIL>\resourcepacks
+  -> Downloader direkt dorthin starten:
+       powershell -ExecutionPolicy Bypass -File "$env:TEMP\dl.ps1" -OutDir "C:\Users\<DU>\AppData\Roaming\norisk\NoRiskClientV3\data\profiles\Fabric 26.3\resourcepacks"
+  -> ODER alles aus dem Standard-Ordner rueberkopieren (Skript aus dem Repo):
+       iwr 'https://raw.githack.com/noahtheis13-sudo/Shader-2/main/copy-to-norisk.ps1' -OutFile "$env:TEMP\copy.ps1" -UseBasicParsing
+       powershell -ExecutionPolicy Bypass -File "$env:TEMP\copy.ps1"
+     oder direkt:
+       Copy-Item "$env:APPDATA\.minecraft\resourcepacks\Vibe4K-*.zip" "$env:APPDATA\norisk\NoRiskClientV3\data\profiles\Fabric 26.3\resourcepacks\" -Force
+  -> im Spiel IMMER den Button "Pakete-Ordner oeffnen" benutzen, der zeigt den
+     richtigen Profil-Ordner!
+
+---------------------------------------------------------------------
 IM SPIEL AKTIVIEREN
 ---------------------------------------------------------------------
   Optionen -> Ressourcenpakete -> ALLE "Vibe Texturepack 4K - Teil x/42"
