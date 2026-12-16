@@ -1,11 +1,17 @@
-VIBE TEXTUREPACK 4K - ALLE TEILE DOWNLOADEN
-=========================================
+VIBE TEXTUREPACK 4K - ALLE DATEIEN DOWNLOADEN
+=============================================
 
-Jede Datei UNENTPACKT in den resourcepacks-Ordner legen und ALLE im Spiel aktivieren.
+Vibe4K-Teil1.zip .. Teil25.zip: ALLE unentpackt in den resourcepacks-Ordner legen und ALLE im Spiel aktivieren.
+Vibe4K-Testpaket.zip / Vibe4K-Probe.zip: nur Diagnose (erscheinen als eigener Eintrag / faerben Bloecke bunt).
+
 Nach JEDEM Download pruefen: Rechtsklick -> Eigenschaften -> "Groesse" muss EXAKT
-der "Bytes"-Angabe unten sein! Zu klein = abgeschnittener Download = NOCHMAL laden.
-Dateiendung muss .zip sein (nicht .zip.crdownload). SHA256 optional pruefbar mit:
-  Windows: certutil -hashfile Vibe4K-Teil1.zip SHA256   (Vergleich: SHA256SUMS.txt)
+der "Bytes"-Angabe sein! Zu klein = abgeschnittener Download = NOCHMAL laden.
+Dateiendung muss .zip sein (nicht .zip.crdownload). SHA256: certutil -hashfile <datei> SHA256
+
+Vibe4K-Probe.zip
+  URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Probe.zip
+  Bytes:  96211
+  SHA256: 8182eaf04183ec684e10eaa40dd60d5acf9cf2a8597e084ef35ab993d74bddb6
 
 Vibe4K-Teil1.zip
   URL:    https://raw.githubusercontent.com/noahtheis13-sudo/Shader-2/main/Vibe4K-Teil1.zip
