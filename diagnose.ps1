@@ -7,7 +7,7 @@ $hosts = @(
   "https://cdn.jsdelivr.net/gh/noahtheis13-sudo/Shader-2@main/",
   "https://cdn.statically.io/gh/noahtheis13-sudo/Shader-2/main/"
 )
-$test = "Vibe4K-Teil1.zip"; $expect = 15124636; $sha = "c38f93cf0480748523b7873dc6d6146ed94d543a60842b197e3c2bf59cbcbfd9"
+$test = "Vibe4K-Teil1.zip"; $expect = 15123200; $sha = "cb9b12c31b89ed2ec7e2c18bc3fc0b40e77aeed639a3c42e59680a067205c400"
 foreach ($h in $hosts) {
   $dest = Join-Path $env:TEMP "diag.zip"
   try {

@@ -1,0 +1,5369 @@
+{
+ "sources": [
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_sapling"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/acacia_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/activator_rail"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/activator_rail_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/allium"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/amethyst_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/amethyst_cluster"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/ancient_debris_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/ancient_debris_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/andesite"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/anvil"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/anvil_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/attached_melon_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/attached_pumpkin_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/azalea_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/azalea_plant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/azalea_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/azalea_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/azure_bluet"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_block_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_fence"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_fence_gate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_fence_gate_particle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_fence_particle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_large_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_mosaic"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_singleleaf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_small_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_stalk"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bamboo_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/barrel_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/barrel_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/barrel_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/barrel_top_open"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/basalt_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/basalt_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/beacon"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bed_down"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bed_head_north"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bedrock"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bee_nest_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bee_nest_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bee_nest_front_honey"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bee_nest_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bee_nest_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/beehive_end"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/beehive_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/beehive_front_honey"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/beehive_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/beetroots_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/beetroots_stage1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/beetroots_stage2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/beetroots_stage3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bell_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bell_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bell_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/big_dripleaf_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/big_dripleaf_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/big_dripleaf_tip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/big_dripleaf_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_sapling"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/birch_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/black_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blackstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blackstone_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blast_furnace_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blast_furnace_front_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blast_furnace_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blast_furnace_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_ice"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_orchid"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/blue_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bone_block_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bone_block_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bookshelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brain_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brain_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brain_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brewing_stand"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brewing_stand_base"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_mushroom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_mushroom_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/brown_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bubble_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bubble_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bubble_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/budding_amethyst"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/bush"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cactus_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cactus_flower"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cactus_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cactus_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cake_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cake_inner"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cake_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cake_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/calcite"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/calibrated_sculk_sensor_amethyst"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/calibrated_sculk_sensor_input_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/calibrated_sculk_sensor_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/campfire_fire"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/campfire_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/campfire_log_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/carrots_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/carrots_stage1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/carrots_stage2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/carrots_stage3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cartography_table_side1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cartography_table_side2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cartography_table_side3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cartography_table_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/carved_pumpkin"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cauldron_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cauldron_inner"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cauldron_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cauldron_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cave_vines"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cave_vines_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cave_vines_plant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cave_vines_plant_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chain"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chain_command_block_back"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chain_command_block_conditional"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chain_command_block_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chain_command_block_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_sapling"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cherry_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chipped_anvil_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_bookshelf_empty"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_bookshelf_occupied"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_bookshelf_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_bookshelf_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_cinnabar"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_deepslate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_nether_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_polished_blackstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_quartz_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_quartz_block_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_red_sandstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_resin_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_sandstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_stone_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_sulfur"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_tuff"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_tuff_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_tuff_bricks_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chiseled_tuff_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chorus_flower"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chorus_flower_dead"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/chorus_plant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cinnabar"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cinnabar_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/clay"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/closed_eyeblossom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/coal_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/coal_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/coarse_dirt"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cobbled_deepslate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cobblestone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cobweb"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cocoa_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cocoa_stage1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cocoa_stage2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/command_block_back"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/command_block_conditional"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/command_block_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/command_block_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/comparator"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/comparator_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/composter"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/composter_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/composter_compost"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/composter_ready"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/composter_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/composter_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/conduit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_bars"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_bulb"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_bulb_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_bulb_lit_powered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_bulb_powered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_chain"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_grate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_lantern"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_torch"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/copper_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cornflower"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cracked_deepslate_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cracked_deepslate_tiles"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cracked_nether_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cracked_polished_blackstone_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cracked_stone_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_east_crafting"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_east_triggered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_north"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_north_crafting"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_south_triggered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_top_crafting"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_top_triggered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_west_crafting"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafter_west_triggered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafting_table_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafting_table_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crafting_table_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/creaking_heart"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/creaking_heart_awake"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/creaking_heart_dormant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/creaking_heart_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/creaking_heart_top_awake"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/creaking_heart_top_dormant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_fungus"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_nylium"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_nylium_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_nylium_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_roots"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_roots_pot"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_stem_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crimson_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/crying_obsidian"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cut_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cut_red_sandstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cut_sandstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/cyan_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/damaged_anvil_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dandelion"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_sapling"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_oak_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dark_prismarine"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/daylight_detector_inverted_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/daylight_detector_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/daylight_detector_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_brain_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_brain_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_brain_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_bubble_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_bubble_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_bubble_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_bush"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_fire_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_fire_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_fire_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_horn_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_horn_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_horn_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_tube_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_tube_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dead_tube_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/debug"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/debug2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_coal_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_copper_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_diamond_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_emerald_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_gold_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_iron_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_lapis_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_redstone_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_tiles"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/deepslate_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_4"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_5"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_6"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_7"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_8"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_oit_stage_9"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_4"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_5"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_6"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_7"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_8"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/destroy_stage_9"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/detector_rail"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/detector_rail_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/diamond_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/diamond_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/diorite"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dirt"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dirt_path_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dirt_path_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dispenser_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dispenser_front_vertical"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dragon_egg"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_0_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_0_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_0_north"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_0_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_0_tentacles"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_0_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_0_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_1_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_1_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_1_north"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_1_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_1_tentacles"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_1_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_1_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_2_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_2_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_2_north"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_2_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_2_tentacles"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_2_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_2_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_3_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_3_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_3_north"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_3_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_3_tentacles"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_3_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_ghast_hydration_3_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_kelp_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_kelp_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dried_kelp_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dripstone_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dropper_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/dropper_front_vertical"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/emerald_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/emerald_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/enchanting_table_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/enchanting_table_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/enchanting_table_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/end_portal_frame_eye"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/end_portal_frame_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/end_portal_frame_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/end_rod"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/end_stone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/end_stone_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_chiseled_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_bars"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_bulb"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_bulb_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_bulb_lit_powered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_bulb_powered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_chain"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_grate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_lantern"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_copper_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_cut_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/exposed_lightning_rod"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/farmland"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/farmland_moist"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/fern"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/fire_0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/fire_1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/fire_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/fire_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/fire_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/firefly_bush"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/firefly_bush_emissive"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/fletching_table_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/fletching_table_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/fletching_table_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/flower_pot"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/flowering_azalea_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/flowering_azalea_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/flowering_azalea_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/frogspawn"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/frosted_ice_0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/frosted_ice_1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/frosted_ice_2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/frosted_ice_3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/furnace_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/furnace_front_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/furnace_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/furnace_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gilded_blackstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glass_pane"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_black"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_blue"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_brown"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_cyan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_gray"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_green"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_light_blue"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_light_gray"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_lime"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_magenta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_orange"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_pink"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_purple"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_red"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_white"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glazed_terracotta_yellow"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glow_item_frame"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glow_lichen"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/glowstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gold_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gold_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/golden_dandelion"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/granite"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/grass_block_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/grass_block_side_overlay"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/grass_block_snow"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/grass_block_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gravel"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/gray_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/green_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/grindstone_pivot"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/grindstone_round"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/grindstone_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/hanging_roots"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/hay_block_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/hay_block_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/heavy_core"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/honey_block_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/honey_block_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/honey_block_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/honeycomb_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/hopper_inside"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/hopper_outside"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/hopper_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/horn_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/horn_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/horn_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/ice"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/iron_bars"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/iron_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/iron_chain"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/iron_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/iron_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/iron_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/iron_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/item_frame"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jack_o_lantern"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jigsaw_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jigsaw_lock"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jigsaw_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jigsaw_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jukebox_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jukebox_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_sapling"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/jungle_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/kelp"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/kelp_plant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/ladder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lantern"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lapis_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lapis_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/large_amethyst_bud"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/large_fern_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/large_fern_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lava_flow"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lava_still"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/leaf_litter"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lectern_base"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lectern_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lectern_sides"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lectern_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lever"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_blue_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/light_gray_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lightning_rod"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lightning_rod_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lilac_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lilac_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lily_of_the_valley"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lily_pad"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lime_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lodestone_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/lodestone_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/loom_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/loom_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/loom_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/loom_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magenta_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magma"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/magma_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_propagule"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_propagule_hanging"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_roots_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_roots_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mangrove_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/medium_amethyst_bud"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/melon_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/melon_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/melon_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/moss_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mossy_cobblestone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mossy_stone_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mud"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mud_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/muddy_mangrove_roots_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/muddy_mangrove_roots_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mushroom_block_inside"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mushroom_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mycelium_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/mycelium_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/nether_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/nether_gold_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/nether_portal"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/nether_quartz_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/nether_sprouts"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/nether_wart_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/nether_wart_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/nether_wart_stage1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/nether_wart_stage2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/netherite_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/netherrack"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/note_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_sapling"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oak_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/observer_back"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/observer_back_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/observer_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/observer_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/observer_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/obsidian"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/ochre_froglight"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/ochre_froglight_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/ochre_froglight_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/open_eyeblossom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/open_eyeblossom_emissive"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_poplar_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_tulip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/orange_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxeye_daisy"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_chiseled_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_bars"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_bulb"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_bulb_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_bulb_lit_powered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_bulb_powered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_chain"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_grate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_lantern"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_copper_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_cut_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/oxidized_lightning_rod"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/packed_ice"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/packed_mud"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_hanging_moss"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_hanging_moss_tip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_moss_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_moss_carpet"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_moss_carpet_side_small"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_moss_carpet_side_tall"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_sapling"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pale_oak_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pearlescent_froglight"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pearlescent_froglight_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pearlescent_froglight_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/peony_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/peony_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_petals"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_petals_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_tulip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pink_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/piston_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/piston_inner"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/piston_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/piston_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/piston_top_sticky"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pitcher_crop_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pitcher_crop_bottom_stage_1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pitcher_crop_bottom_stage_2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pitcher_crop_bottom_stage_3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pitcher_crop_bottom_stage_4"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pitcher_crop_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pitcher_crop_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pitcher_crop_top_stage_3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pitcher_crop_top_stage_4"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/podzol_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/podzol_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_down_base"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_down_frustum"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_down_middle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_down_tip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_down_tip_merge"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_up_base"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_up_frustum"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_up_middle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_up_tip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pointed_dripstone_up_tip_merge"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_andesite"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_basalt_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_basalt_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_blackstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_blackstone_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_cinnabar"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_deepslate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_diorite"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_granite"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_sulfur"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/polished_tuff"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_sapling"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poplar_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/poppy"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potatoes_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potatoes_stage1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potatoes_stage2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potatoes_stage3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potent_sulfur"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potted_azalea_bush_plant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potted_azalea_bush_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potted_azalea_bush_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potted_flowering_azalea_bush_plant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potted_flowering_azalea_bush_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/potted_flowering_azalea_bush_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/powder_snow"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/powered_rail"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/powered_rail_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/prismarine"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/prismarine_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pumpkin_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pumpkin_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/pumpkin_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purple_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purpur_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purpur_pillar"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purpur_pillar_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/purpur_pillar_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/quartz_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/quartz_block_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/quartz_block_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/quartz_block_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/quartz_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/quartz_pillar"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/quartz_pillar_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/quartz_pillar_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/rail"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/rail_corner"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/raw_copper_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/raw_gold_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/raw_iron_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_mushroom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_mushroom_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_nether_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_poplar_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_sand"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_sandstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_sandstone_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_sandstone_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_shrub"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_tulip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/red_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_dust_dot"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_dust_line0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_dust_line1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_dust_overlay"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_lamp"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_lamp_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_ore"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_torch"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/redstone_torch_off"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/reinforced_deepslate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/reinforced_deepslate_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/reinforced_deepslate_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/reinforced_deepslate_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/repeater"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/repeater_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/repeating_command_block_back"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/repeating_command_block_conditional"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/repeating_command_block_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/repeating_command_block_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/resin_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/resin_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/resin_clump"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/respawn_anchor_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/respawn_anchor_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/respawn_anchor_side0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/respawn_anchor_side1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/respawn_anchor_side2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/respawn_anchor_side3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/respawn_anchor_side4"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/respawn_anchor_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/respawn_anchor_top_off"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/rooted_dirt"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/rose_bush_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/rose_bush_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sand"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sandstone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sandstone_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sandstone_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/scaffolding_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/scaffolding_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/scaffolding_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_catalyst_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_catalyst_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_catalyst_side_bloom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_catalyst_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_catalyst_top_bloom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_sensor_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_sensor_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_sensor_tendril_active"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_sensor_tendril_inactive"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_sensor_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_shrieker_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_shrieker_can_summon_inner_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_shrieker_inner_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_shrieker_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_shrieker_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sculk_vein"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sea_lantern"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sea_pickle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/seagrass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/shelf_mushroom_particle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/shelf_mushroom_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/shelf_mushroom_stage1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/short_dry_grass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/short_grass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/shroomlight"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/slime_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/small_amethyst_bud"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/small_dripleaf_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/small_dripleaf_stem_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/small_dripleaf_stem_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/small_dripleaf_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smithing_table_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smithing_table_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smithing_table_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smithing_table_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smoker_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smoker_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smoker_front_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smoker_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smoker_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smooth_basalt"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smooth_quartz"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smooth_stone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/smooth_stone_slab_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_not_cracked_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_not_cracked_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_not_cracked_north"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_not_cracked_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_not_cracked_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_not_cracked_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_slightly_cracked_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_slightly_cracked_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_slightly_cracked_north"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_slightly_cracked_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_slightly_cracked_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_slightly_cracked_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_very_cracked_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_very_cracked_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_very_cracked_north"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_very_cracked_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_very_cracked_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sniffer_egg_very_cracked_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/snow"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/snow_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/soul_campfire_fire"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/soul_campfire_log_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/soul_fire_0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/soul_fire_1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/soul_lantern"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/soul_sand"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/soul_soil"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/soul_torch"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spawner"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sponge"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spore_blossom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spore_blossom_base"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_sapling"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/spruce_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stone"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stone_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stonecutter_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stonecutter_saw"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stonecutter_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stonecutter_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/straw_bed"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/straw_bed_particle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_acacia_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_acacia_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_bamboo_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_bamboo_block_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_birch_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_birch_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_cherry_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_cherry_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_crimson_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_crimson_stem_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_dark_oak_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_dark_oak_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_jungle_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_jungle_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_mangrove_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_mangrove_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_oak_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_oak_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_pale_oak_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_pale_oak_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_poplar_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_poplar_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_spruce_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_spruce_log_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_warped_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/stripped_warped_stem_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/structure_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/structure_block_corner"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/structure_block_data"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/structure_block_load"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/structure_block_save"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sugar_cane"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_down_base"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_down_frustum"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_down_middle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_down_tip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_down_tip_merge"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_up_base"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_up_frustum"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_up_middle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_up_tip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sulfur_spike_up_tip_merge"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sunflower_back"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sunflower_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sunflower_front"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sunflower_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/suspicious_gravel_0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/suspicious_gravel_1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/suspicious_gravel_2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/suspicious_gravel_3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/suspicious_sand_0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/suspicious_sand_1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/suspicious_sand_2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/suspicious_sand_3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sweet_berry_bush_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sweet_berry_bush_stage1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sweet_berry_bush_stage2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/sweet_berry_bush_stage3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tall_dry_grass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tall_grass_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tall_grass_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tall_seagrass_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tall_seagrass_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/target"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/target_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/target_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/test_block_accept"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/test_block_fail"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/test_block_log"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/test_block_start"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/test_instance_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tinted_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tnt_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tnt_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tnt_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/torch"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/torchflower"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/torchflower_crop_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/torchflower_crop_stage1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_side_active"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_side_active_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_side_inactive"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_side_inactive_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_top_active"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_top_active_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_top_ejecting_reward"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_top_ejecting_reward_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_top_inactive"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/trial_spawner_top_inactive_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tripwire"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tripwire_hook"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tube_coral"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tube_coral_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tube_coral_fan"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tuff"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/tuff_bricks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/turtle_egg"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/turtle_egg_slightly_cracked"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/turtle_egg_very_cracked"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/twisting_vines"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/twisting_vines_plant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_bottom_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_front_ejecting"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_front_ejecting_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_front_off"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_front_off_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_front_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_front_on_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_side_off"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_side_off_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_side_on"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_side_on_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_top_ejecting"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_top_ejecting_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vault_top_ominous"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/verdant_froglight"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/verdant_froglight_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/verdant_froglight_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/vine"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_fungus"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_hanging_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_nylium"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_nylium_side"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_nylium_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_planks"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_roots"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_roots_pot"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_shelf"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_sign"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_stem_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/warped_wart_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/water_flow"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/water_overlay"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/water_still"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/waxed_chiseled_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/waxed_copper_block"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/waxed_copper_grate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/waxed_cut_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_chiseled_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_bars"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_bulb"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_bulb_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_bulb_lit_powered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_bulb_powered"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_chain"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_door_bottom"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_door_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_grate"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_lantern"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_copper_trapdoor"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_cut_copper"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weathered_lightning_rod"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weeping_vines"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/weeping_vines_plant"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wet_sponge"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wheat_stage0"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wheat_stage1"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wheat_stage2"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wheat_stage3"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wheat_stage4"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wheat_stage5"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wheat_stage6"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wheat_stage7"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_tulip"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/white_wool"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wildflowers"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wildflowers_stem"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/wither_rose"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_bed_foot_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_bed_foot_south"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_bed_foot_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_bed_foot_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_bed_head_east"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_bed_head_up"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_bed_head_west"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_candle"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_candle_lit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_concrete"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_concrete_powder"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_glazed_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_poplar_leaves"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_shulker_box"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_stained_glass"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_stained_glass_pane_top"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_terracotta"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:block/yellow_wool"
+  },
+  {
+   "type": "minecraft:directory",
+   "prefix": "entity/conduit/",
+   "source": "entity/conduit"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/bell/bell_body"
+  },
+  {
+   "type": "minecraft:single",
+   "resource": "minecraft:entity/enchantment/enchanting_table_book"
+  }
+ ]
+}

@@ -1,11 +1,14 @@
-# Vibe Texturepack — 4K (1024×1024) + 3D-Blöcke
+# Vibe Texturepack — 4K/2K/HD + 3D-Blöcke
 
-Prozedural generiertes **4K-Texturpaket** für Minecraft Java (26.3, `pack_format 97`).
-Vanilla-Texturen sind 16×16 — dieses Pack rendert alles in **1024×1024 („4K")**, **64× schärfer**.
+Prozedural generiertes Texturpaket für Minecraft Java (26.3, `pack_format 97`).
+Auflösungs-Stufen (wegen **Atlas-Limit**: ein Atlas ist max 16384×16384 = 268 Mpx, sonst „lädt nicht fertig“):
+**Top-60 meistgenutzte Blöcke in 4K (1024²)**, nächste **280 in 2K (512²)**, alle übrigen Blöcke **HD (256²)**,
+Items/GUI/Mobs/HUD bis 4K, Animations-Streifen 256². `_n`/`_s`-Maps liegen dank eigenem
+`atlases/blocks.json`/`items.json` **nicht** im Farbatlas (spart 2/3 Atlasfläche; Shaders lesen sie direkt per Pfad).
 Es gibt **nur noch dieses eine Pack** — kein Basis-Pack, kein Overlay mehr nötig.
 
 ## Inhalt
-- **261 Blöcke** als **1024×1024**-Texturen (inkl. aller 16 Terracotta-/Wolle-/Beton-Farben und weiterer Familien): Stein-Familie (stone, cobblestone, mossy, stone_bricks, deepslate, bricks), Erze (coal/iron/gold/copper/redstone/lapis/diamond/emerald — jeweils als Stone- **und** Deepslate-Variante), Erdböcke (dirt, grass, sand, sandstone, gravel, clay, mud, netherrack, end_stone), Holz (alle 9 Log-/Planks-Arten), sowie obsidian, bedrock, glowstone, snow, ice, packed_ice, terracotta, white_wool, glass, oak_leaves.
+- **Alle Vanilla-Blöcke abgedeckt**, gestuft: Top-60 (siehe `priority-4k.txt`: stone, cobblestone, dirt, grass, Erze, planks …) in **1024² (4K)**, nächste 280 (`priority-2k.txt`) in **512² (2K)**, Rest in **256² (HD)** — inkl. aller 16 Terracotta-/Wolle-/Beton-Farben: Stein-Familie, Erze (Stone+Deepslate), Erdböcke, Holz (alle 9 Arten), obsidian, bedrock, glowstone, snow, ice, terracotta, wool, glass, leaves …
 - **Normal-Maps (`_n.png`) + Specular-Maps (`_s.png`)** für jeden dieser Blöcke → echter Relief-/Tiefeneffekt mit PBR-fähigen Shadern (OptiFine liest sie von Haus aus; Iris-Packs, die Normal/Specular lesen, z. B. BSL).
 - **3D-Block-Modelle — ALLE vollen Würfel sind 3D:** `models/block/cube.json` + `cube_bottom_top.json` + die 7 standalone-Wurzeln (`cube_column_horizontal`, `cube_directional`, `cube_mirrored`, `cube_north_west_mirrored`, `cube_column_uv_locked_x/y/z`) werden mit dem **abgeschrägten Rahmen (Bevel)** überschrieben: erhabener Rand + zurückgesetztes Zentrum pro Fläche (31 Elemente pro Würfel). Per Parent-Ketten-Analyse erben damit **alle 512 cube-basierten Vanilla-Blockmodelle** das 3D-Bevel (alles, was cube/cube_all/cube_column/cube_bottom_top/… nutzt — Stein, Erze, dirt, planks, logs, grass, Mineralblöcke, Wolle …). Treppen/Slabs/Zäune/Pflanzen etc. sind keine vollen Würfel und behalten die Vanilla-Form, bekommen den 3D-Look aber über das **in die Texturen eingebackene Bevel** (Lichtkante oben/links, Schattenkante unten/rechts). Erzeugt mit `make_models3d.py`.
 
@@ -105,4 +108,4 @@ Animiert über vertikale Frame-Streifen (`X.png` = N Frames à 1024²/256² übe
 - Texturen: 1024×1024 RGBA PNG. Prozedurale Rezepte (Value-Noise/fBm, Risse, Adern, Ziegelmuster, Jahresringe, Erz-Adern) + eingebackenes Bevel (Lichtkante oben/links, Schattenkante unten/rechts), Basis bei 256×256 gezeichnet und dann per Rust-Generator (Lanczos3 ×4 + Detail-Noise) auf 4K gebracht.
 - Normal-Maps per Sobel aus der Höhenkarte, Specular-Maps (Erze/glänzend heller).
 - Modelle: 31 Elemente pro Würfel (1 innerer Kern + 6 Flächen × (4 Rahmenbalken + 1 zurückgesetzte Platte)), komplett innerhalb 0..16 → kein Z-Fighting mit Nachbarblöcken; `cullface` bleibt gesetzt, angrenzende feste Blöcke verdecken die Seitenflächen korrekt.
-- Pack-Größe: 5631 Dateien in assets/ (~540 MB): **alle** Vanilla-Blöcke abgedeckt (unsere ~470 prozedural in 4K/HD, der Rest als HD-256²-Upscale der Vanilla-Textur), alle GUI-Dateien (Container 4K, Sprites ×4), 745 Items, 128 Animations-Streifen + mcmeta, 229+ Partikel-Frames, Mobs/Armor/HUD (4K). Fertige Zips: **`Vibe4K-Teil1.zip` … `Vibe4K-TeilN.zip`** (je ~15 MB, ALLE aktivieren — Links/Mirror-Hosts/Prüfsummen in `DOWNLOAD.txt`/`SHA256SUMS.txt`) — oder das ganze Repo als ein Pack (siehe Installation).
+- Pack-Größe: ~5600 Dateien in assets/ (~300 MB — atlas-optimiert!): **alle** Vanilla-Blöcke abgedeckt (Top-60 in 4K, 280 in 2K, Rest HD 256²), alle GUI-Dateien, 745 Items (bis 4K), 128 Animations-Streifen + mcmeta (256² breit), 229+ Partikel-Frames, Mobs/Armor/HUD (4K). `_n`/`_s` liegen per `atlases/blocks.json`/`items.json` NICHT im Farbatlas → blocks-Atlas ~214M px < 268M Limit → **lädt zuverlässig fertig**. Fertige Zips: **`Vibe4K-Teil1.zip` … `Vibe4K-TeilN.zip`** (je ~15 MB, ALLE aktivieren — Links/Mirror-Hosts/Prüfsummen in `DOWNLOAD.txt`/`SHA256SUMS.txt`) — oder das ganze Repo als ein Pack (siehe Installation).

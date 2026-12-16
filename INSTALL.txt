@@ -93,7 +93,19 @@ IM SPIEL AKTIVIEREN
   (oben = hoechste Prioritaet) -> Fertig -> F3+T.
 
 ---------------------------------------------------------------------
-PROBLEM: "Laedt nicht fertig" / haengt beim Laden / OutOfMemory
+PROBLEM: "Laedt nicht fertig" — ATLAS-LIMIT (war der Bug!)
+---------------------------------------------------------------------
+  Vanilla baut die Block-Atlas als EINE GPU-Textur, max 16384x16384 = 268 Mpx.
+  Zu viele/grosse Texturen -> StitcherException -> "Resource reload failed"
+  -> Laden bricht ab. Deshalb ist das Pack jetzt atlas-sicher gebaut:
+  - eigene atlases/blocks.json + items.json: _n/_s-Maps sind NICHT im Farbatlas
+  - Aufloesung gestuft: Top-60 Bloecke 4K (1024^2), 280 Bloecke 512^2, Rest 256^2,
+    Animations-Streifen 256 breit  ->  blocks-Atlas ~214M px (Limit 268M)
+  Wer MEHR 4K will: Fabric-Mod "Pages of Atlas" (26.3) installieren (Mods-Ordner),
+  dann passen 4 seiten Atlas (4x 268M px).
+
+---------------------------------------------------------------------
+PROBLEM: haengt trotzdem / OutOfMemory
 ---------------------------------------------------------------------
   Das Pack ist ~674 MB PNGs (~10 GB entpackt) — Minecraft stitcht beim
   Laden ALLE Block/Item/GUI-Texturen in Textur-Atlanten. Dafuer braucht das

@@ -10,7 +10,7 @@ Prueft:
   3. Alle JSONs (models/, particles/, pack.mcmeta) sind valides JSON.
   4. Abdeckung: JEDE Vanilla-26.3-Datei unter textures/block und textures/gui
      (Quelle: /tmp/va, Env VANILLA) existiert auch bei uns.
-  5. Aufloesung: block/item in priority-4k.txt -> 1024, sonst 256 (ausser Streifen -> 1024 breit);
+  5. Aufloesung: block/item in priority-4k.txt -> 1024, in priority-2k.txt -> 512, sonst 256 (Streifen 256 breit);
      gui/ root + container -> 1024; entity/models -> 1024; keine verwaisten _n/_s.
   6. Zips (Vibe4K-Teil*.zip): integer, enthalten pack.mcmeta, alle Disk-Dateien abgedeckt.
 Nutzung: python3 validate_pack.py
@@ -105,6 +105,14 @@ with open(os.path.join(ROOT, "priority-4k.txt")) as fh:
         for tok in line.split():
             if not tok.startswith("#"):
                 prio.add(tok)
+prio2 = set()
+p2 = os.path.join(ROOT, "priority-2k.txt")
+if os.path.exists(p2):
+    with open(p2) as fh:
+        for line in fh:
+            for tok in line.split():
+                if not tok.startswith("#"):
+                    prio2.add(tok)
 for sub in ("block", "item"):
     d = os.path.join(ASSETS, "minecraft", "textures", sub)
     for f in os.listdir(d):
@@ -119,11 +127,16 @@ for sub in ("block", "item"):
             continue
         base = f[:-4]
         base = base[:-2] if base.endswith(("_n", "_s")) else base
-        expect = 1024 if base in prio else 256
         if f.endswith(("_n.png", "_s.png")):
             continue  # Maps folgen der Base
-        if w != expect:
-            err(f"Falsche Aufloesung {p}: {w} (erwartet {expect}, prio={base in prio})")
+        if sub == "block":
+            expect = 1024 if base in prio else (512 if base in prio2 else 256)
+            if w != expect:
+                err(f"Falsche Aufloesung {p}: {w} (erwartet {expect}, prio={base in prio})")
+        else:
+            # items-Atlas hat genug Platz -> 256/512/1024 erlaubt
+            if w not in (256, 512, 1024):
+                err(f"Item-Aufloesung komisch: {p} {w}")
 # verwaiste _n/_s
 for sub in ("block", "item"):
     d = os.path.join(ASSETS, "minecraft", "textures", sub)
@@ -148,6 +161,19 @@ for r in BEVELED_ROOTS:
         if len(d.get("elements", [])) < 10:
             err(f"3D-Bevel-Modell {r}.json hat zu wenig Elemente ({len(d.get('elements', []))})")
 print("[5b] 3D-Bevel-Modelle ok")
+
+# ---- 5c: Atlas-Limit (16384^2 = 268M px pro Atlas; _n/_s zaehlen NICHT, eigene atlases/*.json) ----
+for sub in ("block", "item", "gui", "particle"):
+    d = os.path.join(ASSETS, "minecraft", "textures", sub)
+    area = 0
+    for dp, _, fns in os.walk(d):
+        for f in fns:
+            if f.endswith(".png") and not (f.endswith("_n.png") or f.endswith("_s.png")):
+                w, h = png_dims(os.path.join(dp, f))
+                area += w * h
+    if area > 260_000_000:
+        err(f"Atlas-Ueberlauf textures/{sub}: {area/1e6:.0f}M px > 260M (16384^2-Limit) -> Laden schlaegt fehl!")
+    print(f"[5c] atlas textures/{sub}: {area/1e6:.0f}M px (limit 268M)")
 
 # ---- 6: Zips ----
 zips = sorted(glob.glob(os.path.join(ROOT, "Vibe4K-Teil*.zip"))) + sorted(glob.glob(os.path.join(ROOT, "vibe-4k-teil*.zip")))
