@@ -188,3 +188,58 @@ mod tests {
         assert!(light[idx(3, 3, 0)] > 0);
     }
 }
+
+pub fn smooth_light(levels: &[u8], width: usize, height: usize, depth: usize) -> Vec<f32> {
+    let n = width * height * depth;
+    assert_eq!(levels.len(), n);
+    let idx = |x: usize, y: usize, z: usize| x + width * (z + depth * y);
+    let mut out = vec![0.0f32; n];
+    for x in 0..width {
+        for y in 0..height {
+            for z in 0..depth {
+                let mut sum = 0.0f32;
+                let mut count = 0u32;
+                for dx in 0..=1usize {
+                    for dy in 0..=1usize {
+                        for dz in 0..=1usize {
+                            let nx = x + dx;
+                            let ny = y + dy;
+                            let nz = z + dz;
+                            if nx < width && ny < height && nz < depth {
+                                sum += levels[idx(nx, ny, nz)] as f32;
+                                count += 1;
+                            }
+                        }
+                    }
+                }
+                out[idx(x, y, z)] = sum / count as f32;
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod smooth_tests {
+    use super::*;
+
+    #[test]
+    fn flat_light_stays_flat() {
+        let (w, h, d) = (4usize, 4usize, 4usize);
+        let levels = vec![15u8; w * h * d];
+        let out = smooth_light(&levels, w, h, d);
+        assert!(out.iter().all(|&v| v == 15.0));
+    }
+
+    #[test]
+    fn gradient_gets_smoothed() {
+        let (w, h, d) = (4usize, 1usize, 1usize);
+        let levels: Vec<u8> = (0..w).map(|x| (x * 5) as u8).collect();
+        let out = smooth_light(&levels, w, h, d);
+        assert!(
+            out[1] > levels[1] as f32,
+            "interior value should be pulled up by bright neighbor"
+        );
+        assert!(out[2] > levels[2] as f32, "pulled up toward bright end");
+    }
+}

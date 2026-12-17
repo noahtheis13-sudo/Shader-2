@@ -119,3 +119,41 @@ mod chunk_tests {
         );
     }
 }
+
+pub fn diff_sections(a: &[i32], b: &[i32]) -> Vec<(usize, i32)> {
+    assert_eq!(a.len(), b.len());
+    a.iter()
+        .zip(b.iter())
+        .enumerate()
+        .filter_map(|(i, (&x, &y))| if x != y { Some((i, y)) } else { None })
+        .collect()
+}
+
+pub fn apply_diff(base: &mut [i32], diff: &[(usize, i32)]) {
+    for &(i, v) in diff {
+        base[i] = v;
+    }
+}
+
+#[cfg(test)]
+mod diff_tests {
+    use super::*;
+
+    #[test]
+    fn diff_and_apply_roundtrip() {
+        let mut a = vec![0i32; 4096];
+        let mut b = a.clone();
+        b[10] = 5;
+        b[4000] = 9;
+        let diff = diff_sections(&a, &b);
+        assert_eq!(diff.len(), 2);
+        apply_diff(&mut a, &diff);
+        assert_eq!(a, b);
+    }
+
+    #[test]
+    fn identical_sections_have_empty_diff() {
+        let a = vec![1i32; 100];
+        assert!(diff_sections(&a, &a).is_empty());
+    }
+}

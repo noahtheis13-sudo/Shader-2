@@ -78,3 +78,75 @@ mod tests {
         assert!(packed.len() * 8 < values.len() * 4);
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Palette {
+    Single(i32),
+    Linear { bits: usize, values: Vec<i32> },
+    Global,
+}
+
+pub fn encode_with_palette(states: &[i32], global_max: i32) -> (Palette, Vec<u64>) {
+    let mut distinct: Vec<i32> = states.to_vec();
+    distinct.sort_unstable();
+    distinct.dedup();
+    if distinct.len() == 1 {
+        return (Palette::Single(distinct[0]), Vec::new());
+    }
+    let max = distinct.last().copied().unwrap_or(0).max(0);
+    if max >= global_max {
+        return (Palette::Global, pack_palette(states, 32));
+    }
+    let bits = if max < (1 << 4) {
+        4
+    } else if max < (1 << 8) {
+        8
+    } else {
+        16
+    };
+    (
+        Palette::Linear {
+            bits,
+            values: distinct,
+        },
+        pack_palette(states, bits),
+    )
+}
+
+pub fn decode_with_palette(palette: &Palette, packed: &[u64], count: usize) -> Vec<i32> {
+    match palette {
+        Palette::Single(v) => vec![*v; count],
+        Palette::Linear { bits, .. } => unpack_palette(packed, *bits, count),
+        Palette::Global => unpack_palette(packed, 32, count),
+    }
+}
+
+#[cfg(test)]
+mod mc_palette_tests {
+    use super::*;
+
+    #[test]
+    fn single_value_palette() {
+        let states = vec![7i32; 4096];
+        let (pal, packed) = encode_with_palette(&states, 1 << 16);
+        assert_eq!(pal, Palette::Single(7));
+        assert!(packed.is_empty());
+        assert_eq!(decode_with_palette(&pal, &packed, 4096), states);
+    }
+
+    #[test]
+    fn linear_palette_roundtrip() {
+        let states: Vec<i32> = (0..4096).map(|i| i % 5).collect();
+        let (pal, packed) = encode_with_palette(&states, 1 << 16);
+        assert!(matches!(pal, Palette::Linear { bits: 4, .. }));
+        assert_eq!(decode_with_palette(&pal, &packed, 4096), states);
+    }
+
+    #[test]
+    fn global_palette_fallback() {
+        let states: Vec<i32> = (0..100).map(|i| i * 1000).collect();
+        let (pal, packed) = encode_with_palette(&states, 1 << 16);
+        assert_eq!(pal, Palette::Global);
+        assert_eq!(decode_with_palette(&pal, &packed, 100), states);
+    }
+}
