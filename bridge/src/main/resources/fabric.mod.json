@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "rustperf",
+  "version": "${version}",
+  "name": "RustPerf",
+  "description": "Pure-Rust Minecraft mod core (frustum/occlusion culling, parallel heightmap, packed palettes, RLE) loaded via JNI. No Minecraft API usage — compatible with any loader-supported MC version incl. 26.3.",
+  "authors": [
+    "noahtheis13"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.noahtheis13.rustperf.bridge.RustPerfBridge"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "java": ">=25"
+  }
+}

@@ -1,9 +1,13 @@
 # RustPerf — pure-Rust Minecraft 26.3 mod
 
-A Minecraft **26.3** mod written **entirely in Rust — no Java anywhere in this
-repository**. The crate builds as a `cdylib` (`librustperf.so` / `rustperf.dll` /
-`librustperf.dylib`) exposing a small C ABI entrypoint, so a native mod loader
-for MC 26.3 can load it directly:
+A Minecraft **26.3** mod whose logic is **100 % Rust**. It ships as a
+**Fabric Loader**-compatible jar (`bridge/`): the only Java in the repo is one
+minimal entrypoint class (`RustPerfBridge`, ~60 lines) that extracts the bundled
+Rust `cdylib` from the jar and `System.load`s it. The bridge uses **no Minecraft
+APIs**, only `net.fabricmc:fabric-loader`, so it is version-agnostic and works with
+MC 26.3 (which runs on Java 25; `fabric.mod.json` requires `java >= 25`).
+
+The Rust core additionally exposes a plain C ABI for native loaders:
 
 ```c
 extern int  rustperf_init();                 // returns ABI version
@@ -26,11 +30,12 @@ const char *rustperf_minecraft_version();    // "26.3"
 ## Build
 
 ```bash
-cargo build --release   # -> target/release/librustperf.so (cdylib)
-cargo test --release    # 14 unit tests
+cargo build --release        # -> target/release/librustperf.so (Rust core)
+cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-<version>.jar (Fabric mod, embeds the .so)
+cargo test --release         # 14 unit tests
 ```
 
-Requires a Rust toolchain (`rustup`). No JDK, no Gradle, no Java sources.
+Requires a Rust toolchain (`rustup`) and a JDK (17+ to build the bridge, 25+ at runtime).
 
 ## CI
 

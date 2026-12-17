@@ -27,3 +27,19 @@ pub extern "C" fn rustperf_abi_version() -> i32 {
 pub extern "C" fn rustperf_init() -> i32 {
     ABI_VERSION
 }
+
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeInit(
+    _env: jni::JNIEnv,
+    _class: jni::objects::JClass,
+) -> jni::sys::jint {
+    ABI_VERSION
+}
+
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeMinecraftVersionRaw<'a>(
+    env: jni::JNIEnv<'a>,
+    _class: jni::objects::JClass<'a>,
+) -> jni::objects::JString<'a> {
+    env.new_string(MINECRAFT_VERSION).unwrap_or_default()
+}

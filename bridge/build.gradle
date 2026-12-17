@@ -1,0 +1,50 @@
+plugins {
+    id 'java'
+}
+
+version = project.mod_version
+
+repositories {
+    maven { url = "https://maven.fabricmc.net/" }
+    mavenCentral()
+}
+
+dependencies {
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "org.slf4j:slf4j-api:2.0.16"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 17
+}
+
+def nativeRid = {
+    def os = org.gradle.internal.os.OperatingSystem.current()
+    def osPart = os.isWindows() ? 'windows' : os.isMacOsX() ? 'macos' : 'linux'
+    def arch = System.getProperty('os.arch')
+    def archPart = (arch == 'aarch64' || arch == 'arm64') ? 'aarch64' : 'x64'
+    "${osPart}-${archPart}"
+}()
+
+tasks.register('copyNativeLib', Copy) {
+    from("${rootDir}/../target/release") {
+        include 'librustperf.so', 'librustperf.dylib', 'rustperf.dll'
+    }
+    into "${layout.buildDir.get()}/resources/main/natives/${nativeRid}"
+    onlyIf { file("${rootDir}/../target/release").exists() }
+}
+
+processResources.dependsOn copyNativeLib
+
+jar {
+    manifest {
+        attributes('Fabric-Loom': 'false', 'ModSide': 'both')
+    }
+}
