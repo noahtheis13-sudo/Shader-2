@@ -1,7 +1,0 @@
-/workspace/github__noahtheis13-sudo__Shader-2/mods/fastlight/target/x86_64-pc-windows-msvc/release/build/jni-sys/6d14e5b35c3f1bb9/out/jni_sys-6d14e5b35c3f1bb9.d: /home/appuser/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/jni-sys-0.4.1/src/lib.rs
-
-/workspace/github__noahtheis13-sudo__Shader-2/mods/fastlight/target/x86_64-pc-windows-msvc/release/build/jni-sys/6d14e5b35c3f1bb9/out/libjni_sys-6d14e5b35c3f1bb9.rlib: /home/appuser/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/jni-sys-0.4.1/src/lib.rs
-
-/workspace/github__noahtheis13-sudo__Shader-2/mods/fastlight/target/x86_64-pc-windows-msvc/release/build/jni-sys/6d14e5b35c3f1bb9/out/libjni_sys-6d14e5b35c3f1bb9.rmeta: /home/appuser/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/jni-sys-0.4.1/src/lib.rs
-
-/home/appuser/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/jni-sys-0.4.1/src/lib.rs:
