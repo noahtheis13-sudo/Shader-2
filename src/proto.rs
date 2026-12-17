@@ -268,3 +268,53 @@ mod handshake_tests {
         assert_eq!(read_string(&mut c).unwrap(), json);
     }
 }
+
+use flate2::{read::DeflateDecoder, write::DeflateEncoder, Compression};
+
+/// Vanilla-style packet compression: if payload >= threshold, prefix with its length + deflate,
+/// otherwise prefix with 0 + raw payload.
+pub fn compress_packet_payload(payload: &[u8], threshold: usize) -> Vec<u8> {
+    let mut out = Vec::new();
+    if payload.len() >= threshold {
+        write_varint(payload.len() as i32, &mut out);
+        let mut enc = DeflateEncoder::new(Vec::new(), Compression::fast());
+        enc.write_all(payload).unwrap();
+        out.extend_from_slice(&enc.finish().unwrap());
+    } else {
+        write_varint(0, &mut out);
+        out.extend_from_slice(payload);
+    }
+    out
+}
+
+pub fn decompress_packet_payload(data: &[u8]) -> std::io::Result<Vec<u8>> {
+    let mut c = Cursor::new(data);
+    let len = read_varint(&mut c)?;
+    let rest = &data[c.position() as usize..];
+    if len == 0 {
+        return Ok(rest.to_vec());
+    }
+    let mut dec = DeflateDecoder::new(rest);
+    let mut out = Vec::with_capacity(len as usize);
+    dec.read_to_end(&mut out)?;
+    Ok(out)
+}
+
+#[cfg(test)]
+mod compress_tests {
+    use super::*;
+
+    #[test]
+    fn small_payload_stored_raw() {
+        let data = compress_packet_payload(b"hi", 1024);
+        assert_eq!(decompress_packet_payload(&data).unwrap(), b"hi");
+    }
+
+    #[test]
+    fn large_payload_is_deflated() {
+        let payload = vec![42u8; 100_000];
+        let data = compress_packet_payload(&payload, 256);
+        assert!(data.len() < payload.len() / 10);
+        assert_eq!(decompress_packet_payload(&data).unwrap(), payload);
+    }
+}

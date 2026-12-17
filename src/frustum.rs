@@ -84,3 +84,74 @@ mod tests {
         assert!(aabb_visible_for_test(&planes, 0.0, 16.0, 0.0, 16.0));
     }
 }
+
+/// Extracts the 6 frustum planes from a column-major 4x4 view-projection matrix (Gribb/Hartmann).
+pub fn planes_from_matrix(m: &[f32; 16]) -> [f64; PLANE_COUNT * PLANE_FLOATS] {
+    let row = |r: usize, c: usize| m[c * 4 + r] as f64;
+    let combos: [(usize, i32); 6] = [(0, 1), (0, -1), (1, 1), (1, -1), (2, 1), (2, -1)];
+    let mut out = [0.0f64; PLANE_COUNT * PLANE_FLOATS];
+    for (i, &(r, sign)) in combos.iter().enumerate() {
+        let mut p = [
+            row(3, 0) + sign as f64 * row(r, 0),
+            row(3, 1) + sign as f64 * row(r, 1),
+            row(3, 2) + sign as f64 * row(r, 2),
+            row(3, 3) + sign as f64 * row(r, 3),
+        ];
+        let len = (p[0] * p[0] + p[1] * p[1] + p[2] * p[2]).sqrt();
+        if len > 0.0 {
+            for v in &mut p {
+                *v /= len;
+            }
+        }
+        out[i * 4..i * 4 + 4].copy_from_slice(&p);
+    }
+    out
+}
+
+#[cfg(test)]
+mod matrix_tests {
+    use super::*;
+    use crate::cull::aabb_visible_for_test;
+
+    fn perspective(fov_y: f64, aspect: f64, near: f64, far: f64) -> [f32; 16] {
+        let f = 1.0 / (fov_y / 2.0).tan();
+        let nf = 1.0 / (near - far);
+        [
+            (f / aspect) as f32,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            f as f32,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            ((far + near) * nf) as f32,
+            -1.0,
+            0.0,
+            0.0,
+            (2.0 * far * near * nf) as f32,
+            0.0,
+        ]
+    }
+
+    #[test]
+    fn point_in_front_visible_behind_culled() {
+        let m = perspective(90f64.to_radians(), 1.0, 0.1, 100.0);
+        let planes = planes_from_matrix(&m);
+        assert!(aabb_visible_for_test(&planes, -1.0, 1.0, -6.0, -4.0));
+        assert!(!aabb_visible_for_test(&planes, -1.0, 1.0, 4.0, 6.0));
+    }
+
+    #[test]
+    fn planes_are_normalized() {
+        let m = perspective(60f64.to_radians(), 16.0 / 9.0, 0.1, 512.0);
+        let planes = planes_from_matrix(&m);
+        for p in 0..6 {
+            let (a, b, c) = (planes[p * 4], planes[p * 4 + 1], planes[p * 4 + 2]);
+            let len = (a * a + b * b + c * c).sqrt();
+            assert!((len - 1.0).abs() < 1e-9);
+        }
+    }
+}

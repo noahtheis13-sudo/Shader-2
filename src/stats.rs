@@ -74,3 +74,53 @@ mod tests {
         assert_eq!(RollingStats::new().avg(), 0.0);
     }
 }
+
+#[derive(Debug, Clone, Default)]
+pub struct FpsCounter {
+    window_start_ms: Option<u64>,
+    frames: u32,
+    fps: f32,
+}
+
+impl FpsCounter {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn record_frame(&mut self, now_ms: u64) {
+        if self.window_start_ms.is_none() {
+            self.window_start_ms = Some(now_ms);
+            self.frames = 0;
+        }
+        self.frames += 1;
+        let elapsed = now_ms.saturating_sub(self.window_start_ms.unwrap_or(now_ms));
+        if elapsed >= 1000 {
+            self.fps = self.frames as f32 * 1000.0 / elapsed as f32;
+            self.window_start_ms = Some(now_ms);
+            self.frames = 0;
+        }
+    }
+
+    pub fn fps(&self) -> f32 {
+        self.fps
+    }
+}
+
+#[cfg(test)]
+mod fps_tests {
+    use super::*;
+
+    #[test]
+    fn computes_fps_over_one_second() {
+        let mut c = FpsCounter::new();
+        for i in 0..60u64 {
+            c.record_frame(i * 16);
+        }
+        c.record_frame(1000);
+        assert!(
+            (c.fps() - 60.0).abs() < 2.0,
+            "expected ~60 fps, got {}",
+            c.fps()
+        );
+    }
+}

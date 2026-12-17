@@ -128,3 +128,51 @@ mod save_tests {
         let _ = fs::remove_dir_all(&dir);
     }
 }
+
+use std::time::SystemTime;
+
+pub fn reload_if_changed(
+    path: &Path,
+    last_mtime: &mut Option<(SystemTime, u64)>,
+    current: &mut Config,
+) -> bool {
+    let Ok(meta) = fs::metadata(path) else {
+        return false;
+    };
+    let Ok(mtime) = meta.modified() else {
+        return false;
+    };
+    let len = meta.len();
+    if *last_mtime == Some((mtime, len)) {
+        return false;
+    }
+    *last_mtime = Some((mtime, len));
+    *current = load_or_default(path);
+    true
+}
+
+#[cfg(test)]
+mod reload_tests {
+    use super::*;
+
+    #[test]
+    fn reload_detects_changes() {
+        let dir = std::env::temp_dir().join(format!("rustperf-reload-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("rustperf.properties");
+        fs::write(&file, "cullRadius=1\n").unwrap();
+        let mut mtime: Option<(SystemTime, u64)> = None;
+        let mut cfg = Config::default();
+        assert!(reload_if_changed(&file, &mut mtime, &mut cfg));
+        assert_eq!(cfg.cull_radius, 1);
+        assert!(
+            !reload_if_changed(&file, &mut mtime, &mut cfg),
+            "no change expected"
+        );
+        fs::write(&file, "cullRadius=3\n").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        assert!(reload_if_changed(&file, &mut mtime, &mut cfg));
+        assert_eq!(cfg.cull_radius, 3);
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

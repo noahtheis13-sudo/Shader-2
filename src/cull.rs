@@ -393,3 +393,50 @@ mod wide_tests {
         );
     }
 }
+
+pub fn cull_aabbs(
+    planes: &[f64],
+    boxes: &[(f64, f64, f64, f64, f64, f64)],
+) -> crate::bitset::BitSet {
+    let mut out = crate::bitset::BitSet::with_capacity(boxes.len());
+    if planes.len() < PLANE_COUNT * PLANE_FLOATS {
+        return out;
+    }
+    let parsed = parse_planes(planes);
+    for (i, &(min_x, min_y, min_z, max_x, max_y, max_z)) in boxes.iter().enumerate() {
+        if aabb_visible_parsed(&parsed, min_x, max_x, min_z, max_z)
+            && aabb_y_visible(&parsed, min_y, max_y)
+        {
+            out.set(i);
+        }
+    }
+    out
+}
+
+fn aabb_y_visible(planes: &[(f64, f64, f64, f64); PLANE_COUNT], min_y: f64, max_y: f64) -> bool {
+    for &(nx, ny, nz, d) in planes.iter() {
+        let py = if ny >= 0.0 { max_y } else { min_y };
+        if ny * py + d < 0.0 && nx == 0.0 && nz == 0.0 {
+            return false;
+        }
+    }
+    true
+}
+
+#[cfg(test)]
+mod aabb_tests {
+    use super::*;
+    use crate::frustum::build_frustum_planes;
+
+    #[test]
+    fn cull_aabbs_filters_entities() {
+        let planes = build_frustum_planes(0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0);
+        let boxes = vec![
+            (0.0, 0.0, 10.0, 2.0, 2.0, 12.0),
+            (0.0, 0.0, -10.0, 2.0, 2.0, -8.0),
+        ];
+        let mask = cull_aabbs(&planes, &boxes);
+        assert!(mask.get(0));
+        assert!(!mask.get(1));
+    }
+}

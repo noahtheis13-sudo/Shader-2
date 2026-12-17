@@ -12,6 +12,7 @@ pub mod noise;
 pub mod palette;
 pub mod path;
 pub mod pipeline;
+pub mod profiler;
 pub mod proto;
 pub mod rle;
 pub mod spatial;
