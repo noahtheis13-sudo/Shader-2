@@ -96,3 +96,35 @@ mod tests {
         );
     }
 }
+
+pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
+    let text = format!(
+        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\n",
+        config.cull_radius,
+        config.occlusion_enabled,
+        config.skip_invisible_rebuilds,
+        config.log_interval_ticks
+    );
+    fs::write(path, text)
+}
+
+#[cfg(test)]
+mod save_tests {
+    use super::*;
+
+    #[test]
+    fn save_then_load_roundtrips() {
+        let dir = std::env::temp_dir().join(format!("rustperf-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("rustperf.properties");
+        let c = Config {
+            cull_radius: 3,
+            occlusion_enabled: false,
+            ..Default::default()
+        };
+        save(&file, &c).unwrap();
+        let loaded = load_or_default(&file);
+        assert_eq!(loaded, c);
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

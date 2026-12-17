@@ -1,3 +1,4 @@
+pub mod arena;
 pub mod bench;
 pub mod codec;
 pub mod config;
@@ -13,6 +14,7 @@ pub mod proto;
 pub mod rle;
 pub mod spatial;
 pub mod stats;
+pub mod stream;
 pub mod workers;
 
 pub const MINECRAFT_VERSION: &str = "26.3";

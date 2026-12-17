@@ -311,3 +311,38 @@ mod tests {
         assert_eq!(count_visible(-1), 64);
     }
 }
+
+pub fn cull_points(planes: &[f64], points: &[(f64, f64, f64)]) -> i64 {
+    if planes.len() < PLANE_COUNT * PLANE_FLOATS || points.is_empty() || points.len() > MAX_CHUNKS {
+        return 0;
+    }
+    let parsed = parse_planes(planes);
+    let mut mask: i64 = 0;
+    for (i, &(x, y, z)) in points.iter().enumerate() {
+        let mut visible = true;
+        for &(nx, ny, nz, d) in parsed.iter() {
+            if nx * x + ny * y + nz * z + d < 0.0 {
+                visible = false;
+                break;
+            }
+        }
+        if visible {
+            mask |= 1 << i;
+        }
+    }
+    mask
+}
+
+#[cfg(test)]
+mod point_tests {
+    use super::*;
+    use crate::frustum::build_frustum_planes;
+
+    #[test]
+    fn cull_points_filters_behind_camera() {
+        let planes = build_frustum_planes(0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0);
+        let pts = vec![(0.0, 0.0, 10.0), (0.0, 0.0, -10.0), (100.0, 0.0, 10.0)];
+        let mask = cull_points(&planes, &pts);
+        assert_eq!(mask, 0b001);
+    }
+}
