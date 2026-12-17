@@ -42,6 +42,9 @@ const char *rustperf_minecraft_version();    // "26.3"
 | `adaptive` | Adaptive quality: quality level (0–3) with hysteresis, driven by **1% low FPS / p99 frame time** (not just average FPS), adjusts cull radius / entity distance / tick budget | Dynamic FPS |
 | `budget` | Frame-budget work spreading: pending chunk work is split across frames (unused budget carries over, capped) so a heavy burst never becomes one hitchy frame | — |
 | `stats` | RollingStats + FpsCounter + FrameTimeStats with **p99 frame time and 1% low FPS** percentiles | — |
+| `ao` | Per-vertex ambient occlusion (Sodium-style side/corner rule) + bilinear smooth-AO + AO×light combine | Sodium |
+| `cache` | Bounded LRU cache with hit/miss stats; SectionCache now uses it (cap 4096) so long sessions do not leak memory | — |
+| `profiler` | Hierarchical scope profiler (`scope("chunk", …)`) with indented tree report (n/avg/max per path) | — |
 | `pipeline` | Orchestrator wiring culling + entity culling + tick scheduling + adaptive quality + stats | — |
 
 ## Build
@@ -49,7 +52,7 @@ const char *rustperf_minecraft_version();    // "26.3"
 ```bash
 cargo build --release        # -> target/release/librustperf.so (Rust core)
 cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-1.0.0.jar (Fabric mod, embeds the .so)
-cargo test --release         # 130 unit tests + quickcheck
+cargo test --release         # 144 unit tests + quickcheck
 ```
 
 Requires a Rust toolchain (`rustup`) and a JDK (25 to build the bridge, 25+ at runtime).
@@ -76,7 +79,7 @@ The mod's hot paths stay in Rust (Python would be slower, not faster, due to int
 ## CI
 
 Runs on every PR/push: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (dependency security),
-`cargo test` (130 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
+`cargo test` (144 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
 and the Fabric bridge jar (uploaded as CI artifact `rustperf-mod-jar`).
 
 `.github/workflows/ci.yml` runs `cargo test --release` and `cargo build --release`

@@ -13,6 +13,7 @@ pub struct Config {
     pub max_block_entity_ticks: u32,
     pub entity_cull_distance: u32,
     pub frame_budget_ms: u32,
+    pub ao_enabled: bool,
 }
 
 impl Default for Config {
@@ -27,6 +28,7 @@ impl Default for Config {
             max_block_entity_ticks: 128,
             entity_cull_distance: 48,
             frame_budget_ms: 8,
+            ao_enabled: true,
         }
     }
 }
@@ -67,6 +69,7 @@ pub fn config_from_properties(text: &str) -> Config {
     c.max_block_entity_ticks = get_u32("maxBlockEntityTicks", c.max_block_entity_ticks, 8, 512);
     c.entity_cull_distance = get_u32("entityCullDistance", c.entity_cull_distance, 8, 64);
     c.frame_budget_ms = get_u32("frameBudgetMs", c.frame_budget_ms, 1, 33);
+    c.ao_enabled = get_bool("aoEnabled", c.ao_enabled);
     c
 }
 
@@ -123,6 +126,7 @@ mod tests {
         assert_eq!(c.max_block_entity_ticks, 128);
         assert_eq!(c.entity_cull_distance, 48);
         assert_eq!(c.frame_budget_ms, 8);
+        assert!(c.ao_enabled);
     }
 
     #[test]
@@ -136,7 +140,7 @@ mod tests {
 
 pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
     let text = format!(
-        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\n",
+        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\naoEnabled={}\n",
         config.cull_radius,
         config.occlusion_enabled,
         config.skip_invisible_rebuilds,
@@ -145,7 +149,8 @@ pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
         config.target_fps,
         config.max_block_entity_ticks,
         config.entity_cull_distance,
-        config.frame_budget_ms
+        config.frame_budget_ms,
+        config.ao_enabled
     );
     fs::write(path, text)
 }

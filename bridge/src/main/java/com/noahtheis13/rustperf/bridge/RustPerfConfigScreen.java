@@ -24,6 +24,7 @@ public class RustPerfConfigScreen extends Screen {
     private int maxBlockEntityTicks = 128;
     private int entityCullDistance = 48;
     private int frameBudgetMs = 8;
+    private boolean aoEnabled = true;
 
     public RustPerfConfigScreen(Screen parent) {
         super(Component.literal("RustPerf Settings"));
@@ -49,6 +50,7 @@ public class RustPerfConfigScreen extends Screen {
         maxBlockEntityTicks = Integer.parseInt(p.getProperty("maxBlockEntityTicks", "128"));
         entityCullDistance = Integer.parseInt(p.getProperty("entityCullDistance", "48"));
         frameBudgetMs = Integer.parseInt(p.getProperty("frameBudgetMs", "8"));
+        aoEnabled = Boolean.parseBoolean(p.getProperty("aoEnabled", "true"));
     }
 
     private void save() {
@@ -62,6 +64,7 @@ public class RustPerfConfigScreen extends Screen {
         p.setProperty("maxBlockEntityTicks", Integer.toString(maxBlockEntityTicks));
         p.setProperty("entityCullDistance", Integer.toString(entityCullDistance));
         p.setProperty("frameBudgetMs", Integer.toString(frameBudgetMs));
+        p.setProperty("aoEnabled", Boolean.toString(aoEnabled));
         try (OutputStream out = Files.newOutputStream(configFile())) {
             p.store(out, "RustPerf configuration (hot-reloaded by the native core)");
         } catch (IOException e) {
@@ -135,6 +138,13 @@ public class RustPerfConfigScreen extends Screen {
                 b -> {
                     frameBudgetMs = frameBudgetMs >= 16 ? 2 : frameBudgetMs * 2;
                     b.setMessage(Component.literal("Frame Budget: " + frameBudgetMs + " ms (1% low Schutz)"));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Ambient Occlusion (Smooth AO): " + (aoEnabled ? "ON" : "OFF")),
+                b -> {
+                    aoEnabled = !aoEnabled;
+                    b.setMessage(Component.literal("Ambient Occlusion (Smooth AO): " + (aoEnabled ? "ON" : "OFF")));
                 }).bounds(centerX - 150, y, 300, 20).build());
         y += 40;
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())

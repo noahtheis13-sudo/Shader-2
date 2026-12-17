@@ -1,8 +1,10 @@
 pub mod adaptive;
+pub mod ao;
 pub mod arena;
 pub mod bench;
 pub mod bitset;
 pub mod budget;
+pub mod cache;
 pub mod codec;
 pub mod config;
 pub mod cull;

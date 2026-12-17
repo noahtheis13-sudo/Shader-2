@@ -190,10 +190,13 @@ mod tests {
     }
 }
 
-use std::collections::HashMap;
+use crate::cache::LruCache;
+
+/// Default max cached face meshes (bounded so long sessions do not leak).
+pub const SECTION_CACHE_CAP: usize = 4096;
 
 pub struct SectionCache {
-    map: HashMap<u64, Vec<Quad>>,
+    map: LruCache<u64, Vec<Quad>>,
     pub builds: usize,
 }
 
@@ -215,21 +218,46 @@ impl Default for SectionCache {
 impl SectionCache {
     pub fn new() -> Self {
         SectionCache {
-            map: HashMap::new(),
+            map: LruCache::new(SECTION_CACHE_CAP),
             builds: 0,
         }
     }
 
+    pub fn with_capacity(cap: usize) -> Self {
+        SectionCache {
+            map: LruCache::new(cap),
+            builds: 0,
+        }
+    }
+
+    pub fn hits(&self) -> u64 {
+        self.map.hits()
+    }
+
+    pub fn misses(&self) -> u64 {
+        self.map.misses()
+    }
+
+    pub fn hit_ratio(&self) -> f64 {
+        self.map.hit_ratio()
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.map.is_empty()
+    }
+
     pub fn face_quads(&mut self, face: &[bool; SECTION_SIZE * SECTION_SIZE]) -> &[Quad] {
         let key = fnv(&face.iter().map(|&b| b as i32).collect::<Vec<_>>());
-        if !self.map.contains_key(&key) {
-            let face_arr: [bool; SECTION_SIZE * SECTION_SIZE] = *face;
-            self.map
-                .entry(key)
-                .or_insert_with(|| greedy_mesh(&face_arr));
+        let face_arr: [bool; SECTION_SIZE * SECTION_SIZE] = *face;
+        let cached = self.map.get(&key);
+        if cached.is_none() {
             self.builds += 1;
         }
-        self.map.get(&key).unwrap()
+        self.map.get_or_insert_with(key, || greedy_mesh(&face_arr))
     }
 }
 
