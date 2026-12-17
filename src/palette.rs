@@ -10,8 +10,10 @@ pub fn pack_palette(values: &[i32], bits: usize) -> Vec<u64> {
     let mut out = vec![0u64; longs];
     for (chunk_idx, chunk) in values.chunks(per_long).enumerate() {
         let mut word = 0u64;
-        for (slot, &v) in chunk.iter().enumerate() {
-            word |= ((v as u32 as u64) & mask) << (slot * bits);
+        let mut shift = 0usize;
+        for &v in chunk {
+            word |= ((v as u32 as u64) & mask) << shift;
+            shift += bits;
         }
         out[chunk_idx] = word;
     }
@@ -28,12 +30,14 @@ pub fn unpack_palette(packed: &[u64], bits: usize, count: usize) -> Vec<i32> {
     };
     let mut out = Vec::with_capacity(count);
     for (word_idx, &word) in packed.iter().enumerate() {
+        let mut shift = 0usize;
         for slot in 0..per_long {
             let i = word_idx * per_long + slot;
             if i >= count {
                 return out;
             }
-            out.push(((word >> (slot * bits)) & mask) as u32 as i32);
+            out.push(((word >> shift) & mask) as u32 as i32);
+            shift += bits;
         }
     }
     out

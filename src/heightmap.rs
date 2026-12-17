@@ -16,13 +16,13 @@ pub fn compute_heightmap(
         .map(|i| {
             let x = i % width;
             let z = i / width;
-            let mut top = -1i64;
-            for y in (0..height).rev() {
-                if blocks[x + z * width + y * plane] != 0 {
-                    top = y as i64;
-                    break;
-                }
-            }
+            let col = &blocks[x + z * width..];
+            let top = col
+                .iter()
+                .step_by(plane)
+                .rposition(|&b| b != 0)
+                .map(|y| y as i64)
+                .unwrap_or(-1);
             (min_y as i64 + top) as i32
         })
         .collect()

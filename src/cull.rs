@@ -37,7 +37,7 @@ fn parse_planes(planes: &[f64]) -> [(f64, f64, f64, f64); PLANE_COUNT] {
     out
 }
 
-#[inline]
+#[inline(always)]
 fn aabb_visible_parsed(
     planes: &[(f64, f64, f64, f64); PLANE_COUNT],
     min_x: f64,
@@ -170,7 +170,8 @@ fn chunk_visible_by_horizon(
     const STEPS: usize = 24;
     for k in 1..=STEPS {
         let t = k as f64 / STEPS as f64;
-        if dist * t > dist - 8.0 {
+        let d_here = dist * t;
+        if d_here > dist - 8.0 {
             break;
         }
         let px = cam_x + dx * t;
@@ -179,7 +180,6 @@ fn chunk_visible_by_horizon(
         let iz = pz.floor() as i64 - min_z;
         if ix >= 0 && iz >= 0 && (ix as usize) < w && (iz as usize) < d {
             let h = hm[ix as usize + iz as usize * w] as f64;
-            let d_here = dist * t;
             if d_here > 0.5 {
                 let angle = (h - cam_y) / d_here;
                 if angle > max_occluder {
