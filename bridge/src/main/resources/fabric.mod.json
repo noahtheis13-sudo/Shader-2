@@ -3,9 +3,9 @@
   "id": "rustperf",
   "version": "${version}",
   "name": "RustPerf",
-  "description": "Pure-Rust Minecraft mod core (frustum/occlusion culling, parallel heightmap, greedy meshing, light, codecs) loaded via JNI. Targets MC 26.3. Settings available in the mod menu (ModMenu).",
+  "description": "RustPerf — a Minecraft 26.3 performance mod whose entire logic is written in pure Rust (loaded via a tiny JNI bridge). Features: frustum + occlusion chunk culling, parallel heightmaps, greedy meshing with a bounded LRU cache, smooth ambient occlusion, entity culling, predictive chunk prefetch, block-entity tick budgeting, frame-budget work spreading against 1% lows, FPS-adaptive quality, compact packet diffs and a hierarchical profiler. All tunable live in the ModMenu settings screen with hot-reload — no restart needed.",
   "authors": [
-    "noahtheis13"
+    "Noah13"
   ],
   "icon": "icon.png",
   "license": "MIT",

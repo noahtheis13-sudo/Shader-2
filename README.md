@@ -1,5 +1,16 @@
 # RustPerf — pure-Rust Minecraft 26.3 mod
 
+**RustPerf** by **Noah13** is a performance mod for Minecraft **26.3** (Fabric) whose entire logic is
+written in **pure Rust** — a tiny Java bridge only loads the bundled native library via JNI.
+
+**What it does:** frustum + terrain-occlusion chunk culling, parallel heightmaps, greedy meshing
+with a bounded LRU cache, smooth ambient occlusion, entity culling (frustum + distance +
+passengers of hidden vehicles), predictive chunk prefetching in your movement direction, block-entity
+tick budgeting, frame-budget work spreading against 1% lows, FPS-adaptive quality levels, compact
+zigzag-varint packet diffs, buffer pooling and a hierarchical profiler. All settings are editable
+live in the **ModMenu** config screen (with the mod's own icon) and hot-reloaded from
+`config/rustperf.properties` — no restart needed.
+
 A Minecraft **26.3** mod whose logic is **100 % Rust**. It ships as a
 **Fabric Loader**-compatible jar (`bridge/`) with its own **profile icon**
 (`icon.png`, shown in ModMenu and the mod list). The only Java in the repo is a
