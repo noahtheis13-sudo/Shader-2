@@ -31,4 +31,6 @@ public final class NativeBridge {
     public static native long[] packPalette(int[] states, int bitsPerEntry);
 
     public static native int[] unpackPalette(long[] packed, int bitsPerEntry, int count);
+
+    public static native long nativeBench(int[] data, int iterations);
 }

@@ -11,6 +11,7 @@ written in **Rust** and loaded into the JVM via **JNI**.
 | Occlusion culling via terrain horizon | Sodium / classic software occlusion | `occlusionCull` — per-chunk horizon-angle test over a real world heightmap in Rust |
 | Multithreaded heightmap computation | C2ME (parallel chunk work) | `computeHeightmap` — per-column top-block scan parallelized with **rayon** |
 | Packed block-state palette | FerriteCore (memory reduction) | `packPalette` / `unpackPalette` — bit-packed palette storage (e.g. 4 bits/state instead of 4 bytes) |
+| Native-vs-Java benchmarks + HUD | — | `nativeBench` checksum loop, `/rustperf bench` suite, FPS/cull overlay via `HudRenderCallback` |
 
 ## Configuration
 
@@ -19,6 +20,7 @@ written in **Rust** and loaded into the JVM via **JNI**.
 ```properties
 cullEnabled=true
 occlusionEnabled=true
+hudEnabled=true
 cullRadius=2
 logIntervalTicks=100
 ```
@@ -32,7 +34,10 @@ src/main/java   Fabric mod (Java 21, Minecraft 1.21.1)
   └─ nativebridge/NativeLibraryLoader.java extracts the bundled native lib per OS/arch and System.load()s it
   └─ perf/ChunkCuller.java                 per-tick frustum culling via the native core
   └─ perf/FrustumUtil.java                 builds the 6 frustum planes on the Java side
-  └─ commands/RustPerfCommands.java        /rustperf culltest | heightmaptest | palettebench <size>
+  └─ commands/RustPerfCommands.java        /rustperf status | culltest | heightmaptest | palettebench | bench
+  └─ hud/RustPerfHud.java                   in-game overlay: FPS + native status + cull stats
+  └─ perf/Benchmarks.java                    native-vs-Java benchmark suite
+  └─ config/RustPerfConfig.java              config/rustperf.properties
 rust/             Native core (cdylib, `jni` + `rayon` crates)
 ```
 
@@ -46,6 +51,7 @@ The native library is bundled inside the mod jar under
 - `/rustperf culltest` — frustum + occlusion culling of the chunk area around you via the Rust core, reports visible/total for both
 - `/rustperf heightmaptest` — computes a synthetic 16x16x320 heightmap natively (rayon) vs. a Java loop and compares time + result
 - `/rustperf palettebench <size>` — benchmarks native bit-packed palette vs. Java HashMap palette (time + memory)
+- `/rustperf bench` — runs the full suite (heightmap + palette + native-vs-Java loop) and prints a summary
 
 ## Build
 

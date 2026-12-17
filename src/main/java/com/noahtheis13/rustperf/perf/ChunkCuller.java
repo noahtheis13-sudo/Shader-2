@@ -16,8 +16,13 @@ public final class ChunkCuller {
     private static final double FAR = 512.0;
 
     private static int tickCounter;
+    private static volatile int[] lastResult;
 
     private ChunkCuller() {
+    }
+
+    public static int[] lastResult() {
+        return lastResult;
     }
 
     public static void onClientTick(MinecraftClient client) {
@@ -84,7 +89,9 @@ public final class ChunkCuller {
             }
         }
 
-        return new int[]{chunks.size(), frustumVisible, occlusionVisible, center.x, center.z};
+        int[] result = {chunks.size(), frustumVisible, occlusionVisible, center.x, center.z};
+        lastResult = result;
+        return result;
     }
 
     private static int[] buildHeightmap(MinecraftClient client, ChunkPos center, int radius) {

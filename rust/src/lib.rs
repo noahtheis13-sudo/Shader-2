@@ -3,7 +3,7 @@ use jni::sys::{jdouble, jint, jintArray, jlong, jlongArray};
 use jni::JNIEnv;
 use rayon::prelude::*;
 
-const ABI_VERSION: jint = 3;
+const ABI_VERSION: jint = 4;
 const PLANE_COUNT: usize = 6;
 const PLANE_FLOATS: usize = 4;
 const CHUNK_SIZE: f64 = 16.0;
@@ -267,6 +267,31 @@ fn chunk_visible_by_horizon(
     chunk_angle >= max_occluder
 }
 
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_nativeBench(
+    env: JNIEnv,
+    _class: JClass,
+    data: JIntArray,
+    iterations: jint,
+) -> jlong {
+    let len = env.get_array_length(&data).unwrap_or(0) as usize;
+    let mut buf = vec![0i32; len];
+    if len > 0 && env.get_int_array_region(data, 0, &mut buf).is_err() {
+        return 0;
+    }
+    bench_core(&buf, iterations.max(0)) as jlong
+}
+
+fn bench_core(data: &[i32], iterations: i32) -> i64 {
+    let mut acc: i64 = 0;
+    for _ in 0..iterations {
+        for &v in data {
+            acc = acc.wrapping_add(v as i64);
+        }
+    }
+    acc
+}
+
 fn pack_bits(values: &[i32], bits: usize) -> Vec<u64> {
     let per_long = 64 / bits;
     let longs = values.len().div_ceil(per_long);
@@ -388,6 +413,13 @@ mod tests {
         let cam = (-24.0f64, 100.0, 8.0);
         assert!(chunk_visible_by_horizon(&hm, w, d, -32, -32, cam.0, cam.1, cam.2, -8.0, 8.0));
         assert!(!chunk_visible_by_horizon(&hm, w, d, -32, -32, cam.0, cam.1, cam.2, 8.0, 8.0));
+    }
+
+    #[test]
+    fn bench_core_checksum_is_deterministic() {
+        let data: Vec<i32> = (0..1000).map(|i| (i * 31) % 97).collect();
+        assert_eq!(bench_core(&data, 10), bench_core(&data, 10));
+        assert_ne!(bench_core(&data, 10), bench_core(&data, 11));
     }
 
     #[test]
