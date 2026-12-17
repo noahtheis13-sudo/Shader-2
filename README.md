@@ -35,13 +35,17 @@ const char *rustperf_minecraft_version();    // "26.3"
 
 ```bash
 cargo build --release        # -> target/release/librustperf.so (Rust core)
-cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-<version>.jar (Fabric mod, embeds the .so)
+cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-1.0.0.jar (Fabric mod, embeds the .so)
 cargo test --release         # 14 unit tests
 ```
 
 Requires a Rust toolchain (`rustup`) and a JDK (17+ to build the bridge, 25+ at runtime).
 
 ## CI
+
+Runs on every PR/push: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (dependency security),
+`cargo test` (70 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
+and the Fabric bridge jar (uploaded as CI artifact `rustperf-mod-jar`).
 
 `.github/workflows/ci.yml` runs `cargo test --release` and `cargo build --release`
 on every pull request and push to `vibe/*` branches (source fetched via codeload
