@@ -31,6 +31,17 @@ const char *rustperf_minecraft_version();    // "26.3"
 | `cull::count_visible` | Popcount of a visibility mask | — |
 | `config` | Pure-Rust `key=value` config parser with clamping + defaults | — |
 
+## Additional mods (`mods/`)
+
+| Mod | Crate | Function |
+|---|---|---|
+| **FastLight** | `mods/fastlight` | sky + block light flood fill combined (max of both) |
+| **ChunkPack** | `mods/chunkpack` | whole-chunk compression via the rustperf codec |
+
+Each is a pure-Rust `cdylib` with its own C ABI entrypoint (`fastlight_init`, `chunkpack_init`)
+and depends on the root crate via path dependency. The Fabric bridge loads every bundled
+native from `natives/<rid>/` (rustperf + optional mods).
+
 ## Build
 
 ```bash

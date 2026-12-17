@@ -16,8 +16,16 @@ public class RustPerfBridge implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        loadNative();
+        loadNative("rustperf");
         LOGGER.info("RustPerf native core loaded (ABI {}, MC {})", nativeInit(), nativeMinecraftVersion());
+        for (String extra : new String[]{"fastlight", "chunkpack"}) {
+            try {
+                loadNative(extra);
+                LOGGER.info("Additional native mod loaded: {}", extra);
+            } catch (UnsatisfiedLinkError e) {
+                LOGGER.info("Optional native mod not bundled: {}", extra);
+            }
+        }
         java.nio.file.Path cfg = net.fabricmc.loader.api.FabricLoader.getInstance()
             .getConfigDir().resolve("rustperf.properties");
         LOGGER.info("RustPerf config: {}", nativeLoadConfig(cfg.toString()));
@@ -33,14 +41,14 @@ public class RustPerfBridge implements ModInitializer {
         return nativeMinecraftVersionRaw();
     }
 
-    private static void loadNative() {
-        String lib = System.mapLibraryName("rustperf");
+    private static void loadNative(String name) {
+        String lib = System.mapLibraryName(name);
         String resource = "/natives/" + runtimeId() + "/" + lib;
         try (InputStream in = RustPerfBridge.class.getResourceAsStream(resource)) {
             if (in == null) {
                 throw new UnsatisfiedLinkError("Native library not bundled in jar: " + resource);
             }
-            Path tmp = Files.createTempFile("rustperf-", "-" + lib);
+            Path tmp = Files.createTempFile(name + "-", "-" + lib);
             tmp.toFile().deleteOnExit();
             Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
             System.load(tmp.toAbsolutePath().toString());
