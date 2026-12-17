@@ -40,26 +40,34 @@ pub fn flood_sky_light(blocks: &[i32], width: usize, height: usize, depth: usize
         let x = i % width;
         let z = (i / width) % depth;
         let y = i / (width * depth);
-        let mut neighbors = Vec::with_capacity(6);
+        // fixed stack array: no per-node allocation in the BFS hot loop
+        let mut neighbors = [0usize; 6];
+        let mut nn = 0usize;
         if x > 0 {
-            neighbors.push(i - 1);
+            neighbors[nn] = i - 1;
+            nn += 1;
         }
         if x + 1 < width {
-            neighbors.push(i + 1);
+            neighbors[nn] = i + 1;
+            nn += 1;
         }
         if z > 0 {
-            neighbors.push(i - width);
+            neighbors[nn] = i - width;
+            nn += 1;
         }
         if z + 1 < depth {
-            neighbors.push(i + width);
+            neighbors[nn] = i + width;
+            nn += 1;
         }
         if y > 0 {
-            neighbors.push(i - width * depth);
+            neighbors[nn] = i - width * depth;
+            nn += 1;
         }
         if y + 1 < height {
-            neighbors.push(i + width * depth);
+            neighbors[nn] = i + width * depth;
+            nn += 1;
         }
-        for &j in &neighbors {
+        for &j in &neighbors[..nn] {
             if blocks[j] == 0 && light[j] < next {
                 light[j] = next;
                 queue.push_back(j);
@@ -96,26 +104,34 @@ pub fn flood_block_light(
         let x = i % width;
         let z = (i / width) % depth;
         let y = i / (width * depth);
-        let mut neighbors = Vec::with_capacity(6);
+        // fixed stack array: no per-node allocation in the BFS hot loop
+        let mut neighbors = [0usize; 6];
+        let mut nn = 0usize;
         if x > 0 {
-            neighbors.push(i - 1);
+            neighbors[nn] = i - 1;
+            nn += 1;
         }
         if x + 1 < width {
-            neighbors.push(i + 1);
+            neighbors[nn] = i + 1;
+            nn += 1;
         }
         if z > 0 {
-            neighbors.push(i - width);
+            neighbors[nn] = i - width;
+            nn += 1;
         }
         if z + 1 < depth {
-            neighbors.push(i + width);
+            neighbors[nn] = i + width;
+            nn += 1;
         }
         if y > 0 {
-            neighbors.push(i - width * depth);
+            neighbors[nn] = i - width * depth;
+            nn += 1;
         }
         if y + 1 < height {
-            neighbors.push(i + width * depth);
+            neighbors[nn] = i + width * depth;
+            nn += 1;
         }
-        for &j in &neighbors {
+        for &j in &neighbors[..nn] {
             if blocks[j] == 0 && light[j] < next {
                 light[j] = next;
                 queue.push_back(j);

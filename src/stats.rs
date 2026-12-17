@@ -5,6 +5,7 @@ pub struct RollingStats {
     samples: [f64; WINDOW],
     index: usize,
     count: usize,
+    sum: f64,
 }
 
 impl Default for RollingStats {
@@ -19,11 +20,17 @@ impl RollingStats {
             samples: [0.0; WINDOW],
             index: 0,
             count: 0,
+            sum: 0.0,
         }
     }
 
     pub fn record(&mut self, v: f64) {
+        if self.count == WINDOW {
+            // window full: subtract the evicted sample
+            self.sum -= self.samples[self.index];
+        }
         self.samples[self.index] = v;
+        self.sum += v;
         self.index = (self.index + 1) % WINDOW;
         self.count = (self.count + 1).min(WINDOW);
     }
@@ -32,11 +39,12 @@ impl RollingStats {
         self.count
     }
 
+    /// O(1) average via running sum.
     pub fn avg(&self) -> f64 {
         if self.count == 0 {
             return 0.0;
         }
-        self.samples[..self.count].iter().sum::<f64>() / self.count as f64
+        self.sum / self.count as f64
     }
 
     pub fn max(&self) -> f64 {
@@ -67,6 +75,22 @@ mod tests {
         assert_eq!(s.count(), WINDOW);
         assert_eq!(s.min(), 10.0);
         assert_eq!(s.max(), (WINDOW + 9) as f64);
+    }
+
+    #[test]
+    fn avg_stays_correct_after_window_eviction() {
+        let mut s = RollingStats::new();
+        for i in 0..WINDOW + 10 {
+            s.record(i as f64);
+        }
+        // window holds 10..WINDOW+9; avg must be exact, not accumulate error
+        let expected = (10..WINDOW + 10).map(|i| i as f64).sum::<f64>() / WINDOW as f64;
+        assert!(
+            (s.avg() - expected).abs() < 1e-9,
+            "{} vs {}",
+            s.avg(),
+            expected
+        );
     }
 
     #[test]

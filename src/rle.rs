@@ -15,7 +15,14 @@ pub fn rle_encode(data: &[i32]) -> Vec<i32> {
 }
 
 pub fn rle_decode(encoded: &[i32]) -> Vec<i32> {
-    let mut out = Vec::new();
+    // pre-compute exact output size once: no realloc during expansion
+    let total: usize = encoded
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|p| p[0].max(0) as usize)
+        .sum();
+    let mut out = Vec::with_capacity(total);
     let mut i = 0;
     while i + 1 < encoded.len() {
         let run = encoded[i].max(0) as usize;

@@ -200,10 +200,11 @@ pub struct SectionCache {
     pub builds: usize,
 }
 
-fn fnv(data: &[i32]) -> u64 {
+/// Streaming FNV over the face bools — no intermediate Vec allocation.
+fn fnv_face(face: &[bool]) -> u64 {
     let mut h = 0xcbf29ce484222325u64;
-    for &v in data {
-        h ^= v as u64;
+    for &b in face {
+        h ^= b as u64;
         h = h.wrapping_mul(0x100000001b3);
     }
     h
@@ -251,7 +252,7 @@ impl SectionCache {
     }
 
     pub fn face_quads(&mut self, face: &[bool; SECTION_SIZE * SECTION_SIZE]) -> &[Quad] {
-        let key = fnv(&face.iter().map(|&b| b as i32).collect::<Vec<_>>());
+        let key = fnv_face(face);
         let face_arr: [bool; SECTION_SIZE * SECTION_SIZE] = *face;
         let cached = self.map.get(&key);
         if cached.is_none() {

@@ -92,14 +92,26 @@ pub fn cull_entities(
             visible[i] = false;
         }
     }
-    // Passengers of hidden vehicles are hidden as well (iterate to fixpoint;
-    // chains are short in practice, but a small loop is safer than one pass).
+    hide_passengers(entities, &mut visible);
+    visible
+}
+
+/// Passengers of hidden vehicles are hidden as well. Resolves id->index once,
+/// then iterates to a fixpoint (chains are short, but a loop is safer than
+/// a single pass). O(n) instead of O(n^2) position scans.
+fn hide_passengers(entities: &[Entity], visible: &mut [bool]) {
+    use std::collections::HashMap;
+    let index: HashMap<u32, usize> = entities
+        .iter()
+        .enumerate()
+        .map(|(i, e)| (e.id, i))
+        .collect();
     for _ in 0..entities.len().min(8) {
         let mut changed = false;
         for (i, e) in entities.iter().enumerate() {
             if visible[i] {
                 if let Some(v) = e.vehicle {
-                    if let Some(j) = entities.iter().position(|o| o.id == v) {
+                    if let Some(&j) = index.get(&v) {
                         if !visible[j] {
                             visible[i] = false;
                             changed = true;
@@ -112,7 +124,6 @@ pub fn cull_entities(
             break;
         }
     }
-    visible
 }
 
 /// Parallel variant (rayon), identical results to [`cull_entities`].
@@ -131,24 +142,7 @@ pub fn cull_entities_par(
         })
         .collect();
     let mut visible = base;
-    for _ in 0..entities.len().min(8) {
-        let mut changed = false;
-        for (i, e) in entities.iter().enumerate() {
-            if visible[i] {
-                if let Some(v) = e.vehicle {
-                    if let Some(j) = entities.iter().position(|o| o.id == v) {
-                        if !visible[j] {
-                            visible[i] = false;
-                            changed = true;
-                        }
-                    }
-                }
-            }
-        }
-        if !changed {
-            break;
-        }
-    }
+    hide_passengers(entities, &mut visible);
     visible
 }
 

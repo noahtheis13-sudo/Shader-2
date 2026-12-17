@@ -107,7 +107,8 @@ pub fn cull_chunks_par(planes: &[f64], chunk_x: &[i32], chunk_z: &[i32]) -> i64 
     {
         return 0;
     }
-    let results: Vec<i64> = chunk_x
+    let parsed = parse_planes(planes);
+    chunk_x
         .par_iter()
         .zip(chunk_z.par_iter())
         .enumerate()
@@ -116,14 +117,13 @@ pub fn cull_chunks_par(planes: &[f64], chunk_x: &[i32], chunk_z: &[i32]) -> i64 
             let max_x = min_x + CHUNK_SIZE;
             let min_z = cz as f64 * CHUNK_SIZE;
             let max_z = min_z + CHUNK_SIZE;
-            if aabb_visible(planes, min_x, max_x, min_z, max_z) {
+            if aabb_visible_parsed(&parsed, min_x, max_x, min_z, max_z) {
                 1i64 << i
             } else {
                 0
             }
         })
-        .collect();
-    results.iter().fold(0i64, |acc, &b| acc | b)
+        .reduce(|| 0i64, |acc, b| acc | b)
 }
 
 #[cfg(test)]
@@ -134,7 +134,7 @@ pub fn aabb_visible_for_test(
     min_z: f64,
     max_z: f64,
 ) -> bool {
-    aabb_visible(planes, min_x, max_x, min_z, max_z)
+    aabb_visible_parsed(&parse_planes(planes), min_x, max_x, min_z, max_z)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -195,25 +195,6 @@ fn chunk_visible_by_horizon(
     chunk_angle >= max_occluder
 }
 
-fn aabb_visible(planes: &[f64], min_x: f64, max_x: f64, min_z: f64, max_z: f64) -> bool {
-    for p in 0..PLANE_COUNT {
-        let base = p * PLANE_FLOATS;
-        let nx = planes[base];
-        let ny = planes[base + 1];
-        let nz = planes[base + 2];
-        let d = planes[base + 3];
-
-        let px = if nx >= 0.0 { max_x } else { min_x };
-        let py = if ny >= 0.0 { WORLD_MAX_Y } else { WORLD_MIN_Y };
-        let pz = if nz >= 0.0 { max_z } else { min_z };
-
-        if nx * px + ny * py + nz * pz + d < 0.0 {
-            return false;
-        }
-    }
-    true
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -229,19 +210,19 @@ mod tests {
     #[test]
     fn chunk_in_front_is_visible() {
         let p = planes_90deg();
-        assert!(aabb_visible(&p, 0.0, 16.0, 0.0, 16.0));
+        assert!(aabb_visible_for_test(&p, 0.0, 16.0, 0.0, 16.0));
     }
 
     #[test]
     fn chunk_behind_camera_is_culled() {
         let p = planes_90deg();
-        assert!(!aabb_visible(&p, 0.0, 16.0, -160.0, -144.0));
+        assert!(!aabb_visible_for_test(&p, 0.0, 16.0, -160.0, -144.0));
     }
 
     #[test]
     fn chunk_beyond_far_plane_is_culled() {
         let p = planes_90deg();
-        assert!(!aabb_visible(&p, 0.0, 16.0, 600.0, 616.0));
+        assert!(!aabb_visible_for_test(&p, 0.0, 16.0, 600.0, 616.0));
     }
 
     #[test]
