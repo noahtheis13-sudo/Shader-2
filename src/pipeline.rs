@@ -2,6 +2,7 @@ use crate::adaptive::AdaptiveQuality;
 use crate::budget::{FrameBudget, WorkItem};
 use crate::config::Config;
 use crate::cull::{count_visible, cull_chunks, diff_masks, occlusion_cull};
+use crate::debug::{DebugOverlay, DebugSnapshot};
 use crate::entity::{cull_entities_par, Entity};
 use crate::frustum::build_frustum_planes;
 use crate::stats::RollingStats;
@@ -26,11 +27,13 @@ pub struct Pipeline {
     adaptive: AdaptiveQuality,
     tick_sched: TickScheduler,
     frame_budget: FrameBudget,
+    debug_overlay: DebugOverlay,
 }
 
 #[allow(clippy::too_many_arguments)]
 impl Pipeline {
     pub fn new(config: Config) -> Self {
+        let debug_enabled = config.debug_overlay_enabled;
         let adaptive = AdaptiveQuality::new(config.target_fps as f32, config.adaptive_enabled);
         let tick_sched = TickScheduler::new(
             config.max_block_entity_ticks,
@@ -47,6 +50,7 @@ impl Pipeline {
             adaptive,
             tick_sched,
             frame_budget,
+            debug_overlay: DebugOverlay::new(debug_enabled),
         }
     }
 
@@ -59,6 +63,7 @@ impl Pipeline {
             8,
         );
         self.frame_budget = FrameBudget::new(config.frame_budget_ms as f32);
+        self.debug_overlay = DebugOverlay::new(config.debug_overlay_enabled);
         self.config = config;
     }
 
@@ -130,6 +135,35 @@ impl Pipeline {
     /// Current p99 frame time in ms.
     pub fn p99_frame_ms(&self) -> f32 {
         self.adaptive.p99_frame_ms()
+    }
+
+    /// Build a debug snapshot for the F3 overlay from the latest cull stats.
+    pub fn debug_snapshot(
+        &self,
+        stats: &CullStats,
+        entities_total: usize,
+        entities_visible: usize,
+        cache_hit_ratio: f64,
+    ) -> DebugSnapshot {
+        DebugSnapshot {
+            fps: 0.0, // filled by caller from FpsCounter
+            one_percent_low: self.adaptive.one_percent_low_fps(),
+            p99_ms: self.adaptive.p99_frame_ms(),
+            chunks_total: stats.total,
+            chunks_visible: stats.occlusion_visible,
+            entities_total,
+            entities_visible,
+            quality_level: self.adaptive.level(),
+            cache_hit_ratio,
+            tick_budget: self.config.max_block_entity_ticks,
+            frame_budget_ms: self.config.frame_budget_ms as f32,
+            frame_carry_ms: self.frame_budget.carried_ms(),
+        }
+    }
+
+    /// Render the RustPerf F3 section lines.
+    pub fn debug_lines(&self, snap: &DebugSnapshot) -> Vec<String> {
+        self.debug_overlay.render_plain(snap)
     }
 
     pub fn tick_ms_stats(&self) -> &RollingStats {
@@ -341,6 +375,29 @@ mod tests {
         );
         assert!(p.p99_frame_ms() > 16.0);
         assert!(p.adaptive_level() > 1, "spikes must push level up");
+    }
+
+    #[test]
+    fn pipeline_debug_overlay_lines() {
+        let mut p = Pipeline::new(Config::default());
+        for i in 0..120 {
+            let ms = if i % 10 == 0 { 80.0 } else { 16.0 };
+            p.record_frame_time(ms);
+        }
+        let stats = CullStats {
+            total: 100,
+            frustum_visible: 60,
+            occlusion_visible: 40,
+            frustum_delta: 0,
+            occlusion_delta: 0,
+        };
+        let mut snap = p.debug_snapshot(&stats, 50, 30, 0.9);
+        snap.fps = 58.0;
+        let lines = p.debug_lines(&snap);
+        assert_eq!(lines.len(), 6);
+        assert!(lines[0].contains("RustPerf"));
+        assert!(lines[2].contains("60% culled"));
+        assert!(lines[3].contains("40% culled"));
     }
 
     #[test]

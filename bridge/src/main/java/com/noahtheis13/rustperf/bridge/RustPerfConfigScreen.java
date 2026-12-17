@@ -27,6 +27,7 @@ public class RustPerfConfigScreen extends Screen {
     private boolean aoEnabled = true;
     private boolean prefetchEnabled = true;
     private int prefetchDistance = 3;
+    private boolean debugOverlayEnabled = true;
 
     public RustPerfConfigScreen(Screen parent) {
         super(Component.literal("RustPerf Settings"));
@@ -55,6 +56,7 @@ public class RustPerfConfigScreen extends Screen {
         aoEnabled = Boolean.parseBoolean(p.getProperty("aoEnabled", "true"));
         prefetchEnabled = Boolean.parseBoolean(p.getProperty("prefetchEnabled", "true"));
         prefetchDistance = Integer.parseInt(p.getProperty("prefetchDistance", "3"));
+        debugOverlayEnabled = Boolean.parseBoolean(p.getProperty("debugOverlayEnabled", "true"));
     }
 
     private void save() {
@@ -71,6 +73,7 @@ public class RustPerfConfigScreen extends Screen {
         p.setProperty("aoEnabled", Boolean.toString(aoEnabled));
         p.setProperty("prefetchEnabled", Boolean.toString(prefetchEnabled));
         p.setProperty("prefetchDistance", Integer.toString(prefetchDistance));
+        p.setProperty("debugOverlayEnabled", Boolean.toString(debugOverlayEnabled));
         try (OutputStream out = Files.newOutputStream(configFile())) {
             p.store(out, "RustPerf configuration (hot-reloaded by the native core)");
         } catch (IOException e) {
@@ -166,9 +169,33 @@ public class RustPerfConfigScreen extends Screen {
                     prefetchDistance = prefetchDistance >= 8 ? 1 : prefetchDistance + 1;
                     b.setMessage(Component.literal("Prefetch Distance: " + prefetchDistance + " chunks"));
                 }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("F3 Debug Overlay: " + (debugOverlayEnabled ? "ON" : "OFF")),
+                b -> {
+                    debugOverlayEnabled = !debugOverlayEnabled;
+                    b.setMessage(Component.literal("F3 Debug Overlay: " + (debugOverlayEnabled ? "ON" : "OFF")));
+                }).bounds(centerX - 150, y, 300, 20).build());
         y += 40;
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-                .bounds(centerX - 100, y, 200, 20).build());
+                .bounds(centerX - 150, y, 145, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Reset to defaults"), b -> {
+            occlusionEnabled = true;
+            skipInvisibleRebuilds = true;
+            cullRadius = 2;
+            logIntervalTicks = 100;
+            adaptiveEnabled = true;
+            targetFps = 60;
+            maxBlockEntityTicks = 128;
+            entityCullDistance = 48;
+            frameBudgetMs = 8;
+            aoEnabled = true;
+            prefetchEnabled = true;
+            prefetchDistance = 3;
+            debugOverlayEnabled = true;
+            save();
+            this.rebuildWidgets();
+        }).bounds(centerX + 5, y, 145, 20).build());
     }
 
     @Override

@@ -8,8 +8,9 @@ with a bounded LRU cache, smooth ambient occlusion, entity culling (frustum + di
 passengers of hidden vehicles), predictive chunk prefetching in your movement direction, block-entity
 tick budgeting, frame-budget work spreading against 1% lows, FPS-adaptive quality levels, compact
 zigzag-varint packet diffs, buffer pooling and a hierarchical profiler. All settings are editable
-live in the **ModMenu** config screen (with the mod's own icon) and hot-reloaded from
-`config/rustperf.properties` — no restart needed.
+live in the **ModMenu** config screen (with the mod's own icon, grouped options and a
+reset-to-defaults button) and hot-reloaded from
+`config/rustperf.properties` — no restart needed. Pressing **F3** shows the RustPerf section (FPS, 1% low, p99, culled %, quality level) rendered on the debug screen.
 
 A Minecraft **26.3** mod whose logic is **100 % Rust**. It ships as a
 **Fabric Loader**-compatible jar (`bridge/`) with its own **profile icon**
@@ -60,6 +61,7 @@ const char *rustperf_minecraft_version();    // "26.3"
 | `stream` | Chunk streamer with distance-ordered queue + **predictive prefetch** in movement direction + stale-request dropping | C2ME / Bobby-style prefetch |
 | `spatial` | Spatial hash with AABB + radius queries, remove/update by id | — |
 | `codec` | Palette sections + deflate chunks + zigzag-varint **compact block-change diffs** for network packets | Krypton / packet compression |
+| `debug` | F3 debug overlay section (rendered in-game via Fabric HUD element): FPS / 1% low / p99, culled chunk+entity %, quality level, cache hit ratio, budgets | — |
 | `pipeline` | Orchestrator wiring culling + entity culling + tick scheduling + adaptive quality + stats | — |
 
 ## Build
@@ -67,7 +69,7 @@ const char *rustperf_minecraft_version();    // "26.3"
 ```bash
 cargo build --release        # -> target/release/librustperf.so (Rust core)
 cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-1.0.0.jar (Fabric mod, embeds the .so)
-cargo test --release         # 157 unit tests + quickcheck
+cargo test --release         # 163 unit tests + quickcheck
 ```
 
 Requires a Rust toolchain (`rustup`) and a JDK (25 to build the bridge, 25+ at runtime).
@@ -94,7 +96,7 @@ The mod's hot paths stay in Rust (Python would be slower, not faster, due to int
 ## CI
 
 Runs on every PR/push: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (dependency security),
-`cargo test` (157 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
+`cargo test` (163 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
 and the Fabric bridge jar (uploaded as CI artifact `rustperf-mod-jar`).
 
 `.github/workflows/ci.yml` runs `cargo test --release` and `cargo build --release`

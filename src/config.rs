@@ -16,6 +16,7 @@ pub struct Config {
     pub ao_enabled: bool,
     pub prefetch_enabled: bool,
     pub prefetch_distance: u32,
+    pub debug_overlay_enabled: bool,
 }
 
 impl Default for Config {
@@ -33,6 +34,7 @@ impl Default for Config {
             ao_enabled: true,
             prefetch_enabled: true,
             prefetch_distance: 3,
+            debug_overlay_enabled: true,
         }
     }
 }
@@ -76,6 +78,7 @@ pub fn config_from_properties(text: &str) -> Config {
     c.ao_enabled = get_bool("aoEnabled", c.ao_enabled);
     c.prefetch_enabled = get_bool("prefetchEnabled", c.prefetch_enabled);
     c.prefetch_distance = get_u32("prefetchDistance", c.prefetch_distance, 1, 8);
+    c.debug_overlay_enabled = get_bool("debugOverlayEnabled", c.debug_overlay_enabled);
     c
 }
 
@@ -135,6 +138,7 @@ mod tests {
         assert!(c.ao_enabled);
         assert!(c.prefetch_enabled);
         assert_eq!(c.prefetch_distance, 3);
+        assert!(c.debug_overlay_enabled);
     }
 
     #[test]
@@ -148,7 +152,7 @@ mod tests {
 
 pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
     let text = format!(
-        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\naoEnabled={}\nprefetchEnabled={}\nprefetchDistance={}\n",
+        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\naoEnabled={}\nprefetchEnabled={}\nprefetchDistance={}\ndebugOverlayEnabled={}\n",
         config.cull_radius,
         config.occlusion_enabled,
         config.skip_invisible_rebuilds,
@@ -160,7 +164,8 @@ pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
         config.frame_budget_ms,
         config.ao_enabled,
         config.prefetch_enabled,
-        config.prefetch_distance
+        config.prefetch_distance,
+        config.debug_overlay_enabled
     );
     fs::write(path, text)
 }

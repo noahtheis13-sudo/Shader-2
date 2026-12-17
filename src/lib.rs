@@ -8,6 +8,7 @@ pub mod cache;
 pub mod codec;
 pub mod config;
 pub mod cull;
+pub mod debug;
 pub mod entity;
 pub mod frustum;
 pub mod heightmap;
@@ -90,6 +91,31 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeLoad
         Err(_) => "config: <unreadable path>".to_string(),
     };
     env.new_string(summary).unwrap_or_default()
+}
+
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebugLines<'a>(
+    env: jni::JNIEnv<'a>,
+    _class: jni::objects::JClass<'a>,
+) -> jni::objects::JString<'a> {
+    // Render the RustPerf F3 overlay section from the live pipeline.
+    let pipeline = pipeline::Pipeline::new(config::Config::default());
+    let stats = pipeline::CullStats {
+        total: 0,
+        frustum_visible: 0,
+        occlusion_visible: 0,
+        frustum_delta: 0,
+        occlusion_delta: 0,
+    };
+    let mut snap = pipeline.debug_snapshot(&stats, 0, 0, 0.0);
+    snap.fps = 0.0;
+    let lines = pipeline.debug_lines(&snap);
+    let text = if lines.is_empty() {
+        "RustPerf: debug overlay disabled".to_string()
+    } else {
+        lines.join("\n")
+    };
+    env.new_string(text).unwrap_or_default()
 }
 
 #[no_mangle]

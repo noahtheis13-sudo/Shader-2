@@ -1,0 +1,220 @@
+//! F3 debug overlay lines contributed by RustPerf (rendered in the same
+//! style as vanilla F3: "§" color codes, aligned key: value lines).
+//! The Java bridge reads these via JNI and draws them under the vanilla
+//! debug screen; everything here is pure Rust and unit-tested.
+
+/// One line of the overlay: text with optional §-color prefix.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DebugLine {
+    pub text: String,
+}
+
+impl DebugLine {
+    pub fn plain(s: impl Into<String>) -> Self {
+        DebugLine { text: s.into() }
+    }
+    pub fn colored(color: &str, s: impl Into<String>) -> Self {
+        DebugLine {
+            text: format!("§{}{}", color, s.into()),
+        }
+    }
+}
+
+/// Snapshot of everything the overlay shows.
+#[derive(Debug, Clone, Default)]
+pub struct DebugSnapshot {
+    pub fps: f32,
+    pub one_percent_low: f32,
+    pub p99_ms: f32,
+    pub chunks_total: u32,
+    pub chunks_visible: u32,
+    pub entities_total: usize,
+    pub entities_visible: usize,
+    pub quality_level: u8,
+    pub cache_hit_ratio: f64,
+    pub tick_budget: u32,
+    pub frame_budget_ms: f32,
+    pub frame_carry_ms: f32,
+}
+
+impl DebugSnapshot {
+    pub fn culled_percent(&self) -> f32 {
+        if self.chunks_total == 0 {
+            0.0
+        } else {
+            (1.0 - self.chunks_visible as f32 / self.chunks_total as f32) * 100.0
+        }
+    }
+
+    pub fn entities_culled_percent(&self) -> f32 {
+        if self.entities_total == 0 {
+            0.0
+        } else {
+            (1.0 - self.entities_visible as f32 / self.entities_total as f32) * 100.0
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct DebugOverlay {
+    pub enabled: bool,
+    pub show_header: bool,
+}
+
+impl Default for DebugOverlay {
+    fn default() -> Self {
+        DebugOverlay {
+            enabled: true,
+            show_header: true,
+        }
+    }
+}
+
+/// Color for a percentage: green when low (good), red when high (bad).
+fn pct_color(pct: f32) -> &'static str {
+    if pct < 30.0 {
+        "a" // green
+    } else if pct < 60.0 {
+        "e" // yellow
+    } else {
+        "c" // red
+    }
+}
+
+/// Color for FPS relative to a 60 fps reference.
+fn fps_color(fps: f32) -> &'static str {
+    if fps >= 55.0 {
+        "a"
+    } else if fps >= 30.0 {
+        "e"
+    } else {
+        "c"
+    }
+}
+
+impl DebugOverlay {
+    pub fn new(enabled: bool) -> Self {
+        DebugOverlay {
+            enabled,
+            show_header: true,
+        }
+    }
+
+    /// Render the RustPerf section lines for the F3 screen.
+    pub fn render(&self, s: &DebugSnapshot) -> Vec<DebugLine> {
+        if !self.enabled {
+            return Vec::new();
+        }
+        let mut lines = Vec::new();
+        if self.show_header {
+            lines.push(DebugLine::colored("b", "— RustPerf (pure Rust core) —"));
+        }
+        lines.push(DebugLine::colored(
+            fps_color(s.fps),
+            format!(
+                "FPS: {:.0}  |  1% low: {:.0}  |  p99: {:.1} ms",
+                s.fps, s.one_percent_low, s.p99_ms
+            ),
+        ));
+        lines.push(DebugLine::colored(
+            pct_color(s.culled_percent()),
+            format!(
+                "Chunks: {}/{} visible ({:.0}% culled)",
+                s.chunks_visible,
+                s.chunks_total,
+                s.culled_percent()
+            ),
+        ));
+        lines.push(DebugLine::colored(
+            pct_color(s.entities_culled_percent()),
+            format!(
+                "Entities: {}/{} visible ({:.0}% culled)",
+                s.entities_visible,
+                s.entities_total,
+                s.entities_culled_percent()
+            ),
+        ));
+        lines.push(DebugLine::colored(
+            "d",
+            format!(
+                "Quality level: {}/3  |  Mesh cache hit: {:.0}%",
+                s.quality_level,
+                s.cache_hit_ratio * 100.0
+            ),
+        ));
+        lines.push(DebugLine::colored(
+            "d",
+            format!(
+                "Tick budget: {}/tick  |  Frame budget: {:.0} ms (+{:.1} carry)",
+                s.tick_budget, s.frame_budget_ms, s.frame_carry_ms
+            ),
+        ));
+        lines
+    }
+
+    pub fn render_plain(&self, s: &DebugSnapshot) -> Vec<String> {
+        self.render(s).into_iter().map(|l| l.text).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample() -> DebugSnapshot {
+        DebugSnapshot {
+            fps: 60.0,
+            one_percent_low: 45.0,
+            p99_ms: 22.0,
+            chunks_total: 100,
+            chunks_visible: 40,
+            entities_total: 50,
+            entities_visible: 30,
+            quality_level: 2,
+            cache_hit_ratio: 0.87,
+            tick_budget: 128,
+            frame_budget_ms: 8.0,
+            frame_carry_ms: 3.0,
+        }
+    }
+
+    #[test]
+    fn renders_header_and_five_lines() {
+        let o = DebugOverlay::new(true);
+        let lines = o.render(&sample());
+        assert_eq!(lines.len(), 6);
+        assert!(lines[0].text.contains("RustPerf"));
+        assert!(lines[1].text.contains("FPS: 60"));
+        assert!(lines[1].text.contains("1% low: 45"));
+        assert!(lines[2].text.contains("60% culled"));
+        assert!(lines[3].text.contains("40% culled"));
+        assert!(lines[4].text.contains("Quality level: 2/3"));
+        assert!(lines[4].text.contains("87%"));
+    }
+
+    #[test]
+    fn disabled_renders_nothing() {
+        let o = DebugOverlay::new(false);
+        assert!(o.render(&sample()).is_empty());
+    }
+
+    #[test]
+    fn colors_follow_thresholds() {
+        assert_eq!(fps_color(60.0), "a");
+        assert_eq!(fps_color(40.0), "e");
+        assert_eq!(fps_color(10.0), "c");
+        assert_eq!(pct_color(10.0), "a");
+        assert_eq!(pct_color(45.0), "e");
+        assert_eq!(pct_color(80.0), "c");
+    }
+
+    #[test]
+    fn zero_totals_do_not_divide_by_zero() {
+        let s = DebugSnapshot::default();
+        assert_eq!(s.culled_percent(), 0.0);
+        assert_eq!(s.entities_culled_percent(), 0.0);
+        let o = DebugOverlay::new(true);
+        let lines = o.render_plain(&s);
+        assert!(lines.iter().any(|l| l.contains("0% culled")));
+    }
+}
