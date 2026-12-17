@@ -35,13 +35,11 @@ mod tests {
     #[test]
     fn rle_roundtrip() {
         let mut data = Vec::new();
-        let mut v = 0i32;
-        for _ in 0..50 {
+        for v in 0..50i32 {
             let run = 1 + (v % 7) as usize;
             for _ in 0..run {
                 data.push(v);
             }
-            v += 1;
         }
         let enc = rle_encode(&data);
         assert!(enc.len() < data.len());

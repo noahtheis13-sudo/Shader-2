@@ -1,0 +1,98 @@
+use std::collections::HashMap;
+use std::fs;
+use std::path::Path;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Config {
+    pub cull_radius: u32,
+    pub occlusion_enabled: bool,
+    pub skip_invisible_rebuilds: bool,
+    pub log_interval_ticks: u32,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config {
+            cull_radius: 2,
+            occlusion_enabled: true,
+            skip_invisible_rebuilds: true,
+            log_interval_ticks: 100,
+        }
+    }
+}
+
+pub fn parse_properties(text: &str) -> HashMap<String, String> {
+    let mut map = HashMap::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') || line.starts_with('!') {
+            continue;
+        }
+        if let Some(eq) = line.find('=') {
+            map.insert(
+                line[..eq].trim().to_string(),
+                line[eq + 1..].trim().to_string(),
+            );
+        }
+    }
+    map
+}
+
+pub fn config_from_properties(text: &str) -> Config {
+    let map = parse_properties(text);
+    let get_bool = |key: &str, default: bool| map.get(key).map(|v| v == "true").unwrap_or(default);
+    let get_u32 = |key: &str, default: u32, min: u32, max: u32| {
+        map.get(key)
+            .and_then(|v| v.parse::<u32>().ok())
+            .map(|v| v.clamp(min, max))
+            .unwrap_or(default)
+    };
+    let mut c = Config::default();
+    c.cull_radius = get_u32("cullRadius", c.cull_radius, 1, 3);
+    c.occlusion_enabled = get_bool("occlusionEnabled", c.occlusion_enabled);
+    c.skip_invisible_rebuilds = get_bool("skipInvisibleRebuilds", c.skip_invisible_rebuilds);
+    c.log_interval_ticks = get_u32("logIntervalTicks", c.log_interval_ticks, 20, 1200);
+    c
+}
+
+pub fn load_or_default(path: &Path) -> Config {
+    match fs::read_to_string(path) {
+        Ok(text) => config_from_properties(&text),
+        Err(_) => Config::default(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_properties_with_comments() {
+        let text = "# comment\ncullRadius=3\nocclusionEnabled=false\n!bang comment\nlogIntervalTicks=200\n";
+        let c = config_from_properties(text);
+        assert_eq!(c.cull_radius, 3);
+        assert!(!c.occlusion_enabled);
+        assert!(c.skip_invisible_rebuilds);
+        assert_eq!(c.log_interval_ticks, 200);
+    }
+
+    #[test]
+    fn defaults_when_empty() {
+        assert_eq!(config_from_properties(""), Config::default());
+    }
+
+    #[test]
+    fn clamps_out_of_range_values() {
+        let c = config_from_properties("cullRadius=99\nlogIntervalTicks=1\n");
+        assert_eq!(c.cull_radius, 3);
+        assert_eq!(c.log_interval_ticks, 20);
+    }
+
+    #[test]
+    fn missing_file_uses_defaults() {
+        assert_eq!(
+            load_or_default(Path::new("/nonexistent/rustperf.properties")),
+            Config::default()
+        );
+    }
+}

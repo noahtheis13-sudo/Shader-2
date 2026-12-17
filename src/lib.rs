@@ -1,5 +1,7 @@
 pub mod bench;
+pub mod config;
 pub mod cull;
+pub mod frustum;
 pub mod heightmap;
 pub mod palette;
 pub mod rle;
@@ -37,7 +39,9 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeInit
 }
 
 #[no_mangle]
-pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeMinecraftVersionRaw<'a>(
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeMinecraftVersionRaw<
+    'a,
+>(
     env: jni::JNIEnv<'a>,
     _class: jni::objects::JClass<'a>,
 ) -> jni::objects::JString<'a> {

@@ -6,8 +6,10 @@ pub const WORLD_MAX_Y: f64 = 320.0;
 pub const MAX_CHUNKS: usize = 64;
 
 pub fn cull_chunks(planes: &[f64], chunk_x: &[i32], chunk_z: &[i32]) -> i64 {
-    if planes.len() < PLANE_COUNT * PLANE_FLOATS || chunk_x.is_empty()
-        || chunk_x.len() != chunk_z.len() || chunk_x.len() > MAX_CHUNKS
+    if planes.len() < PLANE_COUNT * PLANE_FLOATS
+        || chunk_x.is_empty()
+        || chunk_x.len() != chunk_z.len()
+        || chunk_x.len() > MAX_CHUNKS
     {
         return 0;
     }
@@ -24,12 +26,24 @@ pub fn cull_chunks(planes: &[f64], chunk_x: &[i32], chunk_z: &[i32]) -> i64 {
     mask
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn occlusion_cull(
-    heightmap: &[i32], width: usize, depth: usize, min_x: i64, min_z: i64,
-    cam_x: f64, cam_y: f64, cam_z: f64, chunk_x: &[i32], chunk_z: &[i32],
+    heightmap: &[i32],
+    width: usize,
+    depth: usize,
+    min_x: i64,
+    min_z: i64,
+    cam_x: f64,
+    cam_y: f64,
+    cam_z: f64,
+    chunk_x: &[i32],
+    chunk_z: &[i32],
 ) -> i64 {
-    if width == 0 || depth == 0 || heightmap.len() != width * depth
-        || chunk_x.len() != chunk_z.len() || chunk_x.len() > MAX_CHUNKS
+    if width == 0
+        || depth == 0
+        || heightmap.len() != width * depth
+        || chunk_x.len() != chunk_z.len()
+        || chunk_x.len() > MAX_CHUNKS
     {
         return 0;
     }
@@ -37,7 +51,9 @@ pub fn occlusion_cull(
     for i in 0..chunk_x.len() {
         let cx = chunk_x[i] as f64 * CHUNK_SIZE + 8.0;
         let cz = chunk_z[i] as f64 * CHUNK_SIZE + 8.0;
-        if chunk_visible_by_horizon(heightmap, width, depth, min_x, min_z, cam_x, cam_y, cam_z, cx, cz) {
+        if chunk_visible_by_horizon(
+            heightmap, width, depth, min_x, min_z, cam_x, cam_y, cam_z, cx, cz,
+        ) {
             mask |= 1 << i;
         }
     }
@@ -48,9 +64,61 @@ pub fn diff_masks(prev: i64, curr: i64) -> i64 {
     prev ^ curr
 }
 
+pub fn count_visible(mask: i64) -> u32 {
+    mask.count_ones()
+}
+
+pub fn cull_chunks_par(planes: &[f64], chunk_x: &[i32], chunk_z: &[i32]) -> i64 {
+    use rayon::prelude::*;
+    if planes.len() < PLANE_COUNT * PLANE_FLOATS
+        || chunk_x.is_empty()
+        || chunk_x.len() != chunk_z.len()
+        || chunk_x.len() > MAX_CHUNKS
+    {
+        return 0;
+    }
+    let results: Vec<i64> = chunk_x
+        .par_iter()
+        .zip(chunk_z.par_iter())
+        .enumerate()
+        .map(|(i, (&cx, &cz))| {
+            let min_x = cx as f64 * CHUNK_SIZE;
+            let max_x = min_x + CHUNK_SIZE;
+            let min_z = cz as f64 * CHUNK_SIZE;
+            let max_z = min_z + CHUNK_SIZE;
+            if aabb_visible(planes, min_x, max_x, min_z, max_z) {
+                1i64 << i
+            } else {
+                0
+            }
+        })
+        .collect();
+    results.iter().fold(0i64, |acc, &b| acc | b)
+}
+
+#[cfg(test)]
+pub fn aabb_visible_for_test(
+    planes: &[f64],
+    min_x: f64,
+    max_x: f64,
+    min_z: f64,
+    max_z: f64,
+) -> bool {
+    aabb_visible(planes, min_x, max_x, min_z, max_z)
+}
+
+#[allow(clippy::too_many_arguments)]
 fn chunk_visible_by_horizon(
-    hm: &[i32], w: usize, d: usize, min_x: i64, min_z: i64,
-    cam_x: f64, cam_y: f64, cam_z: f64, chunk_cx: f64, chunk_cz: f64,
+    hm: &[i32],
+    w: usize,
+    d: usize,
+    min_x: i64,
+    min_z: i64,
+    cam_x: f64,
+    cam_y: f64,
+    cam_z: f64,
+    chunk_cx: f64,
+    chunk_cz: f64,
 ) -> bool {
     let dx = chunk_cx - cam_x;
     let dz = chunk_cz - cam_z;
@@ -120,12 +188,8 @@ mod tests {
     fn planes_90deg() -> Vec<f64> {
         let s = std::f64::consts::FRAC_1_SQRT_2;
         vec![
-            0.0, 0.0, 1.0, -0.05,
-            0.0, 0.0, -1.0, 512.0,
-            s, 0.0, s, 0.0,
-            -s, 0.0, s, 0.0,
-            0.0, s, s, 0.0,
-            0.0, -s, s, 0.0,
+            0.0, 0.0, 1.0, -0.05, 0.0, 0.0, -1.0, 512.0, s, 0.0, s, 0.0, -s, 0.0, s, 0.0, 0.0, s,
+            s, 0.0, 0.0, -s, s, 0.0,
         ]
     }
 
@@ -160,7 +224,18 @@ mod tests {
         let hm = vec![0i32; w * d];
         for cx in [0.0f64, 16.0, 32.0] {
             for cz in [0.0f64, 16.0] {
-                assert!(chunk_visible_by_horizon(&hm, w, d, 0, 0, 8.0, 100.0, 8.0, cx + 8.0, cz + 8.0));
+                assert!(chunk_visible_by_horizon(
+                    &hm,
+                    w,
+                    d,
+                    0,
+                    0,
+                    8.0,
+                    100.0,
+                    8.0,
+                    cx + 8.0,
+                    cz + 8.0
+                ));
             }
         }
     }
@@ -174,8 +249,12 @@ mod tests {
                 hm[x + z * w] = 200;
             }
         }
-        assert!(chunk_visible_by_horizon(&hm, w, d, -32, -32, -24.0, 100.0, 8.0, -8.0, 8.0));
-        assert!(!chunk_visible_by_horizon(&hm, w, d, -32, -32, -24.0, 100.0, 8.0, 8.0, 8.0));
+        assert!(chunk_visible_by_horizon(
+            &hm, w, d, -32, -32, -24.0, 100.0, 8.0, -8.0, 8.0
+        ));
+        assert!(!chunk_visible_by_horizon(
+            &hm, w, d, -32, -32, -24.0, 100.0, 8.0, 8.0, 8.0
+        ));
     }
 
     #[test]
@@ -183,5 +262,19 @@ mod tests {
         assert_eq!(diff_masks(0b1010, 0b1010), 0);
         assert_eq!(diff_masks(0b1010, 0b0110), 0b1100);
         assert_eq!(diff_masks(-1, 0), -1);
+    }
+
+    #[test]
+    fn parallel_cull_matches_serial() {
+        let p = planes_90deg();
+        let xs: Vec<i32> = (0..25).map(|i| (i % 5) - 2).collect();
+        let zs: Vec<i32> = (0..25).map(|i| (i / 5) - 2).collect();
+        assert_eq!(cull_chunks(&p, &xs, &zs), cull_chunks_par(&p, &xs, &zs));
+    }
+
+    #[test]
+    fn count_visible_works() {
+        assert_eq!(count_visible(0b1011), 3);
+        assert_eq!(count_visible(-1), 64);
     }
 }

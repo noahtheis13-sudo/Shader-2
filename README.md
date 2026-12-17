@@ -26,6 +26,10 @@ const char *rustperf_minecraft_version();    // "26.3"
 | `palette::pack_palette` / `unpack_palette` | Bit-packed block-state palette (e.g. 4 bits/state) | FerriteCore |
 | `rle::rle_encode` / `rle_decode` | Run-length encoding of block-state columns | FerriteCore-style compression |
 | `bench::bench_core` | Deterministic checksum kernel for native benchmarks | — |
+| `frustum::build_frustum_planes` | Builds the 6 frustum planes from camera/yaw/pitch/FOV | — |
+| `cull::cull_chunks_par` | Parallel frustum culling (rayon), identical result to serial | C2ME |
+| `cull::count_visible` | Popcount of a visibility mask | — |
+| `config` | Pure-Rust `key=value` config parser with clamping + defaults | — |
 
 ## Build
 
