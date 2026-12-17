@@ -1,11 +1,16 @@
 # RustPerf — pure-Rust Minecraft 26.3 mod
 
 A Minecraft **26.3** mod whose logic is **100 % Rust**. It ships as a
-**Fabric Loader**-compatible jar (`bridge/`): the only Java in the repo is one
-minimal entrypoint class (`RustPerfBridge`, ~60 lines) that extracts the bundled
-Rust `cdylib` from the jar and `System.load`s it. The bridge uses **no Minecraft
-APIs**, only `net.fabricmc:fabric-loader`, so it is version-agnostic and works with
-MC 26.3 (which runs on Java 25; `fabric.mod.json` requires `java >= 25`).
+**Fabric Loader**-compatible jar (`bridge/`) with its own **profile icon**
+(`icon.png`, shown in ModMenu and the mod list). The only Java in the repo is a
+minimal bridge that extracts the bundled Rust `cdylib` from the jar and
+`System.load`s it, plus a small **ModMenu settings screen**
+(`RustPerfConfigScreen`): with [ModMenu](https://modrinth.com/mod/modmenu)
+installed, the mod gets a **"Config" button** in the mod menu where occlusion
+culling, invisible-rebuild skipping, cull radius and the log interval can be
+toggled live — changes are written to `config/rustperf.properties` and
+hot-reloaded by the native Rust core. MC 26.3 runs on Java 25
+(`fabric.mod.json` requires `java >= 25`).
 
 The Rust core additionally exposes a plain C ABI for native loaders:
 
@@ -36,10 +41,14 @@ const char *rustperf_minecraft_version();    // "26.3"
 ```bash
 cargo build --release        # -> target/release/librustperf.so (Rust core)
 cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-1.0.0.jar (Fabric mod, embeds the .so)
-cargo test --release         # 14 unit tests
+cargo test --release         # 94 unit tests + quickcheck
 ```
 
-Requires a Rust toolchain (`rustup`) and a JDK (17+ to build the bridge, 25+ at runtime).
+Requires a Rust toolchain (`rustup`) and a JDK (25 to build the bridge, 25+ at runtime).
+The bridge is a plain Gradle `java` project: MC 26.x ships its client jar already
+in official Mojang mappings and has no intermediary mappings, so the bridge
+compiles directly against the official 26.3 client jar (downloaded automatically
+from `piston-meta.mojang.com`) — no remapping step needed.
 
 ## Releases
 
@@ -59,7 +68,7 @@ The mod's hot paths stay in Rust (Python would be slower, not faster, due to int
 ## CI
 
 Runs on every PR/push: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (dependency security),
-`cargo test` (70 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
+`cargo test` (94 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
 and the Fabric bridge jar (uploaded as CI artifact `rustperf-mod-jar`).
 
 `.github/workflows/ci.yml` runs `cargo test --release` and `cargo build --release`

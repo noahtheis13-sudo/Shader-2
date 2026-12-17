@@ -1,0 +1,107 @@
+package com.noahtheis13.rustperf.bridge;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+public class RustPerfConfigScreen extends Screen {
+    private final Screen parent;
+    private boolean occlusionEnabled = true;
+    private boolean skipInvisibleRebuilds = true;
+    private int cullRadius = 2;
+    private int logIntervalTicks = 100;
+
+    public RustPerfConfigScreen(Screen parent) {
+        super(Component.literal("RustPerf Settings"));
+        this.parent = parent;
+    }
+
+    private Path configFile() {
+        return FabricLoader.getInstance().getConfigDir().resolve("rustperf.properties");
+    }
+
+    private void load() {
+        Properties p = new Properties();
+        try (InputStream in = Files.newInputStream(configFile())) {
+            p.load(in);
+        } catch (IOException ignored) {
+        }
+        occlusionEnabled = Boolean.parseBoolean(p.getProperty("occlusionEnabled", "true"));
+        skipInvisibleRebuilds = Boolean.parseBoolean(p.getProperty("skipInvisibleRebuilds", "true"));
+        cullRadius = Integer.parseInt(p.getProperty("cullRadius", "2"));
+        logIntervalTicks = Integer.parseInt(p.getProperty("logIntervalTicks", "100"));
+    }
+
+    private void save() {
+        Properties p = new Properties();
+        p.setProperty("occlusionEnabled", Boolean.toString(occlusionEnabled));
+        p.setProperty("skipInvisibleRebuilds", Boolean.toString(skipInvisibleRebuilds));
+        p.setProperty("cullRadius", Integer.toString(cullRadius));
+        p.setProperty("logIntervalTicks", Integer.toString(logIntervalTicks));
+        try (OutputStream out = Files.newOutputStream(configFile())) {
+            p.store(out, "RustPerf configuration (hot-reloaded by the native core)");
+        } catch (IOException e) {
+            RustPerfBridge.LOGGER.error("Failed to save rustperf.properties", e);
+        }
+    }
+
+    @Override
+    protected void init() {
+        load();
+        int centerX = this.width / 2;
+        int y = 60;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Occlusion Culling: " + (occlusionEnabled ? "ON" : "OFF")),
+                b -> {
+                    occlusionEnabled = !occlusionEnabled;
+                    b.setMessage(Component.literal("Occlusion Culling: " + (occlusionEnabled ? "ON" : "OFF")));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Skip Invisible Rebuilds: " + (skipInvisibleRebuilds ? "ON" : "OFF")),
+                b -> {
+                    skipInvisibleRebuilds = !skipInvisibleRebuilds;
+                    b.setMessage(Component.literal("Skip Invisible Rebuilds: " + (skipInvisibleRebuilds ? "ON" : "OFF")));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Cull Radius: " + cullRadius + " (1-3)"),
+                b -> {
+                    cullRadius = cullRadius % 3 + 1;
+                    b.setMessage(Component.literal("Cull Radius: " + cullRadius + " (1-3)"));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Log Interval: " + logIntervalTicks + " ticks"),
+                b -> {
+                    logIntervalTicks = logIntervalTicks == 100 ? 200 : logIntervalTicks == 200 ? 400 : 100;
+                    b.setMessage(Component.literal("Log Interval: " + logIntervalTicks + " ticks"));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 40;
+        this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
+                .bounds(centerX - 100, y, 200, 20).build());
+    }
+
+    @Override
+    public void onClose() {
+        save();
+        this.minecraft.setScreenAndShow(parent);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        graphics.centeredText(this.font, this.title, this.width / 2, 24, 0xFFFFFF);
+        graphics.centeredText(this.font,
+                Component.literal("Native Rust core — changes are hot-reloaded"), this.width / 2, 40, 0xAAAAAA);
+    }
+}

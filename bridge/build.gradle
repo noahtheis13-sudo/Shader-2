@@ -3,15 +3,75 @@ plugins {
 }
 
 version = project.mod_version
+group = "com.noahtheis13"
+
+base {
+    archivesName = "rustperf-bridge"
+}
 
 repositories {
     maven { url = "https://maven.fabricmc.net/" }
+    maven { url = "https://maven.terraformersmc.com/releases/" }
     mavenCentral()
 }
 
+// MC 26.x ships its client jar already in official Mojang mappings and no
+// intermediary mappings exist for 26.x (Fabric Loader 0.20+ runs on Mojmap),
+// so no remapping is needed: we compile directly against the official jar.
+def mcDir = layout.buildDirectory.dir("minecraft")
+
+def downloadMc = tasks.register("downloadMinecraftClient") {
+    def out = mcDir.map { it.file("mc-${project.minecraft_version}-client.jar") }
+    outputs.file(out)
+    doLast {
+        def jarFile = out.get().asFile
+        if (jarFile.exists() && jarFile.length() > 0) return
+        jarFile.parentFile.mkdirs()
+        def manifest = new groovy.json.JsonSlurper().parse(new URI("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").toURL())
+        def v = manifest.versions.find { it.id == project.minecraft_version }
+        if (v == null) throw new GradleException("Minecraft ${project.minecraft_version} not found in version manifest")
+        def vjson = new groovy.json.JsonSlurper().parse(new URI(v.url as String).toURL())
+        def url = vjson.downloads.client.url as String
+        logger.lifecycle("Downloading Minecraft client ${project.minecraft_version} from ${url}")
+        new URI(url).toURL().openStream().withCloseable { ins ->
+            jarFile.withOutputStream { fos -> fos << ins }
+        }
+    }
+}
+
+def downloadMcLibs = tasks.register("downloadMinecraftLibraries") {
+    def outDir = mcDir.map { it.dir("libs") }
+    outputs.dir(outDir)
+    doLast {
+        def dir = outDir.get().asFile
+        dir.mkdirs()
+        def manifest = new groovy.json.JsonSlurper().parse(new URI("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").toURL())
+        def v = manifest.versions.find { it.id == project.minecraft_version }
+        def vjson = new groovy.json.JsonSlurper().parse(new URI(v.url as String).toURL())
+        vjson.libraries.each { lib ->
+            def art = lib.downloads?.artifact
+            if (art == null) return
+            def path = new URI(art.url as String).path
+            def f = new File(dir, path.substring(path.lastIndexOf('/') + 1))
+            if (f.exists() && f.length() > 0) return
+            new URI(art.url as String).toURL().openStream().withCloseable { ins ->
+                f.withOutputStream { fos -> fos << ins }
+            }
+        }
+    }
+}
+
 dependencies {
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    compileOnly files(mcDir.map { it.file("mc-${project.minecraft_version}-client.jar") })
+    compileOnly fileTree(dir: mcDir.map { it.dir("libs") }, include: "*.jar")
+    compileOnly "net.fabricmc:fabric-loader:${project.loader_version}"
+    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     implementation "org.slf4j:slf4j-api:2.0.16"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    dependsOn downloadMc, downloadMcLibs
+    it.options.release = 25
 }
 
 processResources {
@@ -21,12 +81,7 @@ processResources {
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
-    it.options.release = 17
-}
-
-jar {
-    manifest {
-        attributes('ModSide': 'both')
-    }
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
