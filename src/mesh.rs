@@ -189,3 +189,72 @@ mod tests {
         assert_eq!(quad_area(&quads), 4);
     }
 }
+
+use std::collections::HashMap;
+
+pub struct SectionCache {
+    map: HashMap<u64, Vec<Quad>>,
+    pub builds: usize,
+}
+
+fn fnv(data: &[i32]) -> u64 {
+    let mut h = 0xcbf29ce484222325u64;
+    for &v in data {
+        h ^= v as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
+impl Default for SectionCache {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl SectionCache {
+    pub fn new() -> Self {
+        SectionCache {
+            map: HashMap::new(),
+            builds: 0,
+        }
+    }
+
+    pub fn face_quads(&mut self, face: &[bool; SECTION_SIZE * SECTION_SIZE]) -> &[Quad] {
+        let key = fnv(&face.iter().map(|&b| b as i32).collect::<Vec<_>>());
+        if !self.map.contains_key(&key) {
+            let face_arr: [bool; SECTION_SIZE * SECTION_SIZE] = *face;
+            self.map
+                .entry(key)
+                .or_insert_with(|| greedy_mesh(&face_arr));
+            self.builds += 1;
+        }
+        self.map.get(&key).unwrap()
+    }
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+
+    #[test]
+    fn cache_hits_on_identical_face() {
+        let mut c = SectionCache::new();
+        let face = [true; 256];
+        let q1 = c.face_quads(&face).len();
+        let q2 = c.face_quads(&face).len();
+        assert_eq!(q1, q2);
+        assert_eq!(c.builds, 1, "second call must be a cache hit");
+    }
+
+    #[test]
+    fn cache_misses_on_different_face() {
+        let mut c = SectionCache::new();
+        let a = [true; 256];
+        let mut b = [false; 256];
+        b[0] = true;
+        c.face_quads(&a);
+        c.face_quads(&b);
+        assert_eq!(c.builds, 2);
+    }
+}

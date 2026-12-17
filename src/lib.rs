@@ -1,5 +1,6 @@
 pub mod arena;
 pub mod bench;
+pub mod bitset;
 pub mod codec;
 pub mod config;
 pub mod cull;

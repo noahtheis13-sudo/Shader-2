@@ -8,6 +8,7 @@ description = "Pure-Rust Minecraft 26.3 mod: native performance core (frustum/oc
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+flate2 = "1"
 jni = "0.21"
 rayon = "1.10"
 

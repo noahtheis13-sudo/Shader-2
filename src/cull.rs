@@ -346,3 +346,50 @@ mod point_tests {
         assert_eq!(mask, 0b001);
     }
 }
+
+use crate::bitset::BitSet;
+
+pub fn cull_chunks_wide(planes: &[f64], chunk_x: &[i32], chunk_z: &[i32]) -> BitSet {
+    let mut out = BitSet::with_capacity(chunk_x.len());
+    if planes.len() < PLANE_COUNT * PLANE_FLOATS || chunk_x.len() != chunk_z.len() {
+        return out;
+    }
+    let parsed = parse_planes(planes);
+    for (i, (&cx, &cz)) in chunk_x.iter().zip(chunk_z.iter()).enumerate() {
+        let min_x = cx as f64 * CHUNK_SIZE;
+        let max_x = min_x + CHUNK_SIZE;
+        let min_z = cz as f64 * CHUNK_SIZE;
+        let max_z = min_z + CHUNK_SIZE;
+        if aabb_visible_parsed(&parsed, min_x, max_x, min_z, max_z) {
+            out.set(i);
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod wide_tests {
+    use super::*;
+    use crate::frustum::build_frustum_planes;
+
+    #[test]
+    fn wide_cull_handles_thousands_of_chunks() {
+        let planes = build_frustum_planes(0.0, 100.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0);
+        let xs: Vec<i32> = (-32..32).collect();
+        let zs: Vec<i32> = (-32..32).collect();
+        let mut all_x = Vec::new();
+        let mut all_z = Vec::new();
+        for &x in &xs {
+            for &z in &zs {
+                all_x.push(x);
+                all_z.push(z);
+            }
+        }
+        let mask = cull_chunks_wide(&planes, &all_x, &all_z);
+        assert!(mask.count() > 0);
+        assert!(
+            mask.count() < all_x.len() as u32,
+            "some chunks must be culled"
+        );
+    }
+}

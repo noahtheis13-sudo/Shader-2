@@ -157,3 +157,40 @@ mod diff_tests {
         assert!(diff_sections(&a, &a).is_empty());
     }
 }
+
+use flate2::{read::DeflateDecoder, write::DeflateEncoder, Compression};
+use std::io::{Read, Write};
+
+pub fn compress_chunk(states: &[i32]) -> Vec<u8> {
+    let raw = encode_chunk(states);
+    let mut enc = DeflateEncoder::new(Vec::new(), Compression::fast());
+    enc.write_all(&raw).unwrap();
+    enc.finish().unwrap()
+}
+
+pub fn decompress_chunk(bytes: &[u8]) -> Vec<i32> {
+    let mut dec = DeflateDecoder::new(bytes);
+    let mut raw = Vec::new();
+    dec.read_to_end(&mut raw).unwrap();
+    decode_chunk(&raw)
+}
+
+#[cfg(test)]
+mod deflate_tests {
+    use super::*;
+
+    #[test]
+    fn chunk_deflate_roundtrip_and_ratio() {
+        let mut chunk = vec![0i32; SECTIONS_PER_CHUNK * SECTION_VOLUME];
+        for i in (0..chunk.len()).step_by(251) {
+            chunk[i] = 2;
+        }
+        let enc = compress_chunk(&chunk);
+        assert!(
+            enc.len() * 4 < chunk.len(),
+            "expected strong deflate compression, got {} bytes",
+            enc.len()
+        );
+        assert_eq!(decompress_chunk(&enc), chunk);
+    }
+}
