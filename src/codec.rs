@@ -73,3 +73,49 @@ mod tests {
         assert_eq!(choose_bits(&[0, 70000]), 32);
     }
 }
+
+pub const SECTIONS_PER_CHUNK: usize = 24;
+
+pub fn encode_chunk(sections: &[i32]) -> Vec<u8> {
+    assert_eq!(sections.len(), SECTIONS_PER_CHUNK * SECTION_VOLUME);
+    let mut out = Vec::new();
+    for s in sections.chunks(SECTION_VOLUME) {
+        out.extend_from_slice(&encode_section(s));
+    }
+    out
+}
+
+pub fn decode_chunk(bytes: &[u8]) -> Vec<i32> {
+    let mut out = Vec::with_capacity(SECTIONS_PER_CHUNK * SECTION_VOLUME);
+    let mut rest = bytes;
+    while !rest.is_empty() {
+        let bits = rest[0] as usize;
+        let words = (SECTION_VOLUME * bits / 64).div_ceil(1).max(1);
+        let byte_len = 1 + words * 8;
+        let section_bytes = &rest[..byte_len.min(rest.len())];
+        let states = decode_section(section_bytes);
+        out.extend_from_slice(&states);
+        rest = &rest[byte_len.min(rest.len())..];
+    }
+    out
+}
+
+#[cfg(test)]
+mod chunk_tests {
+    use super::*;
+
+    #[test]
+    fn chunk_roundtrip() {
+        let mut chunk = vec![0i32; SECTIONS_PER_CHUNK * SECTION_VOLUME];
+        for i in (0..chunk.len()).step_by(503) {
+            chunk[i] = 3;
+        }
+        let enc = encode_chunk(&chunk);
+        assert_eq!(decode_chunk(&enc), chunk);
+        assert!(
+            enc.len() < chunk.len() * 4 / 2,
+            "expected strong compression, got {} bytes",
+            enc.len()
+        );
+    }
+}
