@@ -26,13 +26,6 @@ jobs:
         run: cargo test --release
       - name: Build cdylib
         run: cargo build --release
-      - name: Test + build all mods
-        run: |
-          for m in fastlight chunkpack; do
-            cargo test --release --manifest-path "mods/$m/Cargo.toml"
-            cargo clippy --release --all-targets --manifest-path "mods/$m/Cargo.toml" -- -D warnings
-            cargo build --release --manifest-path "mods/$m/Cargo.toml"
-          done
       - name: Doc
         run: cargo doc --release --no-deps
       - name: Upload artifacts

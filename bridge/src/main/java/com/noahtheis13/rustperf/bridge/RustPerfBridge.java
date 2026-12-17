@@ -18,14 +18,6 @@ public class RustPerfBridge implements ModInitializer {
     public void onInitialize() {
         loadNative("rustperf");
         LOGGER.info("RustPerf native core loaded (ABI {}, MC {})", nativeInit(), nativeMinecraftVersion());
-        for (String extra : new String[]{"fastlight", "chunkpack"}) {
-            try {
-                loadNative(extra);
-                LOGGER.info("Additional native mod loaded: {}", extra);
-            } catch (UnsatisfiedLinkError e) {
-                LOGGER.info("Optional native mod not bundled: {}", extra);
-            }
-        }
         java.nio.file.Path cfg = net.fabricmc.loader.api.FabricLoader.getInstance()
             .getConfigDir().resolve("rustperf.properties");
         LOGGER.info("RustPerf config: {}", nativeLoadConfig(cfg.toString()));
