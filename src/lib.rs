@@ -8,8 +8,11 @@ pub mod light;
 pub mod mesh;
 pub mod noise;
 pub mod palette;
+pub mod pipeline;
 pub mod proto;
 pub mod rle;
+pub mod spatial;
+pub mod workers;
 
 pub const MINECRAFT_VERSION: &str = "26.3";
 pub const MOD_ID: &str = "rustperf";

@@ -220,3 +220,51 @@ mod quickcheck_palette {
         }
     }
 }
+
+pub const STATE_HANDSHAKING: i32 = 0;
+pub const STATE_STATUS: i32 = 1;
+pub const STATE_LOGIN: i32 = 2;
+
+pub fn build_handshake(protocol: i32, host: &str, port: u16, next_state: i32) -> Vec<u8> {
+    let mut payload = Vec::new();
+    write_varint(protocol, &mut payload);
+    write_string(host, &mut payload);
+    payload.extend_from_slice(&port.to_be_bytes());
+    write_varint(next_state, &mut payload);
+    write_packet(0x00, &payload)
+}
+
+pub fn build_status_response(json: &str) -> Vec<u8> {
+    let mut payload = Vec::new();
+    write_string(json, &mut payload);
+    write_packet(0x00, &payload)
+}
+
+#[cfg(test)]
+mod handshake_tests {
+    use super::*;
+
+    #[test]
+    fn handshake_roundtrip() {
+        let pkt = build_handshake(999, "localhost", 25565, STATE_STATUS);
+        let (id, body) = read_packet(&pkt).unwrap();
+        assert_eq!(id, 0x00);
+        let mut c = Cursor::new(&body[..]);
+        assert_eq!(read_varint(&mut c).unwrap(), 999);
+        assert_eq!(read_string(&mut c).unwrap(), "localhost");
+        let mut port = [0u8; 2];
+        c.read_exact(&mut port).unwrap();
+        assert_eq!(u16::from_be_bytes(port), 25565);
+        assert_eq!(read_varint(&mut c).unwrap(), STATE_STATUS);
+    }
+
+    #[test]
+    fn status_response_roundtrip() {
+        let json = r#"{"version":{"name":"26.3","protocol":999},"players":{"max":20,"online":0}}"#;
+        let pkt = build_status_response(json);
+        let (id, body) = read_packet(&pkt).unwrap();
+        assert_eq!(id, 0x00);
+        let mut c = Cursor::new(&body[..]);
+        assert_eq!(read_string(&mut c).unwrap(), json);
+    }
+}
