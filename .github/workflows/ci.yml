@@ -26,6 +26,15 @@ jobs:
         run: cargo test --release
       - name: Build cdylib
         run: cargo build --release
+      - name: Doc
+        run: cargo doc --release --no-deps
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustperf-native
+          path: |
+            target/release/librustperf.so
+            target/x86_64-pc-windows-msvc/release/rustperf.dll
 
   windows-dll:
     runs-on: ubuntu-latest
@@ -45,6 +54,11 @@ jobs:
         run: |
           test -f target/x86_64-pc-windows-msvc/release/rustperf.dll
           file target/x86_64-pc-windows-msvc/release/rustperf.dll | grep -q "PE32+"
+      - name: Upload Windows DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustperf-windows-dll
+          path: target/x86_64-pc-windows-msvc/release/rustperf.dll
 
   bridge:
     runs-on: ubuntu-latest

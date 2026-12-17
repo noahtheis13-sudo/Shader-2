@@ -3,6 +3,7 @@ pub mod config;
 pub mod cull;
 pub mod frustum;
 pub mod heightmap;
+pub mod light;
 pub mod mesh;
 pub mod palette;
 pub mod proto;

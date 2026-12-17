@@ -179,3 +179,44 @@ mod tests {
         assert!(read_packet(&packet[..packet.len() - 2]).is_err());
     }
 }
+
+#[cfg(test)]
+mod quickcheck_tests {
+    use super::*;
+    use quickcheck::quickcheck;
+
+    quickcheck! {
+        fn qc_varint_roundtrip(v: i32) -> bool {
+            let mut buf = Vec::new();
+            write_varint(v, &mut buf);
+            buf.len() <= MAX_VARINT_BYTES && read_varint(&mut Cursor::new(&buf[..])).unwrap() == v
+        }
+
+        fn qc_varlong_roundtrip(v: i64) -> bool {
+            let mut buf = Vec::new();
+            write_varlong(v, &mut buf);
+            read_varlong(&mut Cursor::new(&buf[..])).unwrap() == v
+        }
+
+        fn qc_packet_roundtrip(id: i32, payload: Vec<u8>) -> bool {
+            let packet = write_packet(id, &payload);
+            let (rid, body) = read_packet(&packet).unwrap();
+            rid == id && body == payload
+        }
+    }
+}
+
+#[cfg(test)]
+mod quickcheck_palette {
+    use super::super::palette;
+    use quickcheck::quickcheck;
+
+    quickcheck! {
+        fn qc_palette_roundtrip(values: Vec<i16>, bits: u8) -> bool {
+            let bits = (bits % 16 + 1) as usize;
+            let clipped: Vec<i32> = values.iter().map(|&v| (v as i32).rem_euclid(1 << bits)).collect();
+            let packed = palette::pack_palette(&clipped, bits);
+            palette::unpack_palette(&packed, bits, clipped.len()) == clipped
+        }
+    }
+}

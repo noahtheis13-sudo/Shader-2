@@ -1,0 +1,123 @@
+use std::collections::VecDeque;
+
+pub const SKY_LIGHT_MAX: u8 = 15;
+
+pub fn flood_sky_light(blocks: &[i32], width: usize, height: usize, depth: usize) -> Vec<u8> {
+    let n = width * height * depth;
+    assert_eq!(blocks.len(), n);
+    let mut light = vec![0u8; n];
+    let mut queue: VecDeque<usize> = VecDeque::new();
+
+    let idx = |x: usize, y: usize, z: usize| x + width * (z + depth * y);
+
+    for x in 0..width {
+        for z in 0..depth {
+            let mut y = height - 1;
+            while y > 0 && blocks[idx(x, y, z)] == 0 {
+                let i = idx(x, y, z);
+                if light[i] != SKY_LIGHT_MAX {
+                    light[i] = SKY_LIGHT_MAX;
+                    queue.push_back(i);
+                }
+                y -= 1;
+            }
+            if blocks[idx(x, 0, z)] == 0 {
+                let i = idx(x, 0, z);
+                if light[i] != SKY_LIGHT_MAX {
+                    light[i] = SKY_LIGHT_MAX;
+                    queue.push_back(i);
+                }
+            }
+        }
+    }
+
+    while let Some(i) = queue.pop_front() {
+        let level = light[i];
+        if level <= 1 {
+            continue;
+        }
+        let next = level - 1;
+        let x = i % width;
+        let z = (i / width) % depth;
+        let y = i / (width * depth);
+        let mut neighbors = Vec::with_capacity(6);
+        if x > 0 {
+            neighbors.push(i - 1);
+        }
+        if x + 1 < width {
+            neighbors.push(i + 1);
+        }
+        if z > 0 {
+            neighbors.push(i - width);
+        }
+        if z + 1 < depth {
+            neighbors.push(i + width);
+        }
+        if y > 0 {
+            neighbors.push(i - width * depth);
+        }
+        if y + 1 < height {
+            neighbors.push(i + width * depth);
+        }
+        for &j in &neighbors {
+            if blocks[j] == 0 && light[j] < next {
+                light[j] = next;
+                queue.push_back(j);
+            }
+        }
+    }
+    light
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn open_column_is_full_sky_light() {
+        let (w, h, d) = (4usize, 8usize, 4usize);
+        let blocks = vec![0i32; w * h * d];
+        let light = flood_sky_light(&blocks, w, h, d);
+        assert!(light.iter().all(|&l| l == SKY_LIGHT_MAX));
+    }
+
+    #[test]
+    fn under_solid_block_light_drops() {
+        let (w, h, d) = (5usize, 6usize, 5usize);
+        let mut blocks = vec![0i32; w * h * d];
+        let idx = |x: usize, y: usize, z: usize| x + w * (z + d * y);
+        for x in 1..w - 1 {
+            for z in 1..d - 1 {
+                blocks[idx(x, h - 1, z)] = 1;
+            }
+        }
+        let light = flood_sky_light(&blocks, w, h, d);
+        let edge = light[idx(0, h - 2, 0)];
+        let below = light[idx(2, h - 2, 2)];
+        assert_eq!(edge, SKY_LIGHT_MAX);
+        assert!(
+            below < SKY_LIGHT_MAX,
+            "expected reduced light below slab, got {}",
+            below
+        );
+        assert!(below >= SKY_LIGHT_MAX - 2);
+    }
+
+    #[test]
+    fn enclosed_cavity_is_dark() {
+        let (w, h, d) = (5usize, 5usize, 5usize);
+        let mut blocks = vec![0i32; w * h * d];
+        let idx = |x: usize, y: usize, z: usize| x + w * (z + d * y);
+        for x in 0..w {
+            for y in 0..h {
+                for z in 0..d {
+                    if x == 0 || y == 0 || z == 0 || x == w - 1 || y == h - 1 || z == d - 1 {
+                        blocks[idx(x, y, z)] = 1;
+                    }
+                }
+            }
+        }
+        let light = flood_sky_light(&blocks, w, h, d);
+        assert_eq!(light[idx(2, 2, 2)], 0);
+    }
+}
