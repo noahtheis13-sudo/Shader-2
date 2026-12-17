@@ -18,11 +18,16 @@ public class RustPerfBridge implements ModInitializer {
     public void onInitialize() {
         loadNative();
         LOGGER.info("RustPerf native core loaded (ABI {}, MC {})", nativeInit(), nativeMinecraftVersion());
+        java.nio.file.Path cfg = net.fabricmc.loader.api.FabricLoader.getInstance()
+            .getConfigDir().resolve("rustperf.properties");
+        LOGGER.info("RustPerf config: {}", nativeLoadConfig(cfg.toString()));
     }
 
     private static native int nativeInit();
 
     private static native String nativeMinecraftVersionRaw();
+
+    private static native String nativeLoadConfig(String path);
 
     private static String nativeMinecraftVersion() {
         return nativeMinecraftVersionRaw();

@@ -1,10 +1,12 @@
 pub mod bench;
+pub mod codec;
 pub mod config;
 pub mod cull;
 pub mod frustum;
 pub mod heightmap;
 pub mod light;
 pub mod mesh;
+pub mod noise;
 pub mod palette;
 pub mod proto;
 pub mod rle;
@@ -49,4 +51,27 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeMine
     _class: jni::objects::JClass<'a>,
 ) -> jni::objects::JString<'a> {
     env.new_string(MINECRAFT_VERSION).unwrap_or_default()
+}
+
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeLoadConfig<'a>(
+    mut env: jni::JNIEnv<'a>,
+    _class: jni::objects::JClass<'a>,
+    path: jni::objects::JString<'a>,
+) -> jni::objects::JString<'a> {
+    let summary = match env.get_string(&path) {
+        Ok(s) => {
+            let text: String = s.into();
+            let cfg = config::load_or_default(std::path::Path::new(&text));
+            format!(
+                "cullRadius={}, occlusionEnabled={}, skipInvisibleRebuilds={}, logIntervalTicks={}",
+                cfg.cull_radius,
+                cfg.occlusion_enabled,
+                cfg.skip_invisible_rebuilds,
+                cfg.log_interval_ticks
+            )
+        }
+        Err(_) => "config: <unreadable path>".to_string(),
+    };
+    env.new_string(summary).unwrap_or_default()
 }

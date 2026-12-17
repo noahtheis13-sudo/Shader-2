@@ -90,3 +90,14 @@ fn extra() {
     let q = rustperf::mesh::greedy_mesh(&face);
     println!("greedy_mesh full face: {} quad(s)", q.len());
 }
+
+#[allow(dead_code)]
+fn extra2() {
+    let states = vec![0i32; rustperf::codec::SECTION_VOLUME];
+    let enc = rustperf::codec::encode_section(&states);
+    println!(
+        "codec: 4096 ints -> {} bytes ({:.1}x smaller)",
+        enc.len(),
+        4096.0 * 4.0 / enc.len() as f64
+    );
+}
