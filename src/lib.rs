@@ -2,6 +2,7 @@ pub mod adaptive;
 pub mod arena;
 pub mod bench;
 pub mod bitset;
+pub mod budget;
 pub mod codec;
 pub mod config;
 pub mod cull;

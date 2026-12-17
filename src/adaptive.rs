@@ -3,7 +3,7 @@
 //! so the level does not oscillate. Higher level = more aggressive culling
 //! and smaller tick budgets.
 
-use crate::stats::FpsCounter;
+use crate::stats::{FpsCounter, FrameTimeStats};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct QualitySettings {
@@ -58,6 +58,7 @@ pub struct AdaptiveQuality {
     up_streak: u32,
     streak_limit: u32,
     enabled: bool,
+    frame_times: FrameTimeStats,
 }
 
 impl AdaptiveQuality {
@@ -71,6 +72,7 @@ impl AdaptiveQuality {
             up_streak: 0,
             streak_limit: 3,
             enabled,
+            frame_times: FrameTimeStats::new(),
         }
     }
 
@@ -115,6 +117,29 @@ impl AdaptiveQuality {
     pub fn update_from_counter(&mut self, counter: &FpsCounter) -> Option<u8> {
         let fps = counter.fps();
         self.update(fps)
+    }
+
+    /// Frame-time-based update: the real lever against 1% lows. Records the
+    /// frame time and steps the level up when the **1% low FPS** (not the
+    /// average) falls below the low threshold — spikes drag the level down
+    /// even when the average FPS looks fine.
+    pub fn update_frame_time(&mut self, frame_ms: f32) -> Option<u8> {
+        self.frame_times.record_frame_ms(frame_ms);
+        if !self.enabled || self.frame_times.count() < 30 {
+            return None;
+        }
+        let low_fps = self.frame_times.one_percent_low_fps();
+        self.update(low_fps)
+    }
+
+    /// Current 1% low FPS over the recent window (0 when not enough data).
+    pub fn one_percent_low_fps(&self) -> f32 {
+        self.frame_times.one_percent_low_fps()
+    }
+
+    /// p99 frame time in ms over the recent window.
+    pub fn p99_frame_ms(&self) -> f32 {
+        self.frame_times.p99_ms()
     }
 }
 
@@ -181,6 +206,34 @@ mod tests {
         assert!(s3.tick_budget < s0.tick_budget);
         assert!(s3.entity_render_distance < s0.entity_render_distance);
         assert!(s3.cull_radius >= s0.cull_radius);
+    }
+
+    #[test]
+    fn reacts_to_one_percent_lows_not_average() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        // 40 frames at 16ms + spikes of 80ms sprinkled in -> avg fps still
+        // decent (~50), but 1% low is ~12 fps -> must step down
+        for i in 0..120 {
+            let ms = if i % 10 == 0 { 80.0 } else { 16.0 };
+            q.update_frame_time(ms);
+        }
+        assert!(
+            q.level() > 1,
+            "expected level > 1 due to 1% lows, got {} (1% low = {:.1})",
+            q.level(),
+            q.one_percent_low_fps()
+        );
+    }
+
+    #[test]
+    fn stable_frames_keep_level() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        for _ in 0..120 {
+            q.update_frame_time(16.0);
+        }
+        assert_eq!(q.level(), 1, "stable 60fps must not change level");
+        assert!(q.one_percent_low_fps() > 55.0);
+        assert!(q.p99_frame_ms() <= 16.0 + 0.001);
     }
 
     #[test]

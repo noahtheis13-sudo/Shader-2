@@ -12,6 +12,7 @@ pub struct Config {
     pub target_fps: u32,
     pub max_block_entity_ticks: u32,
     pub entity_cull_distance: u32,
+    pub frame_budget_ms: u32,
 }
 
 impl Default for Config {
@@ -25,6 +26,7 @@ impl Default for Config {
             target_fps: 60,
             max_block_entity_ticks: 128,
             entity_cull_distance: 48,
+            frame_budget_ms: 8,
         }
     }
 }
@@ -64,6 +66,7 @@ pub fn config_from_properties(text: &str) -> Config {
     c.target_fps = get_u32("targetFps", c.target_fps, 20, 240);
     c.max_block_entity_ticks = get_u32("maxBlockEntityTicks", c.max_block_entity_ticks, 8, 512);
     c.entity_cull_distance = get_u32("entityCullDistance", c.entity_cull_distance, 8, 64);
+    c.frame_budget_ms = get_u32("frameBudgetMs", c.frame_budget_ms, 1, 33);
     c
 }
 
@@ -103,12 +106,13 @@ mod tests {
     #[test]
     fn parses_new_keys_with_clamping() {
         let c = config_from_properties(
-            "adaptiveEnabled=false\ntargetFps=999\nmaxBlockEntityTicks=1\nentityCullDistance=500\n",
+            "adaptiveEnabled=false\ntargetFps=999\nmaxBlockEntityTicks=1\nentityCullDistance=500\nframeBudgetMs=999\n",
         );
         assert!(!c.adaptive_enabled);
         assert_eq!(c.target_fps, 240);
         assert_eq!(c.max_block_entity_ticks, 8);
         assert_eq!(c.entity_cull_distance, 64);
+        assert_eq!(c.frame_budget_ms, 33);
     }
 
     #[test]
@@ -118,6 +122,7 @@ mod tests {
         assert_eq!(c.target_fps, 60);
         assert_eq!(c.max_block_entity_ticks, 128);
         assert_eq!(c.entity_cull_distance, 48);
+        assert_eq!(c.frame_budget_ms, 8);
     }
 
     #[test]
@@ -131,7 +136,7 @@ mod tests {
 
 pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
     let text = format!(
-        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\n",
+        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\n",
         config.cull_radius,
         config.occlusion_enabled,
         config.skip_invisible_rebuilds,
@@ -139,7 +144,8 @@ pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
         config.adaptive_enabled,
         config.target_fps,
         config.max_block_entity_ticks,
-        config.entity_cull_distance
+        config.entity_cull_distance,
+        config.frame_budget_ms
     );
     fs::write(path, text)
 }
@@ -205,7 +211,7 @@ mod reload_tests {
             !reload_if_changed(&file, &mut mtime, &mut cfg),
             "no change expected"
         );
-        fs::write(&file, "cullRadius=3\n").unwrap();
+        fs::write(&file, "cullRadius=3\nlogIntervalTicks=200\n").unwrap();
         std::thread::sleep(std::time::Duration::from_millis(20));
         assert!(reload_if_changed(&file, &mut mtime, &mut cfg));
         assert_eq!(cfg.cull_radius, 3);

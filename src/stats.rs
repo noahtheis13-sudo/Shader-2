@@ -124,3 +124,142 @@ mod fps_tests {
         );
     }
 }
+
+/// Number of frame times kept for percentile computation.
+pub const FRAME_WINDOW: usize = 240;
+
+/// Frame-time statistics with percentiles — this is what actually measures
+/// 1% lows: the average FPS hides spikes, the worst 1% of frame times do not.
+#[derive(Debug, Clone)]
+pub struct FrameTimeStats {
+    samples: [f32; FRAME_WINDOW],
+    index: usize,
+    count: usize,
+}
+
+impl Default for FrameTimeStats {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl FrameTimeStats {
+    pub fn new() -> Self {
+        FrameTimeStats {
+            samples: [0.0; FRAME_WINDOW],
+            index: 0,
+            count: 0,
+        }
+    }
+
+    /// Record one frame's duration in milliseconds.
+    pub fn record_frame_ms(&mut self, ms: f32) {
+        self.samples[self.index] = ms.max(0.0);
+        self.index = (self.index + 1) % FRAME_WINDOW;
+        self.count = (self.count + 1).min(FRAME_WINDOW);
+    }
+
+    pub fn count(&self) -> usize {
+        self.count
+    }
+
+    /// Average FPS over the window.
+    pub fn avg_fps(&self) -> f32 {
+        if self.count == 0 {
+            return 0.0;
+        }
+        let avg_ms = self.samples[..self.count].iter().sum::<f32>() / self.count as f32;
+        if avg_ms <= 0.0 {
+            return 0.0;
+        }
+        1000.0 / avg_ms
+    }
+
+    /// p-th percentile frame time in ms (p in 0..=100). p99 = the frame
+    /// time that 99% of frames beat.
+    pub fn percentile_ms(&self, p: f32) -> f32 {
+        if self.count == 0 {
+            return 0.0;
+        }
+        let mut sorted: Vec<f32> = self.samples[..self.count].to_vec();
+        sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        let p = p.clamp(0.0, 100.0);
+        let rank = ((p / 100.0) * (sorted.len() - 1) as f32).ceil() as usize;
+        sorted[rank.min(sorted.len() - 1)]
+    }
+
+    pub fn p99_ms(&self) -> f32 {
+        self.percentile_ms(99.0)
+    }
+
+    /// 1% low FPS: average of the worst 1% of frame times, expressed as FPS.
+    pub fn one_percent_low_fps(&self) -> f32 {
+        if self.count == 0 {
+            return 0.0;
+        }
+        let mut sorted: Vec<f32> = self.samples[..self.count].to_vec();
+        sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        let n_worst = (sorted.len() / 100).max(1);
+        let worst = &sorted[sorted.len() - n_worst..];
+        let avg_worst_ms = worst.iter().sum::<f32>() / worst.len() as f32;
+        if avg_worst_ms <= 0.0 {
+            return 0.0;
+        }
+        1000.0 / avg_worst_ms
+    }
+}
+
+#[cfg(test)]
+mod frame_time_tests {
+    use super::*;
+
+    #[test]
+    fn one_percent_low_reflects_spikes() {
+        let mut s = FrameTimeStats::new();
+        // 99 frames at 16ms (60 fps) + 1 spike of 100ms in 100 frames
+        for _ in 0..99 {
+            s.record_frame_ms(16.0);
+        }
+        s.record_frame_ms(100.0);
+        assert!(
+            (s.avg_fps() - 61.0).abs() < 3.0,
+            "avg fps ~61, got {}",
+            s.avg_fps()
+        );
+        // worst 1% = the 100ms spike -> 10 fps 1% low
+        assert!(
+            (s.one_percent_low_fps() - 10.0).abs() < 0.5,
+            "1% low ~10 fps, got {}",
+            s.one_percent_low_fps()
+        );
+        assert!(s.p99_ms() >= 100.0 - 0.001 || s.p99_ms() > 16.0);
+    }
+
+    #[test]
+    fn percentiles_of_empty_are_zero() {
+        let s = FrameTimeStats::new();
+        assert_eq!(s.avg_fps(), 0.0);
+        assert_eq!(s.p99_ms(), 0.0);
+        assert_eq!(s.one_percent_low_fps(), 0.0);
+    }
+
+    #[test]
+    fn window_is_bounded() {
+        let mut s = FrameTimeStats::new();
+        for i in 0..FRAME_WINDOW + 50 {
+            s.record_frame_ms(i as f32);
+        }
+        assert_eq!(s.count(), FRAME_WINDOW);
+    }
+
+    #[test]
+    fn percentile_monotonic() {
+        let mut s = FrameTimeStats::new();
+        for i in 1..=100 {
+            s.record_frame_ms(i as f32);
+        }
+        assert!(s.percentile_ms(50.0) <= s.percentile_ms(90.0));
+        assert!(s.percentile_ms(90.0) <= s.percentile_ms(99.0));
+        assert!(s.percentile_ms(99.0) <= s.percentile_ms(100.0));
+    }
+}

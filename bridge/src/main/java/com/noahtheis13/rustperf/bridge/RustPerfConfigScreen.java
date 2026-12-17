@@ -23,6 +23,7 @@ public class RustPerfConfigScreen extends Screen {
     private int targetFps = 60;
     private int maxBlockEntityTicks = 128;
     private int entityCullDistance = 48;
+    private int frameBudgetMs = 8;
 
     public RustPerfConfigScreen(Screen parent) {
         super(Component.literal("RustPerf Settings"));
@@ -47,6 +48,7 @@ public class RustPerfConfigScreen extends Screen {
         targetFps = Integer.parseInt(p.getProperty("targetFps", "60"));
         maxBlockEntityTicks = Integer.parseInt(p.getProperty("maxBlockEntityTicks", "128"));
         entityCullDistance = Integer.parseInt(p.getProperty("entityCullDistance", "48"));
+        frameBudgetMs = Integer.parseInt(p.getProperty("frameBudgetMs", "8"));
     }
 
     private void save() {
@@ -59,6 +61,7 @@ public class RustPerfConfigScreen extends Screen {
         p.setProperty("targetFps", Integer.toString(targetFps));
         p.setProperty("maxBlockEntityTicks", Integer.toString(maxBlockEntityTicks));
         p.setProperty("entityCullDistance", Integer.toString(entityCullDistance));
+        p.setProperty("frameBudgetMs", Integer.toString(frameBudgetMs));
         try (OutputStream out = Files.newOutputStream(configFile())) {
             p.store(out, "RustPerf configuration (hot-reloaded by the native core)");
         } catch (IOException e) {
@@ -125,6 +128,13 @@ public class RustPerfConfigScreen extends Screen {
                 b -> {
                     entityCullDistance = entityCullDistance >= 64 ? 16 : entityCullDistance + 8;
                     b.setMessage(Component.literal("Entity Cull Distance: " + entityCullDistance + " blocks"));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Frame Budget: " + frameBudgetMs + " ms (1% low Schutz)"),
+                b -> {
+                    frameBudgetMs = frameBudgetMs >= 16 ? 2 : frameBudgetMs * 2;
+                    b.setMessage(Component.literal("Frame Budget: " + frameBudgetMs + " ms (1% low Schutz)"));
                 }).bounds(centerX - 150, y, 300, 20).build());
         y += 40;
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())

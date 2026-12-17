@@ -1,4 +1,5 @@
 use crate::adaptive::AdaptiveQuality;
+use crate::budget::{FrameBudget, WorkItem};
 use crate::config::Config;
 use crate::cull::{count_visible, cull_chunks, diff_masks, occlusion_cull};
 use crate::entity::{cull_entities_par, Entity};
@@ -24,6 +25,7 @@ pub struct Pipeline {
     visible_ratio: RollingStats,
     adaptive: AdaptiveQuality,
     tick_sched: TickScheduler,
+    frame_budget: FrameBudget,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -35,6 +37,7 @@ impl Pipeline {
             config.entity_cull_distance as f64,
             8,
         );
+        let frame_budget = FrameBudget::new(config.frame_budget_ms as f32);
         Pipeline {
             config,
             prev_frustum: 0,
@@ -43,6 +46,7 @@ impl Pipeline {
             visible_ratio: RollingStats::new(),
             adaptive,
             tick_sched,
+            frame_budget,
         }
     }
 
@@ -54,6 +58,7 @@ impl Pipeline {
             config.entity_cull_distance as f64,
             8,
         );
+        self.frame_budget = FrameBudget::new(config.frame_budget_ms as f32);
         self.config = config;
     }
 
@@ -103,6 +108,28 @@ impl Pipeline {
     /// Select which block entities tick this round (budget + distance throttle).
     pub fn select_block_entity_ticks(&mut self, candidates: &[TickCandidate]) -> Vec<u32> {
         self.tick_sched.select_batch(candidates)
+    }
+
+    /// Spread pending chunk work over frames so one heavy frame does not
+    /// become a 1% low: returns (ids to do this frame, leftover for later).
+    pub fn budget_chunk_work(&mut self, items: &[WorkItem]) -> (Vec<u32>, Vec<WorkItem>) {
+        self.frame_budget.select(items)
+    }
+
+    /// Feed one measured frame time (ms) — drives the 1%-low-aware adaptive
+    /// quality. Returns the new level if it changed.
+    pub fn record_frame_time(&mut self, frame_ms: f32) -> Option<u8> {
+        self.adaptive.update_frame_time(frame_ms)
+    }
+
+    /// Current 1% low FPS over the recent frame window.
+    pub fn one_percent_low_fps(&self) -> f32 {
+        self.adaptive.one_percent_low_fps()
+    }
+
+    /// Current p99 frame time in ms.
+    pub fn p99_frame_ms(&self) -> f32 {
+        self.adaptive.p99_frame_ms()
     }
 
     pub fn tick_ms_stats(&self) -> &RollingStats {
@@ -278,6 +305,42 @@ mod tests {
         for _ in 0..5 {
             assert_eq!(p.update_adaptive(5.0), None, "adaptive disabled");
         }
+    }
+
+    #[test]
+    fn pipeline_spreads_chunk_work_over_frames() {
+        let mut p = Pipeline::new(Config {
+            frame_budget_ms: 5,
+            ..Default::default()
+        });
+        let items: Vec<WorkItem> = (0..10)
+            .map(|i| WorkItem {
+                id: i,
+                cost_ms: 3.0,
+            })
+            .collect();
+        let (done, left) = p.budget_chunk_work(&items);
+        assert!(
+            !done.is_empty() && done.len() < 10,
+            "must not do everything in one frame"
+        );
+        assert_eq!(done.len() + left.len(), 10);
+    }
+
+    #[test]
+    fn pipeline_frame_time_drives_one_percent_low() {
+        let mut p = Pipeline::new(Config::default());
+        for i in 0..120 {
+            let ms = if i % 10 == 0 { 80.0 } else { 16.0 };
+            p.record_frame_time(ms);
+        }
+        assert!(
+            p.one_percent_low_fps() < 20.0,
+            "got {}",
+            p.one_percent_low_fps()
+        );
+        assert!(p.p99_frame_ms() > 16.0);
+        assert!(p.adaptive_level() > 1, "spikes must push level up");
     }
 
     #[test]

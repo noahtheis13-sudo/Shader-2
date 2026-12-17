@@ -10,7 +10,7 @@ installed, the mod gets a **"Config" button** in the mod menu where occlusion
 culling, invisible-rebuild skipping, cull radius and the log interval can be
 toggled live — occlusion culling, invisible-rebuild skipping, cull radius,
 log interval, **adaptive quality** (auto quality level from FPS), target FPS,
-block-entity tick budget and entity cull distance. Changes are written to
+block-entity tick budget, entity cull distance and the **frame budget** (work spreading against 1% lows). Changes are written to
 `config/rustperf.properties` and hot-reloaded by the native Rust core. MC 26.3 runs on Java 25
 (`fabric.mod.json` requires `java >= 25`).
 
@@ -39,7 +39,9 @@ const char *rustperf_minecraft_version();    // "26.3"
 | `config` | Pure-Rust `key=value` config parser with clamping + defaults + hot-reload | — |
 | `entity` | Entity culling: 3D frustum AABB test + render-distance culling + passengers of hidden vehicles hidden (rayon-parallel variant) | Cull Anything / EntityCulling |
 | `tick` | Block-entity tick scheduler: per-tick budget, nearest-first, far entities throttled to 1/N ticks (deterministic phase) | SparklyPaper / Carpet |
-| `adaptive` | Adaptive quality: FPS-driven quality level (0–3) with hysteresis, adjusts cull radius / entity distance / tick budget | Dynamic FPS |
+| `adaptive` | Adaptive quality: quality level (0–3) with hysteresis, driven by **1% low FPS / p99 frame time** (not just average FPS), adjusts cull radius / entity distance / tick budget | Dynamic FPS |
+| `budget` | Frame-budget work spreading: pending chunk work is split across frames (unused budget carries over, capped) so a heavy burst never becomes one hitchy frame | — |
+| `stats` | RollingStats + FpsCounter + FrameTimeStats with **p99 frame time and 1% low FPS** percentiles | — |
 | `pipeline` | Orchestrator wiring culling + entity culling + tick scheduling + adaptive quality + stats | — |
 
 ## Build
@@ -47,7 +49,7 @@ const char *rustperf_minecraft_version();    // "26.3"
 ```bash
 cargo build --release        # -> target/release/librustperf.so (Rust core)
 cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-1.0.0.jar (Fabric mod, embeds the .so)
-cargo test --release         # 117 unit tests + quickcheck
+cargo test --release         # 130 unit tests + quickcheck
 ```
 
 Requires a Rust toolchain (`rustup`) and a JDK (25 to build the bridge, 25+ at runtime).
@@ -74,7 +76,7 @@ The mod's hot paths stay in Rust (Python would be slower, not faster, due to int
 ## CI
 
 Runs on every PR/push: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (dependency security),
-`cargo test` (117 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
+`cargo test` (130 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
 and the Fabric bridge jar (uploaded as CI artifact `rustperf-mod-jar`).
 
 `.github/workflows/ci.yml` runs `cargo test --release` and `cargo build --release`
