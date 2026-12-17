@@ -1,7 +1,7 @@
 # RustPerf (Shader-2)
 
-Client-side Minecraft performance mod (Fabric) whose performance-critical core is
-written in **Rust** and loaded into the JVM via **JNI**.
+Client-side Minecraft performance mod (Fabric, **Minecraft 1.21.11 / Java 26**) whose
+performance-critical core is written in **Rust** and loaded into the JVM via **JNI**.
 
 ## Features (ideas from Sodium / C2ME / FerriteCore, implemented natively)
 
@@ -34,7 +34,7 @@ logIntervalTicks=100
 ## Architecture
 
 ```
-src/main/java   Fabric mod (Java 21, Minecraft 1.21.1)
+src/main/java   Fabric mod (Java 26, Minecraft 1.21.11)
   └─ RustPerfMod.java                     client entrypoint
   └─ nativebridge/NativeBridge.java        JNI declarations
   └─ nativebridge/NativeLibraryLoader.java extracts the bundled native lib per OS/arch and System.load()s it
@@ -64,7 +64,7 @@ The native library is bundled inside the mod jar under
 
 ## Build
 
-Prerequisites: JDK 21, Rust toolchain (`rustup`), Gradle (or `./gradlew` from the committed wrapper).
+Prerequisites: **JDK 26**, Rust toolchain (`rustup`), Gradle (the committed `./gradlew` wrapper uses Gradle 9.9.4).
 
 ```bash
 ./rust/build-native.sh   # cargo build --release + install native lib into resources/natives/<rid>/

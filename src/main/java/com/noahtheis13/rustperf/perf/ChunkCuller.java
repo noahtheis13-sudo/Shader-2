@@ -87,7 +87,7 @@ public final class ChunkCuller {
             }
         }
 
-        Vec3d cam = client.gameRenderer.getCamera().getPos();
+        Vec3d cam = client.player.getEyePos();
         double yawRad = Math.toRadians(client.player.getYaw());
         double pitchRad = Math.toRadians(client.player.getPitch());
         double fovDeg = client.options.getFov().getValue();
