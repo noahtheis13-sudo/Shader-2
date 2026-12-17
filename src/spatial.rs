@@ -4,6 +4,7 @@ use std::collections::HashMap;
 pub struct SpatialHash {
     cell_size: f64,
     map: HashMap<(i64, i64, i64), Vec<u32>>,
+    positions: HashMap<u32, (f64, f64, f64)>,
 }
 
 impl SpatialHash {
@@ -11,6 +12,7 @@ impl SpatialHash {
         SpatialHash {
             cell_size: cell_size.max(1.0),
             map: HashMap::new(),
+            positions: HashMap::new(),
         }
     }
 
@@ -23,8 +25,82 @@ impl SpatialHash {
     }
 
     pub fn insert(&mut self, id: u32, x: f64, y: f64, z: f64) {
+        self.remove(id);
         let c = self.cell(x, y, z);
         self.map.entry(c).or_default().push(id);
+        self.positions.insert(id, (x, y, z));
+    }
+
+    /// Remove an entity by id (uses the stored position).
+    pub fn remove(&mut self, id: u32) -> bool {
+        if let Some((x, y, z)) = self.positions.remove(&id) {
+            let c = self.cell(x, y, z);
+            if let Some(v) = self.map.get_mut(&c) {
+                v.retain(|&i| i != id);
+                if v.is_empty() {
+                    self.map.remove(&c);
+                }
+            }
+            return true;
+        }
+        false
+    }
+
+    /// Move an entity to a new position.
+    pub fn update(&mut self, id: u32, x: f64, y: f64, z: f64) {
+        self.insert(id, x, y, z);
+    }
+
+    pub fn position(&self, id: u32) -> Option<(f64, f64, f64)> {
+        self.positions.get(&id).copied()
+    }
+
+    pub fn len(&self) -> usize {
+        self.positions.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.positions.is_empty()
+    }
+
+    /// All ids within `radius` of `center` (uses the cell neighborhood, so it
+    /// also finds entities whose cell border is crossed).
+    pub fn query_radius(&self, center: (f64, f64, f64), radius: f64) -> Vec<u32> {
+        let r = radius.max(0.0);
+        let c0 = self.cell(
+            center.0 - r - self.cell_size,
+            center.1 - r - self.cell_size,
+            center.2 - r - self.cell_size,
+        );
+        let c1 = self.cell(
+            center.0 + r + self.cell_size,
+            center.1 + r + self.cell_size,
+            center.2 + r + self.cell_size,
+        );
+        let mut out = Vec::new();
+        for cx in c0.0..=c1.0 {
+            for cy in c0.1..=c1.1 {
+                for cz in c0.2..=c1.2 {
+                    if let Some(ids) = self.map.get(&(cx, cy, cz)) {
+                        out.extend_from_slice(ids);
+                    }
+                }
+            }
+        }
+        let r2 = r * r;
+        out.retain(|&id| {
+            if let Some(&(x, y, z)) = self.positions.get(&id) {
+                let dx = x - center.0;
+                let dy = y - center.1;
+                let dz = z - center.2;
+                dx * dx + dy * dy + dz * dz <= r2
+            } else {
+                false
+            }
+        });
+        out.sort_unstable();
+        out.dedup();
+        out
     }
 
     pub fn query_aabb(&self, min: (f64, f64, f64), max: (f64, f64, f64)) -> Vec<u32> {
@@ -49,6 +125,32 @@ impl SpatialHash {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn query_radius_finds_nearby_only() {
+        let mut h = SpatialHash::new(16.0);
+        h.insert(1, 0.0, 0.0, 0.0);
+        h.insert(2, 5.0, 0.0, 0.0);
+        h.insert(3, 30.0, 0.0, 0.0);
+        let hits = h.query_radius((0.0, 0.0, 0.0), 10.0);
+        assert_eq!(hits, vec![1, 2]);
+    }
+
+    #[test]
+    fn remove_and_update_work() {
+        let mut h = SpatialHash::new(16.0);
+        h.insert(1, 0.0, 0.0, 0.0);
+        h.insert(2, 1.0, 0.0, 0.0);
+        assert!(h.remove(1));
+        assert_eq!(h.len(), 1);
+        h.update(2, 100.0, 0.0, 0.0);
+        assert_eq!(h.position(2), Some((100.0, 0.0, 0.0)));
+        let hits = h.query_aabb((0.0, -1.0, -1.0), (5.0, 1.0, 1.0));
+        assert!(
+            hits.is_empty(),
+            "moved entity must not be found at old spot"
+        );
+    }
 
     #[test]
     fn query_returns_only_inside_entities() {

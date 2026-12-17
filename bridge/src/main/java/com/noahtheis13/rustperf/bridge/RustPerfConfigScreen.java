@@ -25,6 +25,8 @@ public class RustPerfConfigScreen extends Screen {
     private int entityCullDistance = 48;
     private int frameBudgetMs = 8;
     private boolean aoEnabled = true;
+    private boolean prefetchEnabled = true;
+    private int prefetchDistance = 3;
 
     public RustPerfConfigScreen(Screen parent) {
         super(Component.literal("RustPerf Settings"));
@@ -51,6 +53,8 @@ public class RustPerfConfigScreen extends Screen {
         entityCullDistance = Integer.parseInt(p.getProperty("entityCullDistance", "48"));
         frameBudgetMs = Integer.parseInt(p.getProperty("frameBudgetMs", "8"));
         aoEnabled = Boolean.parseBoolean(p.getProperty("aoEnabled", "true"));
+        prefetchEnabled = Boolean.parseBoolean(p.getProperty("prefetchEnabled", "true"));
+        prefetchDistance = Integer.parseInt(p.getProperty("prefetchDistance", "3"));
     }
 
     private void save() {
@@ -65,6 +69,8 @@ public class RustPerfConfigScreen extends Screen {
         p.setProperty("entityCullDistance", Integer.toString(entityCullDistance));
         p.setProperty("frameBudgetMs", Integer.toString(frameBudgetMs));
         p.setProperty("aoEnabled", Boolean.toString(aoEnabled));
+        p.setProperty("prefetchEnabled", Boolean.toString(prefetchEnabled));
+        p.setProperty("prefetchDistance", Integer.toString(prefetchDistance));
         try (OutputStream out = Files.newOutputStream(configFile())) {
             p.store(out, "RustPerf configuration (hot-reloaded by the native core)");
         } catch (IOException e) {
@@ -145,6 +151,20 @@ public class RustPerfConfigScreen extends Screen {
                 b -> {
                     aoEnabled = !aoEnabled;
                     b.setMessage(Component.literal("Ambient Occlusion (Smooth AO): " + (aoEnabled ? "ON" : "OFF")));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Chunk Prefetch: " + (prefetchEnabled ? "ON" : "OFF")),
+                b -> {
+                    prefetchEnabled = !prefetchEnabled;
+                    b.setMessage(Component.literal("Chunk Prefetch: " + (prefetchEnabled ? "ON" : "OFF")));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Prefetch Distance: " + prefetchDistance + " chunks"),
+                b -> {
+                    prefetchDistance = prefetchDistance >= 8 ? 1 : prefetchDistance + 1;
+                    b.setMessage(Component.literal("Prefetch Distance: " + prefetchDistance + " chunks"));
                 }).bounds(centerX - 150, y, 300, 20).build());
         y += 40;
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())

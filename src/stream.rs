@@ -23,6 +23,7 @@ impl PartialOrd for ChunkRequest {
 pub struct ChunkStreamer {
     queue: BinaryHeap<ChunkRequest>,
     center: (i32, i32),
+    prev_center: (i32, i32),
 }
 
 impl ChunkStreamer {
@@ -30,11 +31,64 @@ impl ChunkStreamer {
         ChunkStreamer {
             queue: BinaryHeap::new(),
             center: (center_x, center_z),
+            prev_center: (center_x, center_z),
         }
     }
 
     pub fn set_center(&mut self, x: i32, z: i32) {
+        self.prev_center = self.center;
         self.center = (x, z);
+    }
+
+    /// Movement velocity in chunks/tick since the last set_center call.
+    pub fn velocity(&self) -> (f64, f64) {
+        (
+            (self.center.0 - self.prev_center.0) as f64,
+            (self.center.1 - self.prev_center.1) as f64,
+        )
+    }
+
+    /// Predictive prefetch: request the ring of chunks `ahead` steps in the
+    /// current movement direction so the world streams in before you arrive
+    /// (kills the "chunk pop-in hitch" — a classic 1% low source).
+    pub fn prefetch_ahead(&mut self, radius: i32, ahead: i32) {
+        if radius <= 0 || ahead <= 0 {
+            return;
+        }
+        let (vx, vz) = self.velocity();
+        let len = (vx * vx + vz * vz).sqrt();
+        let (dx, dz) = if len > 1e-9 {
+            (vx / len, vz / len)
+        } else {
+            (0.0, 0.0)
+        };
+        let ahead_x = self.center.0 + (dx * ahead as f64).round() as i32;
+        let ahead_z = self.center.1 + (dz * ahead as f64).round() as i32;
+        for ox in -radius..=radius {
+            for oz in -radius..=radius {
+                if ox * ox + oz * oz <= radius * radius {
+                    self.request(ahead_x + ox, ahead_z + oz);
+                }
+            }
+        }
+    }
+
+    /// Drop queued requests farther than `radius` from the current center —
+    /// avoids wasting work on chunks the player has already left behind.
+    pub fn retain_within(&mut self, radius: i32) {
+        let r2 = (radius as i64) * (radius as i64);
+        let kept: Vec<ChunkRequest> = self
+            .queue
+            .drain()
+            .filter(|r| {
+                let dx = (r.x - self.center.0) as i64;
+                let dz = (r.z - self.center.1) as i64;
+                dx * dx + dz * dz <= r2
+            })
+            .collect();
+        for r in kept {
+            self.queue.push(r);
+        }
     }
 
     pub fn request(&mut self, x: i32, z: i32) {
@@ -78,6 +132,38 @@ mod tests {
         assert_eq!(batch[0].dist_sq, 1);
         assert_eq!(batch[1].dist_sq, 4);
         assert_eq!(batch[2].dist_sq, 50);
+    }
+
+    #[test]
+    fn prefetch_ahead_requests_in_movement_direction() {
+        let mut s = ChunkStreamer::new(0, 0);
+        s.set_center(1, 0); // moving +x
+        s.prefetch_ahead(1, 3); // expect chunks around (4, 0)
+        let batch = s.pop_batch(100);
+        assert!(batch.iter().any(|r| r.x == 4 && r.z == 0));
+        assert!(batch.iter().any(|r| r.x == 3 && r.z == 0));
+        assert!(!batch.iter().any(|r| r.x == -3));
+    }
+
+    #[test]
+    fn prefetch_without_movement_stays_at_center() {
+        let mut s = ChunkStreamer::new(10, 10);
+        s.set_center(10, 10); // no movement
+        s.prefetch_ahead(1, 5);
+        let batch = s.pop_batch(100);
+        assert!(batch
+            .iter()
+            .all(|r| (r.x - 10).abs() <= 1 && (r.z - 10).abs() <= 1));
+    }
+
+    #[test]
+    fn retain_within_drops_far_requests() {
+        let mut s = ChunkStreamer::new(0, 0);
+        s.request(1, 0);
+        s.request(50, 50);
+        s.retain_within(4);
+        assert_eq!(s.len(), 1);
+        assert_eq!(s.pop_nearest().unwrap().x, 1);
     }
 
     #[test]

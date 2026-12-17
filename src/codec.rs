@@ -158,6 +158,121 @@ mod diff_tests {
     }
 }
 
+// ---- zigzag varint stream coding (for block-change packets) ----
+
+/// Zigzag map a signed int to unsigned: 0,-1,1,-2,2 -> 0,1,2,3,4
+pub fn zigzag_encode(v: i32) -> u32 {
+    ((v << 1) ^ (v >> 31)) as u32
+}
+
+pub fn zigzag_decode(v: u32) -> i32 {
+    ((v >> 1) as i32) ^ -((v & 1) as i32)
+}
+
+/// Unsigned LEB128 varint encode.
+pub fn varint_encode(mut v: u32, out: &mut Vec<u8>) {
+    loop {
+        let byte = (v & 0x7f) as u8;
+        v >>= 7;
+        if v == 0 {
+            out.push(byte);
+            break;
+        }
+        out.push(byte | 0x80);
+    }
+}
+
+/// Decode one varint; returns (value, bytes consumed) or None.
+pub fn varint_decode(bytes: &[u8]) -> Option<(u32, usize)> {
+    let mut result: u32 = 0;
+    let mut shift = 0;
+    for (i, &b) in bytes.iter().enumerate() {
+        result |= ((b & 0x7f) as u32) << shift;
+        if b & 0x80 == 0 {
+            return Some((result, i + 1));
+        }
+        shift += 7;
+        if shift >= 32 {
+            return None;
+        }
+    }
+    None
+}
+
+/// Encode a diff (block changes) as count + zigzag-varint (index, value) pairs.
+pub fn encode_diff_compact(diff: &[(usize, i32)]) -> Vec<u8> {
+    let mut out = Vec::new();
+    varint_encode(diff.len() as u32, &mut out);
+    for &(idx, val) in diff {
+        varint_encode(idx as u32, &mut out);
+        varint_encode(zigzag_encode(val), &mut out);
+    }
+    out
+}
+
+/// Decode a compact diff back into (index, value) pairs.
+pub fn decode_diff_compact(bytes: &[u8]) -> Option<Vec<(usize, i32)>> {
+    let (count, mut pos) = varint_decode(bytes)?;
+    let mut out = Vec::with_capacity(count as usize);
+    for _ in 0..count {
+        let (idx, n) = varint_decode(&bytes[pos..])?;
+        pos += n;
+        let (zz, n) = varint_decode(&bytes[pos..])?;
+        pos += n;
+        out.push((idx as usize, zigzag_decode(zz)));
+    }
+    Some(out)
+}
+
+#[cfg(test)]
+mod zigzag_tests {
+    use super::*;
+
+    #[test]
+    fn zigzag_roundtrip() {
+        for v in [-100i32, -2, -1, 0, 1, 2, 100, i32::MIN, i32::MAX] {
+            assert_eq!(zigzag_decode(zigzag_encode(v)), v, "value {v}");
+        }
+    }
+
+    #[test]
+    fn varint_roundtrip() {
+        for v in [0u32, 1, 127, 128, 300, 16384, u32::MAX] {
+            let mut out = Vec::new();
+            varint_encode(v, &mut out);
+            let (dec, n) = varint_decode(&out).unwrap();
+            assert_eq!(dec, v);
+            assert_eq!(n, out.len());
+        }
+    }
+
+    #[test]
+    fn varint_sizes() {
+        let mut out = Vec::new();
+        varint_encode(127, &mut out);
+        assert_eq!(out.len(), 1);
+        out.clear();
+        varint_encode(128, &mut out);
+        assert_eq!(out.len(), 2);
+    }
+
+    #[test]
+    fn diff_compact_roundtrip() {
+        let diff = vec![(0usize, -5i32), (10, 42), (4095, i32::MIN)];
+        let enc = encode_diff_compact(&diff);
+        let dec = decode_diff_compact(&enc).unwrap();
+        assert_eq!(dec, diff);
+        // compact diff should be much smaller than raw section for sparse changes
+        assert!(enc.len() < 4096 * 4);
+    }
+
+    #[test]
+    fn diff_compact_empty() {
+        let enc = encode_diff_compact(&[]);
+        assert_eq!(decode_diff_compact(&enc), Some(vec![]));
+    }
+}
+
 use flate2::{read::DeflateDecoder, write::DeflateEncoder, Compression};
 use std::io::{Read, Write};
 

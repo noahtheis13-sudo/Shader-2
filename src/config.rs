@@ -14,6 +14,8 @@ pub struct Config {
     pub entity_cull_distance: u32,
     pub frame_budget_ms: u32,
     pub ao_enabled: bool,
+    pub prefetch_enabled: bool,
+    pub prefetch_distance: u32,
 }
 
 impl Default for Config {
@@ -29,6 +31,8 @@ impl Default for Config {
             entity_cull_distance: 48,
             frame_budget_ms: 8,
             ao_enabled: true,
+            prefetch_enabled: true,
+            prefetch_distance: 3,
         }
     }
 }
@@ -70,6 +74,8 @@ pub fn config_from_properties(text: &str) -> Config {
     c.entity_cull_distance = get_u32("entityCullDistance", c.entity_cull_distance, 8, 64);
     c.frame_budget_ms = get_u32("frameBudgetMs", c.frame_budget_ms, 1, 33);
     c.ao_enabled = get_bool("aoEnabled", c.ao_enabled);
+    c.prefetch_enabled = get_bool("prefetchEnabled", c.prefetch_enabled);
+    c.prefetch_distance = get_u32("prefetchDistance", c.prefetch_distance, 1, 8);
     c
 }
 
@@ -127,6 +133,8 @@ mod tests {
         assert_eq!(c.entity_cull_distance, 48);
         assert_eq!(c.frame_budget_ms, 8);
         assert!(c.ao_enabled);
+        assert!(c.prefetch_enabled);
+        assert_eq!(c.prefetch_distance, 3);
     }
 
     #[test]
@@ -140,7 +148,7 @@ mod tests {
 
 pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
     let text = format!(
-        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\naoEnabled={}\n",
+        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\naoEnabled={}\nprefetchEnabled={}\nprefetchDistance={}\n",
         config.cull_radius,
         config.occlusion_enabled,
         config.skip_invisible_rebuilds,
@@ -150,7 +158,9 @@ pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
         config.max_block_entity_ticks,
         config.entity_cull_distance,
         config.frame_budget_ms,
-        config.ao_enabled
+        config.ao_enabled,
+        config.prefetch_enabled,
+        config.prefetch_distance
     );
     fs::write(path, text)
 }
