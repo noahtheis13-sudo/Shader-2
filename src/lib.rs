@@ -3,7 +3,9 @@ pub mod config;
 pub mod cull;
 pub mod frustum;
 pub mod heightmap;
+pub mod mesh;
 pub mod palette;
+pub mod proto;
 pub mod rle;
 
 pub const MINECRAFT_VERSION: &str = "26.3";

@@ -82,3 +82,11 @@ fn main() {
         cull::occlusion_cull(&hm, 48, 48, 0, 0, 8.0, 100.0, 8.0, &xs[..25], &zs[..25])
     });
 }
+
+// appended: greedy mesh + proto benches are exercised via tests; quick smoke here
+#[allow(dead_code)]
+fn extra() {
+    let face = [true; 256];
+    let q = rustperf::mesh::greedy_mesh(&face);
+    println!("greedy_mesh full face: {} quad(s)", q.len());
+}
