@@ -48,6 +48,14 @@ baut natives (linux-x64 .so, windows-x64 .dll via cargo-xwin) + das Mod-Jar und 
 alles als GitHub Release mit autogenerierten Release Notes. Beim Laden loggt die Bridge außerdem
 einen Self-Test (`nativeSelfTest`: Culling/Meshing/A* gegen den Rust-Kern).
 
+## Dev tooling (Python, not shipped in the jar — zero runtime cost)
+
+```bash
+python3 tools/bench_report.py   # runs cargo test/build/clippy, prints timings + test counts
+```
+
+The mod's hot paths stay in Rust (Python would be slower, not faster, due to interpreter overhead + GIL).
+
 ## CI
 
 Runs on every PR/push: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (dependency security),
