@@ -35,6 +35,8 @@ jobs:
           curl -sL "https://codeload.github.com/${{ github.repository }}/tar.gz/refs/heads/${{ env.SRC_REF }}" -o /tmp/src.tar.gz
           tar xzf /tmp/src.tar.gz -C "$GITHUB_WORKSPACE" --strip-components=1
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
       - name: Install cargo-xwin
         run: cargo install cargo-xwin --locked
       - name: Cross-compile Windows DLL (rustperf.dll)
