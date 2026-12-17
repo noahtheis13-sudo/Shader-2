@@ -33,4 +33,6 @@ public final class NativeBridge {
     public static native int[] unpackPalette(long[] packed, int bitsPerEntry, int count);
 
     public static native long nativeBench(int[] data, int iterations);
+
+    public static native long diffMasks(long prev, long curr);
 }

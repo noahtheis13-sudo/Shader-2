@@ -17,12 +17,24 @@ public final class ChunkCuller {
 
     private static int tickCounter;
     private static volatile int[] lastResult;
+    private static long prevFrustumMask;
+    private static long prevOcclusionMask;
+    private static volatile int lastFrustumDelta;
+    private static volatile int lastOcclusionDelta;
 
     private ChunkCuller() {
     }
 
     public static int[] lastResult() {
         return lastResult;
+    }
+
+    public static int lastFrustumDelta() {
+        return lastFrustumDelta;
+    }
+
+    public static int lastOcclusionDelta() {
+        return lastOcclusionDelta;
     }
 
     public static void onClientTick(MinecraftClient client) {
@@ -72,22 +84,31 @@ public final class ChunkCuller {
             zs[i] = chunks.get(i).z;
         }
 
+        long frustumMask = 0;
         int frustumVisible = 0;
         if (RustPerfConfig.cullEnabled()) {
-            frustumVisible = Long.bitCount(NativeBridge.cullChunks(planes, xs, zs));
+            frustumMask = NativeBridge.cullChunks(planes, xs, zs);
+            frustumVisible = Long.bitCount(frustumMask);
         }
 
+        long occlusionMask = 0;
         int occlusionVisible = 0;
         if (RustPerfConfig.occlusionEnabled()) {
             int[] heightmap = buildHeightmap(client, center, radius);
             if (heightmap != null) {
                 int w = side * 16;
-                occlusionVisible = Long.bitCount(NativeBridge.occlusionCull(
+                occlusionMask = NativeBridge.occlusionCull(
                     heightmap, w, w,
                     (center.x - radius) * 16, (center.z - radius) * 16,
-                    cam.x, cam.y, cam.z, xs, zs));
+                    cam.x, cam.y, cam.z, xs, zs);
+                occlusionVisible = Long.bitCount(occlusionMask);
             }
         }
+
+        lastFrustumDelta = Long.bitCount(NativeBridge.diffMasks(prevFrustumMask, frustumMask));
+        lastOcclusionDelta = Long.bitCount(NativeBridge.diffMasks(prevOcclusionMask, occlusionMask));
+        prevFrustumMask = frustumMask;
+        prevOcclusionMask = occlusionMask;
 
         int[] result = {chunks.size(), frustumVisible, occlusionVisible, center.x, center.z};
         lastResult = result;

@@ -3,7 +3,7 @@ use jni::sys::{jdouble, jint, jintArray, jlong, jlongArray};
 use jni::JNIEnv;
 use rayon::prelude::*;
 
-const ABI_VERSION: jint = 4;
+const ABI_VERSION: jint = 5;
 const PLANE_COUNT: usize = 6;
 const PLANE_FLOATS: usize = 4;
 const CHUNK_SIZE: f64 = 16.0;
@@ -282,6 +282,20 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_native
     bench_core(&buf, iterations.max(0)) as jlong
 }
 
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_diffMasks(
+    _env: JNIEnv,
+    _class: JClass,
+    prev: jlong,
+    curr: jlong,
+) -> jlong {
+    diff_masks(prev, curr)
+}
+
+fn diff_masks(prev: jlong, curr: jlong) -> jlong {
+    (prev ^ curr) as jlong
+}
+
 fn bench_core(data: &[i32], iterations: i32) -> i64 {
     let mut acc: i64 = 0;
     for _ in 0..iterations {
@@ -413,6 +427,13 @@ mod tests {
         let cam = (-24.0f64, 100.0, 8.0);
         assert!(chunk_visible_by_horizon(&hm, w, d, -32, -32, cam.0, cam.1, cam.2, -8.0, 8.0));
         assert!(!chunk_visible_by_horizon(&hm, w, d, -32, -32, cam.0, cam.1, cam.2, 8.0, 8.0));
+    }
+
+    #[test]
+    fn diff_masks_finds_changed_bits() {
+        assert_eq!(diff_masks(0b1010, 0b1010), 0);
+        assert_eq!(diff_masks(0b1010, 0b0110), 0b1100);
+        assert_eq!(diff_masks(-1, 0), -1);
     }
 
     #[test]

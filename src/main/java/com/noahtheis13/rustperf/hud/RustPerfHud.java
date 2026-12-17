@@ -3,6 +3,7 @@ package com.noahtheis13.rustperf.hud;
 import com.noahtheis13.rustperf.config.RustPerfConfig;
 import com.noahtheis13.rustperf.nativebridge.NativeBridge;
 import com.noahtheis13.rustperf.perf.ChunkCuller;
+import com.noahtheis13.rustperf.perf.FrameStats;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -29,12 +30,14 @@ public final class RustPerfHud implements HudRenderCallback {
         MinecraftClient client = MinecraftClient.getInstance();
         int y = 5;
         y = line(drawContext, client, "RustPerf (native Rust core)", y);
-        y = line(drawContext, client, "FPS: " + fps, y);
+        y = line(drawContext, client, "FPS: " + fps + String.format(" | render avg %.2f ms", FrameStats.avgRenderMs()), y);
         y = line(drawContext, client, "Native: " + (NativeBridge.isLoaded() ? "loaded, ABI " + NativeBridge.nativeVersion() : "NOT loaded"), y);
         int[] last = ChunkCuller.lastResult();
         if (last != null) {
             y = line(drawContext, client, String.format("Cull @(%d,%d): frustum %d/%d | occlusion %d/%d",
                 last[3], last[4], last[1], last[0], last[2], last[0]), y);
+            y = line(drawContext, client, String.format("Newly visible since last run: frustum %d | occlusion %d",
+                ChunkCuller.lastFrustumDelta(), ChunkCuller.lastOcclusionDelta()), y);
         }
         if (!RustPerfConfig.cullEnabled() || !RustPerfConfig.occlusionEnabled()) {
             y = line(drawContext, client, "(some culling disabled in config)", y);

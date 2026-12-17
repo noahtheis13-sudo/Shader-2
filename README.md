@@ -11,7 +11,9 @@ written in **Rust** and loaded into the JVM via **JNI**.
 | Occlusion culling via terrain horizon | Sodium / classic software occlusion | `occlusionCull` — per-chunk horizon-angle test over a real world heightmap in Rust |
 | Multithreaded heightmap computation | C2ME (parallel chunk work) | `computeHeightmap` — per-column top-block scan parallelized with **rayon** |
 | Packed block-state palette | FerriteCore (memory reduction) | `packPalette` / `unpackPalette` — bit-packed palette storage (e.g. 4 bits/state instead of 4 bytes) |
-| Native-vs-Java benchmarks + HUD | — | `nativeBench` checksum loop, `/rustperf bench` suite, FPS/cull overlay via `HudRenderCallback` |
+| Native-vs-Java benchmarks + HUD | — | `nativeBench` checksum loop, `/rustperf bench` suite, FPS/render-time/cull overlay via `HudRenderCallback` |
+| Visibility delta tracking | Sodium (dirty-chunk logic) | `diffMasks` — which chunks entered/left the visible set since last run |
+| Frame render timing | — | Mixin into `MinecraftClient.render` → rolling avg render ms in HUD |
 
 ## Configuration
 
@@ -38,6 +40,8 @@ src/main/java   Fabric mod (Java 21, Minecraft 1.21.1)
   └─ hud/RustPerfHud.java                   in-game overlay: FPS + native status + cull stats
   └─ perf/Benchmarks.java                    native-vs-Java benchmark suite
   └─ config/RustPerfConfig.java              config/rustperf.properties
+  └─ mixin/MinecraftClientMixin.java          measures frame render time
+  └─ perf/FrameStats.java                   rolling render-time stats
 rust/             Native core (cdylib, `jni` + `rayon` crates)
 ```
 
