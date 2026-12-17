@@ -14,6 +14,8 @@ written in **Rust** and loaded into the JVM via **JNI**.
 | Native-vs-Java benchmarks + HUD | — | `nativeBench` checksum loop, `/rustperf bench` suite, FPS/render-time/cull overlay via `HudRenderCallback` |
 | Visibility delta tracking | Sodium (dirty-chunk logic) | `diffMasks` — which chunks entered/left the visible set since last run |
 | Frame render timing | — | Mixin into `MinecraftClient.render` → rolling avg render ms in HUD |
+| RLE compression of block columns | FerriteCore-style compression | `rleCompress` / `rleDecompress` native run-length encoding |
+| Loaded-chunk tracking | — | `ClientChunkEvents.CHUNK_LOAD/UNLOAD` → counter shown in HUD |
 
 ## Configuration
 
@@ -55,7 +57,8 @@ The native library is bundled inside the mod jar under
 - `/rustperf culltest` — frustum + occlusion culling of the chunk area around you via the Rust core, reports visible/total for both
 - `/rustperf heightmaptest` — computes a synthetic 16x16x320 heightmap natively (rayon) vs. a Java loop and compares time + result
 - `/rustperf palettebench <size>` — benchmarks native bit-packed palette vs. Java HashMap palette (time + memory)
-- `/rustperf bench` — runs the full suite (heightmap + palette + native-vs-Java loop) and prints a summary
+- `/rustperf rlebench <size>` — native RLE compress/decompress benchmark (ratio + roundtrip check)
+- `/rustperf bench` — runs the full suite (heightmap + palette + rle + native-vs-Java loop) and prints a summary
 
 ## Build
 

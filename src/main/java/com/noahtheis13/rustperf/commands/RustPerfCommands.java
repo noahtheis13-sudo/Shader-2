@@ -7,6 +7,7 @@ import com.noahtheis13.rustperf.config.RustPerfConfig;
 import com.noahtheis13.rustperf.nativebridge.NativeBridge;
 import com.noahtheis13.rustperf.perf.Benchmarks;
 import com.noahtheis13.rustperf.perf.ChunkCuller;
+import com.noahtheis13.rustperf.perf.ChunkTracker;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.text.Text;
@@ -26,6 +27,9 @@ public final class RustPerfCommands {
             .then(ClientCommandManager.literal("palettebench")
                 .then(ClientCommandManager.argument("size", IntegerArgumentType.integer(1024, 100_000_000))
                     .executes(ctx -> runBench(ctx, Benchmarks.paletteBench(IntegerArgumentType.getInteger(ctx, "size"))))))
+            .then(ClientCommandManager.literal("rlebench")
+                .then(ClientCommandManager.argument("size", IntegerArgumentType.integer(1024, 100_000_000))
+                    .executes(ctx -> runBench(ctx, Benchmarks.rleBench(IntegerArgumentType.getInteger(ctx, "size"))))))
             .then(ClientCommandManager.literal("bench")
                 .executes(RustPerfCommands::benchAll)));
     }
@@ -43,10 +47,10 @@ public final class RustPerfCommands {
         FabricClientCommandSource source = ctx.getSource();
         int abi = NativeBridge.isLoaded() ? NativeBridge.nativeVersion() : -1;
         source.sendFeedback(Text.literal(String.format(
-            "RustPerf status: native loaded=%s (ABI %d) | frustum cull=%s | occlusion cull=%s | hud=%s | cullRadius=%d | logInterval=%d ticks",
+            "RustPerf status: native loaded=%s (ABI %d) | frustum cull=%s | occlusion cull=%s | hud=%s | cullRadius=%d | logInterval=%d ticks | loaded chunks=%d",
             NativeBridge.isLoaded(), abi,
             RustPerfConfig.cullEnabled(), RustPerfConfig.occlusionEnabled(), RustPerfConfig.hudEnabled(),
-            RustPerfConfig.cullRadius(), RustPerfConfig.logIntervalTicks())));
+            RustPerfConfig.cullRadius(), RustPerfConfig.logIntervalTicks(), ChunkTracker.loadedCount())));
         return 1;
     }
 
@@ -76,6 +80,7 @@ public final class RustPerfCommands {
         source.sendFeedback(Text.literal("RustPerf benchmark suite (native Rust vs Java):"));
         source.sendFeedback(Text.literal(Benchmarks.heightmapBench()));
         source.sendFeedback(Text.literal(Benchmarks.paletteBench(1_000_000)));
+        source.sendFeedback(Text.literal(Benchmarks.rleBench(1_000_000)));
         source.sendFeedback(Text.literal(Benchmarks.loopBench(1_000_000, 20)));
         return 1;
     }

@@ -35,4 +35,8 @@ public final class NativeBridge {
     public static native long nativeBench(int[] data, int iterations);
 
     public static native long diffMasks(long prev, long curr);
+
+    public static native int[] rleCompress(int[] data);
+
+    public static native int[] rleDecompress(int[] encoded);
 }

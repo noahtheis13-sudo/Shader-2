@@ -5,6 +5,7 @@ import com.noahtheis13.rustperf.config.RustPerfConfig;
 import com.noahtheis13.rustperf.hud.RustPerfHud;
 import com.noahtheis13.rustperf.nativebridge.NativeBridge;
 import com.noahtheis13.rustperf.perf.ChunkCuller;
+import com.noahtheis13.rustperf.perf.ChunkTracker;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -26,6 +27,7 @@ public class RustPerfMod implements ClientModInitializer {
             LOGGER.error("Native Rust core could not be loaded; mod runs without native acceleration", e);
         }
         ClientTickEvents.END_CLIENT_TICK.register(ChunkCuller::onClientTick);
+        ChunkTracker.register();
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             RustPerfCommands.register(dispatcher));
         if (RustPerfConfig.hudEnabled()) {

@@ -3,7 +3,7 @@ use jni::sys::{jdouble, jint, jintArray, jlong, jlongArray};
 use jni::JNIEnv;
 use rayon::prelude::*;
 
-const ABI_VERSION: jint = 5;
+const ABI_VERSION: jint = 6;
 const PLANE_COUNT: usize = 6;
 const PLANE_FLOATS: usize = 4;
 const CHUNK_SIZE: f64 = 16.0;
@@ -296,6 +296,80 @@ fn diff_masks(prev: jlong, curr: jlong) -> jlong {
     (prev ^ curr) as jlong
 }
 
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_rleCompress(
+    env: JNIEnv,
+    _class: JClass,
+    data: JIntArray,
+) -> jintArray {
+    let len = env.get_array_length(&data).unwrap_or(0) as usize;
+    let mut buf = vec![0i32; len];
+    if len > 0 && env.get_int_array_region(data, 0, &mut buf).is_err() {
+        return std::ptr::null_mut();
+    }
+    let encoded = rle_encode(&buf);
+    let arr = match env.new_int_array(encoded.len() as i32) {
+        Ok(a) => a,
+        Err(_) => return std::ptr::null_mut(),
+    };
+    if env.set_int_array_region(&arr, 0, &encoded).is_err() {
+        return std::ptr::null_mut();
+    }
+    arr.as_raw()
+}
+
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_rleDecompress(
+    env: JNIEnv,
+    _class: JClass,
+    encoded: JIntArray,
+) -> jintArray {
+    let len = env.get_array_length(&encoded).unwrap_or(0) as usize;
+    let mut buf = vec![0i32; len];
+    if len > 0 && env.get_int_array_region(encoded, 0, &mut buf).is_err() {
+        return std::ptr::null_mut();
+    }
+    let decoded = rle_decode(&buf);
+    let arr = match env.new_int_array(decoded.len() as i32) {
+        Ok(a) => a,
+        Err(_) => return std::ptr::null_mut(),
+    };
+    if env.set_int_array_region(&arr, 0, &decoded).is_err() {
+        return std::ptr::null_mut();
+    }
+    arr.as_raw()
+}
+
+fn rle_encode(data: &[i32]) -> Vec<i32> {
+    let mut out = Vec::with_capacity(data.len() / 2 + 2);
+    let mut i = 0;
+    while i < data.len() {
+        let v = data[i];
+        let mut run = 1usize;
+        while i + run < data.len() && data[i + run] == v && run < i32::MAX as usize {
+            run += 1;
+        }
+        out.push(run as i32);
+        out.push(v);
+        i += run;
+    }
+    out
+}
+
+fn rle_decode(encoded: &[i32]) -> Vec<i32> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i + 1 < encoded.len() {
+        let run = encoded[i].max(0) as usize;
+        let v = encoded[i + 1];
+        for _ in 0..run {
+            out.push(v);
+        }
+        i += 2;
+    }
+    out
+}
+
 fn bench_core(data: &[i32], iterations: i32) -> i64 {
     let mut acc: i64 = 0;
     for _ in 0..iterations {
@@ -427,6 +501,30 @@ mod tests {
         let cam = (-24.0f64, 100.0, 8.0);
         assert!(chunk_visible_by_horizon(&hm, w, d, -32, -32, cam.0, cam.1, cam.2, -8.0, 8.0));
         assert!(!chunk_visible_by_horizon(&hm, w, d, -32, -32, cam.0, cam.1, cam.2, 8.0, 8.0));
+    }
+
+    #[test]
+    fn rle_roundtrip() {
+        let mut data = Vec::new();
+        let mut v = 0i32;
+        for _ in 0..50 {
+            let run = 1 + (v % 7) as usize;
+            for _ in 0..run {
+                data.push(v);
+            }
+            v += 1;
+        }
+        let enc = rle_encode(&data);
+        assert!(enc.len() < data.len());
+        assert_eq!(rle_decode(&enc), data);
+    }
+
+    #[test]
+    fn rle_worst_case_is_constant_data() {
+        let data = vec![42i32; 10_000];
+        let enc = rle_encode(&data);
+        assert_eq!(enc.len(), 2);
+        assert_eq!(rle_decode(&enc), data);
     }
 
     #[test]

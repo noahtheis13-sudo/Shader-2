@@ -3,6 +3,7 @@ package com.noahtheis13.rustperf.hud;
 import com.noahtheis13.rustperf.config.RustPerfConfig;
 import com.noahtheis13.rustperf.nativebridge.NativeBridge;
 import com.noahtheis13.rustperf.perf.ChunkCuller;
+import com.noahtheis13.rustperf.perf.ChunkTracker;
 import com.noahtheis13.rustperf.perf.FrameStats;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -32,6 +33,7 @@ public final class RustPerfHud implements HudRenderCallback {
         y = line(drawContext, client, "RustPerf (native Rust core)", y);
         y = line(drawContext, client, "FPS: " + fps + String.format(" | render avg %.2f ms", FrameStats.avgRenderMs()), y);
         y = line(drawContext, client, "Native: " + (NativeBridge.isLoaded() ? "loaded, ABI " + NativeBridge.nativeVersion() : "NOT loaded"), y);
+        y = line(drawContext, client, "Loaded chunks: " + ChunkTracker.loadedCount(), y);
         int[] last = ChunkCuller.lastResult();
         if (last != null) {
             y = line(drawContext, client, String.format("Cull @(%d,%d): frustum %d/%d | occlusion %d/%d",

@@ -106,6 +106,29 @@ public final class Benchmarks {
             size, iterations, nativeMs, javaMs, speedup, javaSum == nativeSum);
     }
 
+    public static String rleBench(int size) {
+        SplittableRandom rnd = new SplittableRandom(99);
+        int[] data = new int[size];
+        int i = 0;
+        while (i < size) {
+            int v = rnd.nextInt(16);
+            int run = Math.min(size - i, 1 + rnd.nextInt(64));
+            for (int k = 0; k < run; k++) {
+                data[i++] = v;
+            }
+        }
+
+        long t0 = System.nanoTime();
+        int[] encoded = NativeBridge.rleCompress(data);
+        int[] decoded = NativeBridge.rleDecompress(encoded);
+        long t1 = System.nanoTime();
+
+        double ratio = size * 4.0 / Math.max(encoded.length * 4.0, 1.0);
+        return String.format(
+            "rle size=%d: native compress+decompress %.3f ms | encoded %d ints vs raw %d (%.1fx smaller) | roundtrip ok: %s",
+            size, (t1 - t0) / 1e6, encoded.length, size, ratio, Arrays.equals(data, decoded));
+    }
+
     private static long javaLoop(int[] data, int iterations) {
         long acc = 0;
         for (int i = 0; i < iterations; i++) {
