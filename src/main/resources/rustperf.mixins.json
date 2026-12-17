@@ -3,7 +3,8 @@
   "package": "com.noahtheis13.rustperf.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "MinecraftClientMixin"
+    "MinecraftClientMixin",
+    "ChunkBuilderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -8,6 +8,7 @@ import com.noahtheis13.rustperf.nativebridge.NativeBridge;
 import com.noahtheis13.rustperf.perf.Benchmarks;
 import com.noahtheis13.rustperf.perf.ChunkCuller;
 import com.noahtheis13.rustperf.perf.ChunkTracker;
+import com.noahtheis13.rustperf.perf.RebuildStats;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.text.Text;
@@ -47,10 +48,12 @@ public final class RustPerfCommands {
         FabricClientCommandSource source = ctx.getSource();
         int abi = NativeBridge.isLoaded() ? NativeBridge.nativeVersion() : -1;
         source.sendFeedback(Text.literal(String.format(
-            "RustPerf status: native loaded=%s (ABI %d) | frustum cull=%s | occlusion cull=%s | hud=%s | cullRadius=%d | logInterval=%d ticks | loaded chunks=%d",
+            "RustPerf status: native loaded=%s (ABI %d) | frustum cull=%s | occlusion cull=%s | hud=%s | skipInvisibleRebuilds=%s | cullRadius=%d | logInterval=%d ticks | loaded chunks=%d | rebuilds=%d skipped=%d",
             NativeBridge.isLoaded(), abi,
             RustPerfConfig.cullEnabled(), RustPerfConfig.occlusionEnabled(), RustPerfConfig.hudEnabled(),
-            RustPerfConfig.cullRadius(), RustPerfConfig.logIntervalTicks(), ChunkTracker.loadedCount())));
+            RustPerfConfig.skipInvisibleRebuilds(),
+            RustPerfConfig.cullRadius(), RustPerfConfig.logIntervalTicks(), ChunkTracker.loadedCount(),
+            RebuildStats.rebuilds(), RebuildStats.skipped())));
         return 1;
     }
 

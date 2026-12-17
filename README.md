@@ -16,6 +16,7 @@ written in **Rust** and loaded into the JVM via **JNI**.
 | Frame render timing | — | Mixin into `MinecraftClient.render` → rolling avg render ms in HUD |
 | RLE compression of block columns | FerriteCore-style compression | `rleCompress` / `rleDecompress` native run-length encoding |
 | Loaded-chunk tracking | — | `ClientChunkEvents.CHUNK_LOAD/UNLOAD` → counter shown in HUD |
+| Skip invisible mesh rebuilds | Sodium (skip work for culled chunks) | Mixin into `ChunkBuilder.rebuild` — cancelled when the native cull marks the chunk invisible (`skipInvisibleRebuilds`) |
 
 ## Configuration
 
@@ -25,6 +26,7 @@ written in **Rust** and loaded into the JVM via **JNI**.
 cullEnabled=true
 occlusionEnabled=true
 hudEnabled=true
+skipInvisibleRebuilds=true
 cullRadius=2
 logIntervalTicks=100
 ```

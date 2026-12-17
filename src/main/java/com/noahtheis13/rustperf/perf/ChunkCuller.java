@@ -21,8 +21,29 @@ public final class ChunkCuller {
     private static long prevOcclusionMask;
     private static volatile int lastFrustumDelta;
     private static volatile int lastOcclusionDelta;
+    private static volatile long lastFrustumMask;
+    private static volatile long lastOcclusionMask;
+    private static volatile int lastCenterX;
+    private static volatile int lastCenterZ;
+    private static volatile int lastRadius;
 
     private ChunkCuller() {
+    }
+
+    public static boolean isChunkVisible(int chunkX, int chunkZ) {
+        int cx = lastCenterX;
+        int cz = lastCenterZ;
+        int r = lastRadius;
+        if (Math.abs(chunkX - cx) > r || Math.abs(chunkZ - cz) > r) {
+            return true;
+        }
+        int idx = (chunkX - (cx - r)) * (2 * r + 1) + (chunkZ - (cz - r));
+        boolean frustumVisible = (lastFrustumMask & (1L << idx)) != 0;
+        if (!RustPerfConfig.occlusionEnabled()) {
+            return frustumVisible;
+        }
+        boolean occlusionVisible = (lastOcclusionMask & (1L << idx)) != 0;
+        return frustumVisible && occlusionVisible;
     }
 
     public static int[] lastResult() {
@@ -109,6 +130,11 @@ public final class ChunkCuller {
         lastOcclusionDelta = Long.bitCount(NativeBridge.diffMasks(prevOcclusionMask, occlusionMask));
         prevFrustumMask = frustumMask;
         prevOcclusionMask = occlusionMask;
+        lastFrustumMask = frustumMask;
+        lastOcclusionMask = occlusionMask;
+        lastCenterX = center.x;
+        lastCenterZ = center.z;
+        lastRadius = radius;
 
         int[] result = {chunks.size(), frustumVisible, occlusionVisible, center.x, center.z};
         lastResult = result;

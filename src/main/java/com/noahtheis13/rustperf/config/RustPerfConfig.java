@@ -12,6 +12,7 @@ public final class RustPerfConfig {
     private static boolean cullEnabled = true;
     private static boolean occlusionEnabled = true;
     private static boolean hudEnabled = true;
+    private static boolean skipInvisibleRebuilds = true;
     private static int cullRadius = 2;
     private static int logIntervalTicks = 100;
 
@@ -30,6 +31,7 @@ public final class RustPerfConfig {
             cullEnabled = Boolean.parseBoolean(p.getProperty("cullEnabled", "true"));
             occlusionEnabled = Boolean.parseBoolean(p.getProperty("occlusionEnabled", "true"));
             hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
+            skipInvisibleRebuilds = Boolean.parseBoolean(p.getProperty("skipInvisibleRebuilds", "true"));
             cullRadius = clamp(Integer.parseInt(p.getProperty("cullRadius", "2")), 1, 3);
             logIntervalTicks = clamp(Integer.parseInt(p.getProperty("logIntervalTicks", "100")), 20, 1200);
         } catch (Exception e) {
@@ -51,6 +53,10 @@ public final class RustPerfConfig {
 
     public static boolean hudEnabled() {
         return hudEnabled;
+    }
+
+    public static boolean skipInvisibleRebuilds() {
+        return skipInvisibleRebuilds;
     }
 
     public static int cullRadius() {
