@@ -8,9 +8,12 @@ pub fn pack_palette(values: &[i32], bits: usize) -> Vec<u64> {
         (1u64 << bits) - 1
     };
     let mut out = vec![0u64; longs];
-    for (i, &v) in values.iter().enumerate() {
-        let slot = (i % per_long) * bits;
-        out[i / per_long] |= ((v as u32 as u64) & mask) << slot;
+    for (chunk_idx, chunk) in values.chunks(per_long).enumerate() {
+        let mut word = 0u64;
+        for (slot, &v) in chunk.iter().enumerate() {
+            word |= ((v as u32 as u64) & mask) << (slot * bits);
+        }
+        out[chunk_idx] = word;
     }
     out
 }
@@ -24,10 +27,14 @@ pub fn unpack_palette(packed: &[u64], bits: usize, count: usize) -> Vec<i32> {
         (1u64 << bits) - 1
     };
     let mut out = Vec::with_capacity(count);
-    for i in 0..count {
-        let slot = (i % per_long) * bits;
-        let v = (packed[i / per_long] >> slot) & mask;
-        out.push(v as u32 as i32);
+    for (word_idx, &word) in packed.iter().enumerate() {
+        for slot in 0..per_long {
+            let i = word_idx * per_long + slot;
+            if i >= count {
+                return out;
+            }
+            out.push(((word >> (slot * bits)) & mask) as u32 as i32);
+        }
     }
     out
 }
@@ -50,6 +57,14 @@ mod tests {
             let back = unpack_palette(&packed, bits, clipped.len());
             assert_eq!(back, clipped, "roundtrip failed for bits={}", bits);
         }
+    }
+
+    #[test]
+    fn palette_handles_non_multiple_of_per_long() {
+        let values: Vec<i32> = (0..7).collect();
+        let packed = pack_palette(&values, 4);
+        assert_eq!(packed.len(), 1);
+        assert_eq!(unpack_palette(&packed, 4, 7), values);
     }
 
     #[test]

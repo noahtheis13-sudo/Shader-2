@@ -13,17 +13,47 @@ pub fn cull_chunks(planes: &[f64], chunk_x: &[i32], chunk_z: &[i32]) -> i64 {
     {
         return 0;
     }
+    let parsed = parse_planes(planes);
     let mut mask: i64 = 0;
     for i in 0..chunk_x.len() {
         let min_x = chunk_x[i] as f64 * CHUNK_SIZE;
         let max_x = min_x + CHUNK_SIZE;
         let min_z = chunk_z[i] as f64 * CHUNK_SIZE;
         let max_z = min_z + CHUNK_SIZE;
-        if aabb_visible(planes, min_x, max_x, min_z, max_z) {
+        if aabb_visible_parsed(&parsed, min_x, max_x, min_z, max_z) {
             mask |= 1 << i;
         }
     }
     mask
+}
+
+#[inline]
+fn parse_planes(planes: &[f64]) -> [(f64, f64, f64, f64); PLANE_COUNT] {
+    let mut out = [(0.0, 0.0, 0.0, 0.0); PLANE_COUNT];
+    for (p, slot) in out.iter_mut().enumerate() {
+        let b = p * PLANE_FLOATS;
+        *slot = (planes[b], planes[b + 1], planes[b + 2], planes[b + 3]);
+    }
+    out
+}
+
+#[inline]
+fn aabb_visible_parsed(
+    planes: &[(f64, f64, f64, f64); PLANE_COUNT],
+    min_x: f64,
+    max_x: f64,
+    min_z: f64,
+    max_z: f64,
+) -> bool {
+    for &(nx, ny, nz, d) in planes.iter() {
+        let px = if nx >= 0.0 { max_x } else { min_x };
+        let py = if ny >= 0.0 { WORLD_MAX_Y } else { WORLD_MIN_Y };
+        let pz = if nz >= 0.0 { max_z } else { min_z };
+        if nx * px + ny * py + nz * pz + d < 0.0 {
+            return false;
+        }
+    }
+    true
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -154,6 +184,9 @@ fn chunk_visible_by_horizon(
                 let angle = (h - cam_y) / d_here;
                 if angle > max_occluder {
                     max_occluder = angle;
+                    if max_occluder > chunk_angle {
+                        return false;
+                    }
                 }
             }
         }
