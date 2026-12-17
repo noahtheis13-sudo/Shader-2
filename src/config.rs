@@ -8,6 +8,10 @@ pub struct Config {
     pub occlusion_enabled: bool,
     pub skip_invisible_rebuilds: bool,
     pub log_interval_ticks: u32,
+    pub adaptive_enabled: bool,
+    pub target_fps: u32,
+    pub max_block_entity_ticks: u32,
+    pub entity_cull_distance: u32,
 }
 
 impl Default for Config {
@@ -17,6 +21,10 @@ impl Default for Config {
             occlusion_enabled: true,
             skip_invisible_rebuilds: true,
             log_interval_ticks: 100,
+            adaptive_enabled: true,
+            target_fps: 60,
+            max_block_entity_ticks: 128,
+            entity_cull_distance: 48,
         }
     }
 }
@@ -52,6 +60,10 @@ pub fn config_from_properties(text: &str) -> Config {
     c.occlusion_enabled = get_bool("occlusionEnabled", c.occlusion_enabled);
     c.skip_invisible_rebuilds = get_bool("skipInvisibleRebuilds", c.skip_invisible_rebuilds);
     c.log_interval_ticks = get_u32("logIntervalTicks", c.log_interval_ticks, 20, 1200);
+    c.adaptive_enabled = get_bool("adaptiveEnabled", c.adaptive_enabled);
+    c.target_fps = get_u32("targetFps", c.target_fps, 20, 240);
+    c.max_block_entity_ticks = get_u32("maxBlockEntityTicks", c.max_block_entity_ticks, 8, 512);
+    c.entity_cull_distance = get_u32("entityCullDistance", c.entity_cull_distance, 8, 64);
     c
 }
 
@@ -89,6 +101,26 @@ mod tests {
     }
 
     #[test]
+    fn parses_new_keys_with_clamping() {
+        let c = config_from_properties(
+            "adaptiveEnabled=false\ntargetFps=999\nmaxBlockEntityTicks=1\nentityCullDistance=500\n",
+        );
+        assert!(!c.adaptive_enabled);
+        assert_eq!(c.target_fps, 240);
+        assert_eq!(c.max_block_entity_ticks, 8);
+        assert_eq!(c.entity_cull_distance, 64);
+    }
+
+    #[test]
+    fn new_keys_default_when_absent() {
+        let c = config_from_properties("cullRadius=2\n");
+        assert!(c.adaptive_enabled);
+        assert_eq!(c.target_fps, 60);
+        assert_eq!(c.max_block_entity_ticks, 128);
+        assert_eq!(c.entity_cull_distance, 48);
+    }
+
+    #[test]
     fn missing_file_uses_defaults() {
         assert_eq!(
             load_or_default(Path::new("/nonexistent/rustperf.properties")),
@@ -99,11 +131,15 @@ mod tests {
 
 pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
     let text = format!(
-        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\n",
+        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\n",
         config.cull_radius,
         config.occlusion_enabled,
         config.skip_invisible_rebuilds,
-        config.log_interval_ticks
+        config.log_interval_ticks,
+        config.adaptive_enabled,
+        config.target_fps,
+        config.max_block_entity_ticks,
+        config.entity_cull_distance
     );
     fs::write(path, text)
 }

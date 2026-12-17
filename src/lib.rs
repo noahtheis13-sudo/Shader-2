@@ -1,9 +1,11 @@
+pub mod adaptive;
 pub mod arena;
 pub mod bench;
 pub mod bitset;
 pub mod codec;
 pub mod config;
 pub mod cull;
+pub mod entity;
 pub mod frustum;
 pub mod heightmap;
 pub mod light;
@@ -18,6 +20,7 @@ pub mod rle;
 pub mod spatial;
 pub mod stats;
 pub mod stream;
+pub mod tick;
 pub mod workers;
 
 pub const MINECRAFT_VERSION: &str = "26.3";

@@ -1,7 +1,10 @@
+use crate::adaptive::AdaptiveQuality;
 use crate::config::Config;
 use crate::cull::{count_visible, cull_chunks, diff_masks, occlusion_cull};
+use crate::entity::{cull_entities_par, Entity};
 use crate::frustum::build_frustum_planes;
 use crate::stats::RollingStats;
+use crate::tick::{TickCandidate, TickScheduler};
 use std::time::Instant;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,18 +22,87 @@ pub struct Pipeline {
     prev_occlusion: i64,
     tick_ms: RollingStats,
     visible_ratio: RollingStats,
+    adaptive: AdaptiveQuality,
+    tick_sched: TickScheduler,
 }
 
 #[allow(clippy::too_many_arguments)]
 impl Pipeline {
     pub fn new(config: Config) -> Self {
+        let adaptive = AdaptiveQuality::new(config.target_fps as f32, config.adaptive_enabled);
+        let tick_sched = TickScheduler::new(
+            config.max_block_entity_ticks,
+            config.entity_cull_distance as f64,
+            8,
+        );
         Pipeline {
             config,
             prev_frustum: 0,
             prev_occlusion: 0,
             tick_ms: RollingStats::new(),
             visible_ratio: RollingStats::new(),
+            adaptive,
+            tick_sched,
         }
+    }
+
+    /// Hot-reload a new config and reconfigure the adaptive/tick subsystems.
+    pub fn reload_config(&mut self, config: Config) {
+        self.adaptive = AdaptiveQuality::new(config.target_fps as f32, config.adaptive_enabled);
+        self.tick_sched = TickScheduler::new(
+            config.max_block_entity_ticks,
+            config.entity_cull_distance as f64,
+            8,
+        );
+        self.config = config;
+    }
+
+    /// Current adaptive quality level (0 = best quality, 3 = max performance).
+    pub fn adaptive_level(&self) -> u8 {
+        self.adaptive.level()
+    }
+
+    /// Feed an FPS sample into the adaptive quality controller.
+    pub fn update_adaptive(&mut self, fps: f32) -> Option<u8> {
+        self.adaptive.update(fps)
+    }
+
+    /// Entity culling using the configured entity cull distance and the
+    /// adaptive quality level (higher level = shorter distance).
+    pub fn cull_entities(
+        &self,
+        cam: (f64, f64, f64),
+        yaw_rad: f64,
+        pitch_rad: f64,
+        fov_deg: f64,
+        aspect: f64,
+        entities: &[Entity],
+    ) -> Vec<bool> {
+        let tan_half_v = (fov_deg.to_radians() / 2.0).tan();
+        let planes = build_frustum_planes(
+            cam.0,
+            cam.1,
+            cam.2,
+            yaw_rad,
+            pitch_rad,
+            tan_half_v * aspect,
+            tan_half_v,
+            0.05,
+            512.0,
+        );
+        let base = self.config.entity_cull_distance as f64;
+        let scale = match self.adaptive.level() {
+            0 => 1.0,
+            1 => 0.75,
+            2 => 0.5,
+            _ => 0.375,
+        };
+        cull_entities_par(&planes, cam, (base * scale).max(8.0), entities)
+    }
+
+    /// Select which block entities tick this round (budget + distance throttle).
+    pub fn select_block_entity_ticks(&mut self, candidates: &[TickCandidate]) -> Vec<u32> {
+        self.tick_sched.select_batch(candidates)
     }
 
     pub fn tick_ms_stats(&self) -> &RollingStats {
@@ -137,6 +209,75 @@ mod tests {
 
     fn flat_world(size: usize) -> Vec<i32> {
         vec![64i32; size * size]
+    }
+
+    #[test]
+    fn pipeline_culls_entities_by_distance() {
+        let p = Pipeline::new(Config::default());
+        let ents = vec![
+            Entity {
+                id: 1,
+                min: (-0.5, 0.0, 9.5),
+                max: (0.5, 2.0, 10.5),
+                vehicle: None,
+            },
+            Entity {
+                id: 2,
+                min: (-0.5, 0.0, 99.5),
+                max: (0.5, 2.0, 100.5),
+                vehicle: None,
+            },
+        ];
+        let v = p.cull_entities((0.0, 1.0, 0.0), 0.0, 0.0, 90.0, 1.0, &ents);
+        assert_eq!(v, vec![true, false]);
+    }
+
+    #[test]
+    fn pipeline_block_entity_ticks_respect_budget() {
+        let mut p = Pipeline::new(Config {
+            max_block_entity_ticks: 2,
+            ..Default::default()
+        });
+        let cands = vec![
+            TickCandidate {
+                id: 1,
+                dist_sq: 1.0,
+            },
+            TickCandidate {
+                id: 2,
+                dist_sq: 4.0,
+            },
+            TickCandidate {
+                id: 3,
+                dist_sq: 9.0,
+            },
+        ];
+        assert_eq!(p.select_block_entity_ticks(&cands), vec![1, 2]);
+    }
+
+    #[test]
+    fn pipeline_adaptive_level_reacts_to_fps() {
+        let mut p = Pipeline::new(Config::default());
+        for _ in 0..3 {
+            p.update_adaptive(20.0);
+        }
+        assert!(p.adaptive_level() > 1);
+    }
+
+    #[test]
+    fn pipeline_reload_config_reconfigures() {
+        let mut p = Pipeline::new(Config::default());
+        let c = Config {
+            target_fps: 120,
+            adaptive_enabled: false,
+            max_block_entity_ticks: 8,
+            ..Default::default()
+        };
+        p.reload_config(c.clone());
+        assert_eq!(p.config(), &c);
+        for _ in 0..5 {
+            assert_eq!(p.update_adaptive(5.0), None, "adaptive disabled");
+        }
     }
 
     #[test]

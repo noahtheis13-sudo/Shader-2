@@ -1,0 +1,203 @@
+//! Adaptive quality scaling (inspired by Dynamic FPS / Adaptive Performance):
+//! monitors the FPS counter and steps a quality level up/down with hysteresis
+//! so the level does not oscillate. Higher level = more aggressive culling
+//! and smaller tick budgets.
+
+use crate::stats::FpsCounter;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct QualitySettings {
+    pub level: u8,
+    pub cull_radius: u32,
+    pub entity_render_distance: f64,
+    pub tick_budget: u32,
+}
+
+pub const LEVEL_COUNT: u8 = 4;
+
+/// Level 0 = highest quality (vanilla-like), level 3 = max performance.
+fn settings_for_level(level: u8) -> QualitySettings {
+    let level = level.min(LEVEL_COUNT - 1);
+    match level {
+        0 => QualitySettings {
+            level,
+            cull_radius: 1,
+            entity_render_distance: 64.0,
+            tick_budget: 256,
+        },
+        1 => QualitySettings {
+            level,
+            cull_radius: 2,
+            entity_render_distance: 48.0,
+            tick_budget: 128,
+        },
+        2 => QualitySettings {
+            level,
+            cull_radius: 2,
+            entity_render_distance: 32.0,
+            tick_budget: 64,
+        },
+        _ => QualitySettings {
+            level: 3,
+            cull_radius: 3,
+            entity_render_distance: 24.0,
+            tick_budget: 32,
+        },
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct AdaptiveQuality {
+    pub target_fps: f32,
+    /// FPS must stay below `low` for `down_streak_limit` consecutive seconds
+    /// before stepping down (stepping down = higher level = more performance).
+    pub low_fps: f32,
+    pub high_fps: f32,
+    level: u8,
+    down_streak: u32,
+    up_streak: u32,
+    streak_limit: u32,
+    enabled: bool,
+}
+
+impl AdaptiveQuality {
+    pub fn new(target_fps: f32, enabled: bool) -> Self {
+        AdaptiveQuality {
+            target_fps: target_fps.clamp(20.0, 240.0),
+            low_fps: (target_fps * 0.85).max(10.0),
+            high_fps: (target_fps * 1.10).max(15.0),
+            level: 1,
+            down_streak: 0,
+            up_streak: 0,
+            streak_limit: 3,
+            enabled,
+        }
+    }
+
+    pub fn level(&self) -> u8 {
+        self.level
+    }
+
+    pub fn settings(&self) -> QualitySettings {
+        settings_for_level(self.level)
+    }
+
+    /// Feed one FPS sample (one per second is typical). Returns the new level
+    /// if it changed.
+    pub fn update(&mut self, fps: f32) -> Option<u8> {
+        if !self.enabled || fps <= 0.0 {
+            return None;
+        }
+        if fps < self.low_fps && self.level < LEVEL_COUNT - 1 {
+            self.down_streak += 1;
+            self.up_streak = 0;
+            if self.down_streak >= self.streak_limit {
+                self.down_streak = 0;
+                self.level += 1;
+                return Some(self.level);
+            }
+        } else if fps > self.high_fps && self.level > 0 {
+            self.up_streak += 1;
+            self.down_streak = 0;
+            if self.up_streak >= self.streak_limit {
+                self.up_streak = 0;
+                self.level -= 1;
+                return Some(self.level);
+            }
+        } else {
+            self.down_streak = 0;
+            self.up_streak = 0;
+        }
+        None
+    }
+
+    /// Convenience: pull the current fps from a counter and update.
+    pub fn update_from_counter(&mut self, counter: &FpsCounter) -> Option<u8> {
+        let fps = counter.fps();
+        self.update(fps)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn steps_down_after_sustained_low_fps() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        assert_eq!(q.level(), 1);
+        assert_eq!(q.update(30.0), None);
+        assert_eq!(q.update(30.0), None);
+        assert_eq!(q.update(30.0), Some(2), "3 low samples -> level 2");
+        assert_eq!(q.level(), 2);
+    }
+
+    #[test]
+    fn steps_up_after_sustained_high_fps() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        q.level = 2;
+        for _ in 0..3 {
+            q.update(90.0);
+        }
+        assert_eq!(q.level(), 1);
+    }
+
+    #[test]
+    fn hysteresis_prevents_oscillation() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        // fps in the dead zone between low(51) and high(66): no change
+        for _ in 0..10 {
+            assert_eq!(q.update(58.0), None);
+        }
+        assert_eq!(q.level(), 1);
+    }
+
+    #[test]
+    fn disabled_never_changes() {
+        let mut q = AdaptiveQuality::new(60.0, false);
+        for _ in 0..10 {
+            assert_eq!(q.update(1.0), None);
+        }
+        assert_eq!(q.level(), 1);
+    }
+
+    #[test]
+    fn level_never_exceeds_bounds() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        for _ in 0..20 {
+            q.update(5.0);
+        }
+        assert_eq!(q.level(), LEVEL_COUNT - 1);
+        for _ in 0..20 {
+            q.update(240.0);
+        }
+        assert_eq!(q.level(), 0);
+    }
+
+    #[test]
+    fn settings_are_monotonic_in_performance() {
+        let s0 = settings_for_level(0);
+        let s3 = settings_for_level(3);
+        assert!(s3.tick_budget < s0.tick_budget);
+        assert!(s3.entity_render_distance < s0.entity_render_distance);
+        assert!(s3.cull_radius >= s0.cull_radius);
+    }
+
+    #[test]
+    fn works_with_fps_counter() {
+        let mut counter = FpsCounter::new();
+        let mut q = AdaptiveQuality::new(60.0, true);
+        // simulate ~30 fps, one update per second for 5 seconds
+        for sec in 0..5u64 {
+            for f in 0..30u64 {
+                counter.record_frame(sec * 1000 + f * 33);
+            }
+            q.update_from_counter(&counter);
+        }
+        assert!(
+            q.level() > 1,
+            "expected level > 1 after sustained 30 fps, got {}",
+            q.level()
+        );
+    }
+}

@@ -19,6 +19,10 @@ public class RustPerfConfigScreen extends Screen {
     private boolean skipInvisibleRebuilds = true;
     private int cullRadius = 2;
     private int logIntervalTicks = 100;
+    private boolean adaptiveEnabled = true;
+    private int targetFps = 60;
+    private int maxBlockEntityTicks = 128;
+    private int entityCullDistance = 48;
 
     public RustPerfConfigScreen(Screen parent) {
         super(Component.literal("RustPerf Settings"));
@@ -39,6 +43,10 @@ public class RustPerfConfigScreen extends Screen {
         skipInvisibleRebuilds = Boolean.parseBoolean(p.getProperty("skipInvisibleRebuilds", "true"));
         cullRadius = Integer.parseInt(p.getProperty("cullRadius", "2"));
         logIntervalTicks = Integer.parseInt(p.getProperty("logIntervalTicks", "100"));
+        adaptiveEnabled = Boolean.parseBoolean(p.getProperty("adaptiveEnabled", "true"));
+        targetFps = Integer.parseInt(p.getProperty("targetFps", "60"));
+        maxBlockEntityTicks = Integer.parseInt(p.getProperty("maxBlockEntityTicks", "128"));
+        entityCullDistance = Integer.parseInt(p.getProperty("entityCullDistance", "48"));
     }
 
     private void save() {
@@ -47,6 +55,10 @@ public class RustPerfConfigScreen extends Screen {
         p.setProperty("skipInvisibleRebuilds", Boolean.toString(skipInvisibleRebuilds));
         p.setProperty("cullRadius", Integer.toString(cullRadius));
         p.setProperty("logIntervalTicks", Integer.toString(logIntervalTicks));
+        p.setProperty("adaptiveEnabled", Boolean.toString(adaptiveEnabled));
+        p.setProperty("targetFps", Integer.toString(targetFps));
+        p.setProperty("maxBlockEntityTicks", Integer.toString(maxBlockEntityTicks));
+        p.setProperty("entityCullDistance", Integer.toString(entityCullDistance));
         try (OutputStream out = Files.newOutputStream(configFile())) {
             p.store(out, "RustPerf configuration (hot-reloaded by the native core)");
         } catch (IOException e) {
@@ -85,6 +97,34 @@ public class RustPerfConfigScreen extends Screen {
                 b -> {
                     logIntervalTicks = logIntervalTicks == 100 ? 200 : logIntervalTicks == 200 ? 400 : 100;
                     b.setMessage(Component.literal("Log Interval: " + logIntervalTicks + " ticks"));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Adaptive Quality: " + (adaptiveEnabled ? "ON" : "OFF")),
+                b -> {
+                    adaptiveEnabled = !adaptiveEnabled;
+                    b.setMessage(Component.literal("Adaptive Quality: " + (adaptiveEnabled ? "ON" : "OFF")));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Target FPS: " + targetFps),
+                b -> {
+                    targetFps = targetFps >= 240 ? 30 : targetFps + 30;
+                    b.setMessage(Component.literal("Target FPS: " + targetFps));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Block-Entity Ticks/Tick: " + maxBlockEntityTicks),
+                b -> {
+                    maxBlockEntityTicks = maxBlockEntityTicks >= 512 ? 32 : maxBlockEntityTicks * 2;
+                    b.setMessage(Component.literal("Block-Entity Ticks/Tick: " + maxBlockEntityTicks));
+                }).bounds(centerX - 150, y, 300, 20).build());
+        y += 26;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Entity Cull Distance: " + entityCullDistance + " blocks"),
+                b -> {
+                    entityCullDistance = entityCullDistance >= 64 ? 16 : entityCullDistance + 8;
+                    b.setMessage(Component.literal("Entity Cull Distance: " + entityCullDistance + " blocks"));
                 }).bounds(centerX - 150, y, 300, 20).build());
         y += 40;
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
