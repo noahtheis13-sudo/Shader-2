@@ -1,9 +1,9 @@
 use jni::objects::{JClass, JDoubleArray, JIntArray, JLongArray};
-use jni::sys::{jint, jintArray, jlong, jlongArray};
+use jni::sys::{jdouble, jint, jintArray, jlong, jlongArray};
 use jni::JNIEnv;
 use rayon::prelude::*;
 
-const ABI_VERSION: jint = 2;
+const ABI_VERSION: jint = 3;
 const PLANE_COUNT: usize = 6;
 const PLANE_FLOATS: usize = 4;
 const CHUNK_SIZE: f64 = 16.0;
@@ -167,6 +167,106 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_unpack
     arr.as_raw()
 }
 
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_nativebridge_NativeBridge_occlusionCull(
+    env: JNIEnv,
+    _class: JClass,
+    heightmap: JIntArray,
+    width: jint,
+    depth: jint,
+    min_x: jint,
+    min_z: jint,
+    cam_x: jdouble,
+    cam_y: jdouble,
+    cam_z: jdouble,
+    chunk_x: JIntArray,
+    chunk_z: JIntArray,
+) -> jlong {
+    let w = width as usize;
+    let d = depth as usize;
+    let hm_len = env.get_array_length(&heightmap).unwrap_or(0) as usize;
+    if w == 0 || d == 0 || hm_len != w * d {
+        return 0;
+    }
+    let mut hm = vec![0i32; hm_len];
+    if env.get_int_array_region(heightmap, 0, &mut hm).is_err() {
+        return 0;
+    }
+
+    let x_len = env.get_array_length(&chunk_x).unwrap_or(0);
+    let z_len = env.get_array_length(&chunk_z).unwrap_or(0);
+    if x_len <= 0 || x_len != z_len || x_len as usize > MAX_CHUNKS {
+        return 0;
+    }
+    let count = x_len as usize;
+    let mut x_buf = vec![0i32; count];
+    let mut z_buf = vec![0i32; count];
+    if env.get_int_array_region(chunk_x, 0, &mut x_buf).is_err()
+        || env.get_int_array_region(chunk_z, 0, &mut z_buf).is_err()
+    {
+        return 0;
+    }
+
+    let mut mask: jlong = 0;
+    for i in 0..count {
+        if chunk_visible_by_horizon(
+            &hm, w, d, min_x as i64, min_z as i64,
+            cam_x, cam_y, cam_z,
+            x_buf[i] as f64, z_buf[i] as f64,
+        ) {
+            mask |= 1 << i;
+        }
+    }
+    mask
+}
+
+fn chunk_visible_by_horizon(
+    hm: &[i32], w: usize, d: usize, min_x: i64, min_z: i64,
+    cam_x: f64, cam_y: f64, cam_z: f64,
+    chunk_cx: f64, chunk_cz: f64,
+) -> bool {
+    let dx = chunk_cx - cam_x;
+    let dz = chunk_cz - cam_z;
+    let dist = (dx * dx + dz * dz).sqrt();
+    if dist < 1.0 {
+        return true;
+    }
+
+    let ccx = chunk_cx.floor() as i64 - min_x;
+    let ccz = chunk_cz.floor() as i64 - min_z;
+    let chunk_top = if ccx >= 0 && ccz >= 0 && (ccx as usize) < w && (ccz as usize) < d {
+        hm[ccx as usize + ccz as usize * w] as f64 + 2.0
+    } else {
+        WORLD_MAX_Y
+    };
+    let chunk_angle = (chunk_top - cam_y) / dist;
+
+    let mut max_occluder = f64::NEG_INFINITY;
+    const STEPS: usize = 24;
+    for k in 1..=STEPS {
+        let t = k as f64 / STEPS as f64;
+        if dist * t > dist - 8.0 {
+            break;
+        }
+        let px = cam_x + dx * t;
+        let pz = cam_z + dz * t;
+        let ix = px.floor() as i64 - min_x;
+        let iz = pz.floor() as i64 - min_z;
+        if ix >= 0 && iz >= 0 && (ix as usize) < w && (iz as usize) < d {
+            let h = hm[ix as usize + iz as usize * w] as f64;
+            let d_here = dist * t;
+            if d_here > 0.5 {
+                let angle = (h - cam_y) / d_here;
+                if angle > max_occluder {
+                    max_occluder = angle;
+                }
+            }
+        }
+    }
+
+    chunk_angle >= max_occluder
+}
+
 fn pack_bits(values: &[i32], bits: usize) -> Vec<u64> {
     let per_long = 64 / bits;
     let longs = values.len().div_ceil(per_long);
@@ -261,6 +361,33 @@ mod tests {
         let values = vec![5i32; 4096];
         let packed = pack_bits(&values, 4);
         assert!(packed.len() * 8 < values.len() * 4);
+    }
+
+    #[test]
+    fn occlusion_flat_world_all_visible() {
+        let w = 32usize;
+        let d = 32usize;
+        let hm = vec![0i32; w * d];
+        for cx in [0.0f64, 16.0, 32.0] {
+            for cz in [0.0f64, 16.0] {
+                assert!(chunk_visible_by_horizon(&hm, w, d, 0, 0, 8.0, 100.0, 8.0, cx + 8.0, cz + 8.0));
+            }
+        }
+    }
+
+    #[test]
+    fn occlusion_wall_hides_far_chunk() {
+        let w = 64usize;
+        let d = 64usize;
+        let mut hm = vec![0i32; w * d];
+        for x in 32..36 {
+            for z in 0..d {
+                hm[x + z * w] = 200;
+            }
+        }
+        let cam = (-24.0f64, 100.0, 8.0);
+        assert!(chunk_visible_by_horizon(&hm, w, d, -32, -32, cam.0, cam.1, cam.2, -8.0, 8.0));
+        assert!(!chunk_visible_by_horizon(&hm, w, d, -32, -32, cam.0, cam.1, cam.2, 8.0, 8.0));
     }
 
     #[test]

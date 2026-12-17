@@ -7,9 +7,21 @@ written in **Rust** and loaded into the JVM via **JNI**.
 
 | Feature | Inspiration | Implementation |
 |---|---|---|
-| Frustum culling of chunks | Sodium | `cullChunks` — AABB-vs-frustum test in Rust, returns a visibility bitmask; runs every 100 ticks around the player |
+| Frustum culling of chunks | Sodium | `cullChunks` — AABB-vs-frustum test in Rust, returns a visibility bitmask; runs periodically around the player |
+| Occlusion culling via terrain horizon | Sodium / classic software occlusion | `occlusionCull` — per-chunk horizon-angle test over a real world heightmap in Rust |
 | Multithreaded heightmap computation | C2ME (parallel chunk work) | `computeHeightmap` — per-column top-block scan parallelized with **rayon** |
 | Packed block-state palette | FerriteCore (memory reduction) | `packPalette` / `unpackPalette` — bit-packed palette storage (e.g. 4 bits/state instead of 4 bytes) |
+
+## Configuration
+
+`config/rustperf.properties` (created on first start with defaults):
+
+```properties
+cullEnabled=true
+occlusionEnabled=true
+cullRadius=2
+logIntervalTicks=100
+```
 
 ## Architecture
 
@@ -30,7 +42,8 @@ The native library is bundled inside the mod jar under
 
 ## In-game commands
 
-- `/rustperf culltest` — frustum-culls the 5x5 chunk area around you via the Rust core and reports visible/total
+- `/rustperf status` — native core state (ABI version) and active config
+- `/rustperf culltest` — frustum + occlusion culling of the chunk area around you via the Rust core, reports visible/total for both
 - `/rustperf heightmaptest` — computes a synthetic 16x16x320 heightmap natively (rayon) vs. a Java loop and compares time + result
 - `/rustperf palettebench <size>` — benchmarks native bit-packed palette vs. Java HashMap palette (time + memory)
 

@@ -1,6 +1,7 @@
 package com.noahtheis13.rustperf;
 
 import com.noahtheis13.rustperf.commands.RustPerfCommands;
+import com.noahtheis13.rustperf.config.RustPerfConfig;
 import com.noahtheis13.rustperf.nativebridge.NativeBridge;
 import com.noahtheis13.rustperf.perf.ChunkCuller;
 import net.fabricmc.api.ClientModInitializer;
@@ -15,6 +16,7 @@ public class RustPerfMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        RustPerfConfig.load();
         try {
             NativeBridge.init();
             LOGGER.info("Native Rust core loaded (ABI version {})", NativeBridge.nativeVersion());

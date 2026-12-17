@@ -1,17 +1,17 @@
 package com.noahtheis13.rustperf.perf;
 
 import com.noahtheis13.rustperf.RustPerfMod;
+import com.noahtheis13.rustperf.config.RustPerfConfig;
 import com.noahtheis13.rustperf.nativebridge.NativeBridge;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Heightmap;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class ChunkCuller {
-    private static final int RADIUS = 2;
-    private static final int MAX_CHUNKS = (2 * RADIUS + 1) * (2 * RADIUS + 1);
     private static final double NEAR = 0.05;
     private static final double FAR = 512.0;
 
@@ -22,13 +22,14 @@ public final class ChunkCuller {
 
     public static void onClientTick(MinecraftClient client) {
         tickCounter++;
-        if (tickCounter % 100 != 0) {
+        if (tickCounter % RustPerfConfig.logIntervalTicks() != 0) {
             return;
         }
         int[] result = runCull(client);
         if (result != null) {
-            RustPerfMod.LOGGER.debug("Native cull: {}/{} chunks visible around ({}, {})",
-                result[1], result[0], result[2], result[3]);
+            RustPerfMod.LOGGER.debug(
+                "Native cull around ({}, {}): frustum {}/{} | occlusion {}/{}",
+                result[3], result[4], result[1], result[0], result[2], result[0]);
         }
     }
 
@@ -37,10 +38,13 @@ public final class ChunkCuller {
             return null;
         }
 
+        int radius = RustPerfConfig.cullRadius();
+        int side = 2 * radius + 1;
+        int maxChunks = side * side;
         ChunkPos center = client.player.getChunkPos();
-        List<ChunkPos> chunks = new ArrayList<>(MAX_CHUNKS);
-        for (int dx = -RADIUS; dx <= RADIUS; dx++) {
-            for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+        List<ChunkPos> chunks = new ArrayList<>(maxChunks);
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
                 chunks.add(new ChunkPos(center.x + dx, center.z + dz));
             }
         }
@@ -63,7 +67,37 @@ public final class ChunkCuller {
             zs[i] = chunks.get(i).z;
         }
 
-        long visibleMask = NativeBridge.cullChunks(planes, xs, zs);
-        return new int[]{chunks.size(), Long.bitCount(visibleMask), center.x, center.z};
+        int frustumVisible = 0;
+        if (RustPerfConfig.cullEnabled()) {
+            frustumVisible = Long.bitCount(NativeBridge.cullChunks(planes, xs, zs));
+        }
+
+        int occlusionVisible = 0;
+        if (RustPerfConfig.occlusionEnabled()) {
+            int[] heightmap = buildHeightmap(client, center, radius);
+            if (heightmap != null) {
+                int w = side * 16;
+                occlusionVisible = Long.bitCount(NativeBridge.occlusionCull(
+                    heightmap, w, w,
+                    (center.x - radius) * 16, (center.z - radius) * 16,
+                    cam.x, cam.y, cam.z, xs, zs));
+            }
+        }
+
+        return new int[]{chunks.size(), frustumVisible, occlusionVisible, center.x, center.z};
+    }
+
+    private static int[] buildHeightmap(MinecraftClient client, ChunkPos center, int radius) {
+        int side = 2 * radius + 1;
+        int w = side * 16;
+        int minX = (center.x - radius) * 16;
+        int minZ = (center.z - radius) * 16;
+        int[] heightmap = new int[w * w];
+        for (int x = 0; x < w; x++) {
+            for (int z = 0; z < w; z++) {
+                heightmap[x + z * w] = client.world.getTopY(Heightmap.Type.MOTION_BLOCKING, minX + x, minZ + z);
+            }
+        }
+        return heightmap;
     }
 }

@@ -3,6 +3,7 @@ package com.noahtheis13.rustperf.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.noahtheis13.rustperf.config.RustPerfConfig;
 import com.noahtheis13.rustperf.nativebridge.NativeBridge;
 import com.noahtheis13.rustperf.perf.ChunkCuller;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
@@ -21,6 +22,8 @@ public final class RustPerfCommands {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         dispatcher.register(ClientCommandManager.literal("rustperf")
+            .then(ClientCommandManager.literal("status")
+                .executes(RustPerfCommands::status))
             .then(ClientCommandManager.literal("culltest")
                 .executes(RustPerfCommands::cullTest))
             .then(ClientCommandManager.literal("heightmaptest")
@@ -28,6 +31,17 @@ public final class RustPerfCommands {
             .then(ClientCommandManager.literal("palettebench")
                 .then(ClientCommandManager.argument("size", IntegerArgumentType.integer(1024, 100_000_000))
                     .executes(RustPerfCommands::paletteBench))));
+    }
+
+    private static int status(CommandContext<FabricClientCommandSource> ctx) {
+        FabricClientCommandSource source = ctx.getSource();
+        int abi = NativeBridge.isLoaded() ? NativeBridge.nativeVersion() : -1;
+        source.sendFeedback(Text.literal(String.format(
+            "RustPerf status: native loaded=%s (ABI %d) | frustum cull=%s | occlusion cull=%s | cullRadius=%d | logInterval=%d ticks",
+            NativeBridge.isLoaded(), abi,
+            RustPerfConfig.cullEnabled(), RustPerfConfig.occlusionEnabled(),
+            RustPerfConfig.cullRadius(), RustPerfConfig.logIntervalTicks())));
+        return 1;
     }
 
     private static int cullTest(CommandContext<FabricClientCommandSource> ctx) {
@@ -42,8 +56,8 @@ public final class RustPerfCommands {
             return 0;
         }
         source.sendFeedback(Text.literal(String.format(
-            "Frustum cull around chunk (%d, %d): %d/%d chunks visible (native Rust core).",
-            result[2], result[3], result[1], result[0])));
+            "Cull around chunk (%d, %d): frustum %d/%d visible | occlusion %d/%d visible (native Rust core).",
+            result[3], result[4], result[1], result[0], result[2], result[0])));
         return 1;
     }
 

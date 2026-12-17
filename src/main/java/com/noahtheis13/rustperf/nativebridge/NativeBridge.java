@@ -22,6 +22,10 @@ public final class NativeBridge {
 
     public static native long cullChunks(double[] planes, int[] chunkX, int[] chunkZ);
 
+    public static native long occlusionCull(int[] heightmap, int width, int depth, int minX, int minZ,
+                                             double camX, double camY, double camZ,
+                                             int[] chunkX, int[] chunkZ);
+
     public static native int[] computeHeightmap(int[] blocks, int width, int depth, int height, int minY);
 
     public static native long[] packPalette(int[] states, int bitsPerEntry);
