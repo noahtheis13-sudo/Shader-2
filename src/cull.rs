@@ -1,0 +1,187 @@
+pub const PLANE_COUNT: usize = 6;
+pub const PLANE_FLOATS: usize = 4;
+pub const CHUNK_SIZE: f64 = 16.0;
+pub const WORLD_MIN_Y: f64 = -64.0;
+pub const WORLD_MAX_Y: f64 = 320.0;
+pub const MAX_CHUNKS: usize = 64;
+
+pub fn cull_chunks(planes: &[f64], chunk_x: &[i32], chunk_z: &[i32]) -> i64 {
+    if planes.len() < PLANE_COUNT * PLANE_FLOATS || chunk_x.is_empty()
+        || chunk_x.len() != chunk_z.len() || chunk_x.len() > MAX_CHUNKS
+    {
+        return 0;
+    }
+    let mut mask: i64 = 0;
+    for i in 0..chunk_x.len() {
+        let min_x = chunk_x[i] as f64 * CHUNK_SIZE;
+        let max_x = min_x + CHUNK_SIZE;
+        let min_z = chunk_z[i] as f64 * CHUNK_SIZE;
+        let max_z = min_z + CHUNK_SIZE;
+        if aabb_visible(planes, min_x, max_x, min_z, max_z) {
+            mask |= 1 << i;
+        }
+    }
+    mask
+}
+
+pub fn occlusion_cull(
+    heightmap: &[i32], width: usize, depth: usize, min_x: i64, min_z: i64,
+    cam_x: f64, cam_y: f64, cam_z: f64, chunk_x: &[i32], chunk_z: &[i32],
+) -> i64 {
+    if width == 0 || depth == 0 || heightmap.len() != width * depth
+        || chunk_x.len() != chunk_z.len() || chunk_x.len() > MAX_CHUNKS
+    {
+        return 0;
+    }
+    let mut mask: i64 = 0;
+    for i in 0..chunk_x.len() {
+        let cx = chunk_x[i] as f64 * CHUNK_SIZE + 8.0;
+        let cz = chunk_z[i] as f64 * CHUNK_SIZE + 8.0;
+        if chunk_visible_by_horizon(heightmap, width, depth, min_x, min_z, cam_x, cam_y, cam_z, cx, cz) {
+            mask |= 1 << i;
+        }
+    }
+    mask
+}
+
+pub fn diff_masks(prev: i64, curr: i64) -> i64 {
+    prev ^ curr
+}
+
+fn chunk_visible_by_horizon(
+    hm: &[i32], w: usize, d: usize, min_x: i64, min_z: i64,
+    cam_x: f64, cam_y: f64, cam_z: f64, chunk_cx: f64, chunk_cz: f64,
+) -> bool {
+    let dx = chunk_cx - cam_x;
+    let dz = chunk_cz - cam_z;
+    let dist = (dx * dx + dz * dz).sqrt();
+    if dist < 1.0 {
+        return true;
+    }
+
+    let ccx = chunk_cx.floor() as i64 - min_x;
+    let ccz = chunk_cz.floor() as i64 - min_z;
+    let chunk_top = if ccx >= 0 && ccz >= 0 && (ccx as usize) < w && (ccz as usize) < d {
+        hm[ccx as usize + ccz as usize * w] as f64 + 2.0
+    } else {
+        WORLD_MAX_Y
+    };
+    let chunk_angle = (chunk_top - cam_y) / dist;
+
+    let mut max_occluder = f64::NEG_INFINITY;
+    const STEPS: usize = 24;
+    for k in 1..=STEPS {
+        let t = k as f64 / STEPS as f64;
+        if dist * t > dist - 8.0 {
+            break;
+        }
+        let px = cam_x + dx * t;
+        let pz = cam_z + dz * t;
+        let ix = px.floor() as i64 - min_x;
+        let iz = pz.floor() as i64 - min_z;
+        if ix >= 0 && iz >= 0 && (ix as usize) < w && (iz as usize) < d {
+            let h = hm[ix as usize + iz as usize * w] as f64;
+            let d_here = dist * t;
+            if d_here > 0.5 {
+                let angle = (h - cam_y) / d_here;
+                if angle > max_occluder {
+                    max_occluder = angle;
+                }
+            }
+        }
+    }
+
+    chunk_angle >= max_occluder
+}
+
+fn aabb_visible(planes: &[f64], min_x: f64, max_x: f64, min_z: f64, max_z: f64) -> bool {
+    for p in 0..PLANE_COUNT {
+        let base = p * PLANE_FLOATS;
+        let nx = planes[base];
+        let ny = planes[base + 1];
+        let nz = planes[base + 2];
+        let d = planes[base + 3];
+
+        let px = if nx >= 0.0 { max_x } else { min_x };
+        let py = if ny >= 0.0 { WORLD_MAX_Y } else { WORLD_MIN_Y };
+        let pz = if nz >= 0.0 { max_z } else { min_z };
+
+        if nx * px + ny * py + nz * pz + d < 0.0 {
+            return false;
+        }
+    }
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn planes_90deg() -> Vec<f64> {
+        let s = std::f64::consts::FRAC_1_SQRT_2;
+        vec![
+            0.0, 0.0, 1.0, -0.05,
+            0.0, 0.0, -1.0, 512.0,
+            s, 0.0, s, 0.0,
+            -s, 0.0, s, 0.0,
+            0.0, s, s, 0.0,
+            0.0, -s, s, 0.0,
+        ]
+    }
+
+    #[test]
+    fn chunk_in_front_is_visible() {
+        let p = planes_90deg();
+        assert!(aabb_visible(&p, 0.0, 16.0, 0.0, 16.0));
+    }
+
+    #[test]
+    fn chunk_behind_camera_is_culled() {
+        let p = planes_90deg();
+        assert!(!aabb_visible(&p, 0.0, 16.0, -160.0, -144.0));
+    }
+
+    #[test]
+    fn chunk_beyond_far_plane_is_culled() {
+        let p = planes_90deg();
+        assert!(!aabb_visible(&p, 0.0, 16.0, 600.0, 616.0));
+    }
+
+    #[test]
+    fn cull_chunks_bitmask() {
+        let p = planes_90deg();
+        let mask = cull_chunks(&p, &[0, 0], &[0, -10]);
+        assert_eq!(mask, 0b01);
+    }
+
+    #[test]
+    fn occlusion_flat_world_all_visible() {
+        let (w, d) = (32usize, 32usize);
+        let hm = vec![0i32; w * d];
+        for cx in [0.0f64, 16.0, 32.0] {
+            for cz in [0.0f64, 16.0] {
+                assert!(chunk_visible_by_horizon(&hm, w, d, 0, 0, 8.0, 100.0, 8.0, cx + 8.0, cz + 8.0));
+            }
+        }
+    }
+
+    #[test]
+    fn occlusion_wall_hides_far_chunk() {
+        let (w, d) = (64usize, 64usize);
+        let mut hm = vec![0i32; w * d];
+        for x in 32..36 {
+            for z in 0..d {
+                hm[x + z * w] = 200;
+            }
+        }
+        assert!(chunk_visible_by_horizon(&hm, w, d, -32, -32, -24.0, 100.0, 8.0, -8.0, 8.0));
+        assert!(!chunk_visible_by_horizon(&hm, w, d, -32, -32, -24.0, 100.0, 8.0, 8.0, 8.0));
+    }
+
+    #[test]
+    fn diff_masks_finds_changed_bits() {
+        assert_eq!(diff_masks(0b1010, 0b1010), 0);
+        assert_eq!(diff_masks(0b1010, 0b0110), 0b1100);
+        assert_eq!(diff_masks(-1, 0), -1);
+    }
+}

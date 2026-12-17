@@ -1,4 +1,0 @@
-{
-  "modmenu.nameTranslation.rustperf": "RustPerf",
-  "modmenu.descriptionTranslation.rustperf": "Client performance mod with a native Rust core loaded via JNI."
-}

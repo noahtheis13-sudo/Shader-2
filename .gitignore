@@ -1,10 +1,3 @@
-.gradle/
-build/
-run/
-out/
-target/
-*.class
-__pycache__/
-.idea/
-.vscode/
+/target
+Cargo.lock
 .DS_Store

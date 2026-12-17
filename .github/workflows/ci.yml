@@ -18,21 +18,7 @@ jobs:
           curl -sL "https://codeload.github.com/${{ github.repository }}/tar.gz/refs/heads/${{ env.SRC_REF }}" -o /tmp/src.tar.gz
           tar xzf /tmp/src.tar.gz -C "$GITHUB_WORKSPACE" --strip-components=1
       - uses: dtolnay/rust-toolchain@stable
-      - name: Test native core
-        run: cargo test --release --manifest-path rust/Cargo.toml
-      - name: Build native core
-        run: cargo build --release --manifest-path rust/Cargo.toml
-
-  java:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download source tarball (codeload, avoids sha256 git protocol)
-        run: |
-          curl -sL "https://codeload.github.com/${{ github.repository }}/tar.gz/refs/heads/${{ env.SRC_REF }}" -o /tmp/src.tar.gz
-          tar xzf /tmp/src.tar.gz -C "$GITHUB_WORKSPACE" --strip-components=1
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "26"
-      - name: Build mod
-        run: ./gradlew build --no-daemon
+      - name: Test
+        run: cargo test --release
+      - name: Build cdylib
+        run: cargo build --release
