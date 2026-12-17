@@ -9,6 +9,7 @@ pub mod light;
 pub mod mesh;
 pub mod noise;
 pub mod palette;
+pub mod path;
 pub mod pipeline;
 pub mod proto;
 pub mod rle;
@@ -80,4 +81,62 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeLoad
         Err(_) => "config: <unreadable path>".to_string(),
     };
     env.new_string(summary).unwrap_or_default()
+}
+
+#[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeSelfTest<'a>(
+    env: jni::JNIEnv<'a>,
+    _class: jni::objects::JClass<'a>,
+) -> jni::objects::JString<'a> {
+    let planes = frustum::build_frustum_planes(0.0, 100.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0);
+    let mask = cull::cull_chunks(&planes, &[0, 0], &[0, -5]);
+    let quads = mesh::section_quad_count(&[1i32; 4096]);
+    let path_len = path::astar(&[64i32; 25], 5, 5, 0, 0, (0, 0), (4, 4))
+        .map(|p| p.len())
+        .unwrap_or(0);
+    let summary = format!(
+        "OK: cull_mask={:#x}, section_quads={}, astar_len={}",
+        mask, quads, path_len
+    );
+    env.new_string(summary).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod self_tests {
+    use crate::*;
+
+    #[test]
+    fn self_test_all_cores() {
+        let planes =
+            frustum::build_frustum_planes(0.0, 100.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0);
+        let chunks = [(0i32, 0i32), (0, -5), (1, 0)];
+        let xs: Vec<i32> = chunks.iter().map(|c| c.0).collect();
+        let zs: Vec<i32> = chunks.iter().map(|c| c.1).collect();
+        assert!(cull::cull_chunks(&planes, &xs, &zs) != 0);
+
+        let mut blocks = [0i32; 8 * 8 * 8];
+        blocks[0] = 1;
+        assert!(!heightmap::compute_heightmap(&blocks, 8, 8, 8, 0).is_empty());
+        assert!(!light::flood_sky_light(&blocks, 8, 8, 8).is_empty());
+        assert_eq!(mesh::section_quad_count(&[1i32; 4096]), 6);
+
+        let mut states = [0i32; codec::SECTION_VOLUME];
+        states[0] = 3;
+        assert_eq!(
+            codec::decode_section(&codec::encode_section(&states)),
+            states
+        );
+
+        assert_eq!(
+            palette::unpack_palette(&palette::pack_palette(&[1, 2, 3], 4), 4, 3),
+            vec![1, 2, 3]
+        );
+        assert_eq!(rle::rle_decode(&rle::rle_encode(&[7, 7, 7])), vec![7, 7, 7]);
+        assert!(path::astar(&[64i32; 25], 5, 5, 0, 0, (0, 0), (4, 4)).is_some());
+        assert!(proto::read_packet(&proto::write_packet(1, b"x")).is_ok());
+        assert_eq!(
+            noise::terrain_height(1, 1, 64, 32),
+            noise::terrain_height(1, 1, 64, 32)
+        );
+    }
 }

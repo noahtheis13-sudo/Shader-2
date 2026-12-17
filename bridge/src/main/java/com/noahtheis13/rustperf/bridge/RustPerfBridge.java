@@ -18,7 +18,7 @@ public class RustPerfBridge implements ModInitializer {
     public void onInitialize() {
         try {
             loadNative("rustperf");
-            LOGGER.info("RustPerf native core loaded (ABI {}, MC {})", nativeInit(), nativeMinecraftVersion());
+            LOGGER.info("RustPerf native core loaded (ABI {}, MC {}) | self-test: {}", nativeInit(), nativeMinecraftVersion(), nativeSelfTest());
         } catch (UnsatisfiedLinkError e) {
             LOGGER.error("RustPerf native core could not be loaded; continuing without native acceleration", e);
         }
@@ -32,6 +32,8 @@ public class RustPerfBridge implements ModInitializer {
     private static native String nativeMinecraftVersionRaw();
 
     private static native String nativeLoadConfig(String path);
+
+    private static native String nativeSelfTest();
 
     private static String nativeMinecraftVersion() {
         return nativeMinecraftVersionRaw();

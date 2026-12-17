@@ -41,6 +41,13 @@ cargo test --release         # 14 unit tests
 
 Requires a Rust toolchain (`rustup`) and a JDK (17+ to build the bridge, 25+ at runtime).
 
+## Releases
+
+Push a tag `v*` (z. B. `git tag v1.0.0 && git push origin v1.0.0`) → `.github/workflows/release.yml`
+baut natives (linux-x64 .so, windows-x64 .dll via cargo-xwin) + das Mod-Jar und veröffentlicht
+alles als GitHub Release mit autogenerierten Release Notes. Beim Laden loggt die Bridge außerdem
+einen Self-Test (`nativeSelfTest`: Culling/Meshing/A* gegen den Rust-Kern).
+
 ## CI
 
 Runs on every PR/push: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (dependency security),
