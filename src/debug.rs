@@ -39,6 +39,8 @@ pub struct DebugSnapshot {
     pub tick_carry: u32,
     pub pool_reuse_ratio: f64,
     pub budget_utilization: f32,
+    pub sections_visible: u32,
+    pub sections_total: u32,
 }
 
 impl DebugSnapshot {
@@ -159,6 +161,16 @@ impl DebugOverlay {
             s.pool_reuse_ratio * 100.0,
             s.budget_utilization * 100.0
         )));
+        lines.push(DebugLine::plain(format!(
+            "Sections visible: {}/{} ({:.0}%)",
+            s.sections_visible,
+            s.sections_total,
+            if s.sections_total > 0 {
+                s.sections_visible as f64 / s.sections_total as f64 * 100.0
+            } else {
+                0.0
+            }
+        )));
         lines
     }
 
@@ -174,10 +186,15 @@ impl DebugOverlay {
         vec![DebugLine::colored(
             "b",
             format!(
-                "RustPerf: L{}/3, {:.0}% chunks culled, 1% low {:.0} fps",
+                "RustPerf: L{}/3, {:.0}% culled, 1% low {:.0} / p95 {:.0} fps",
                 s.quality_level,
                 s.culled_percent(),
-                s.one_percent_low
+                s.one_percent_low,
+                if s.p95_ms > 0.0 {
+                    1000.0 / s.p95_ms
+                } else {
+                    0.0
+                }
             ),
         )]
     }
@@ -205,6 +222,8 @@ mod tests {
             tick_carry: 0,
             pool_reuse_ratio: 0.75,
             budget_utilization: 0.6,
+            sections_visible: 100,
+            sections_total: 240,
         }
     }
 
@@ -212,7 +231,7 @@ mod tests {
     fn renders_header_and_lines() {
         let o = DebugOverlay::new(true);
         let lines = o.render(&sample());
-        assert_eq!(lines.len(), 7);
+        assert_eq!(lines.len(), 8);
         assert!(lines[0].text.contains("RustPerf"));
         assert!(lines[1].text.contains("FPS: 60"));
         assert!(lines[1].text.contains("1% low: 45"));
@@ -244,7 +263,7 @@ mod tests {
         let lines = o.render_right(&sample());
         assert_eq!(lines.len(), 1);
         assert!(lines[0].text.contains("RustPerf: L2/3"));
-        assert!(lines[0].text.contains("60% chunks culled"));
+        assert!(lines[0].text.contains("60% culled"));
         assert!(DebugOverlay::new(false).render_right(&sample()).is_empty());
     }
 

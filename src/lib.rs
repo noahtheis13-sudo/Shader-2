@@ -108,6 +108,8 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebu
         occlusion_visible: 0,
         frustum_delta: 0,
         occlusion_delta: 0,
+        sections_visible: 0,
+        sections_total: 0,
     };
     let mut snap = pipeline.debug_snapshot(&stats, 0, 0, 0.0);
     snap.fps = 0.0;

@@ -18,6 +18,8 @@ pub struct CullStats {
     pub occlusion_visible: u32,
     pub frustum_delta: u32,
     pub occlusion_delta: u32,
+    pub sections_visible: u32,
+    pub sections_total: u32,
 }
 
 pub struct Pipeline {
@@ -195,6 +197,8 @@ impl Pipeline {
             tick_carry: self.tick_sched.carried(),
             pool_reuse_ratio: self.vertex_pool.reuse_ratio(),
             budget_utilization: self.frame_budget.utilization(),
+            sections_visible: stats.sections_visible,
+            sections_total: stats.sections_total,
         }
     }
 
@@ -382,12 +386,16 @@ impl Pipeline {
             frustum_mask
         };
 
+        let section_masks = crate::cull::cull_sections(&planes, &xs, &zs, 24);
+        let sections_visible: u32 = section_masks.iter().map(|m| m.count_ones()).sum::<u32>();
         let stats = CullStats {
             total: chunks.len() as u32,
             frustum_visible: count_visible(frustum_mask),
             occlusion_visible: count_visible(occlusion_mask),
             frustum_delta: count_visible(diff_masks(self.prev_frustum, frustum_mask)),
             occlusion_delta: count_visible(diff_masks(self.prev_occlusion, occlusion_mask)),
+            sections_visible,
+            sections_total: chunks.len() as u32 * 24,
         };
         self.prev_frustum = frustum_mask;
         self.prev_occlusion = occlusion_mask;
@@ -521,11 +529,13 @@ mod tests {
             occlusion_visible: 40,
             frustum_delta: 0,
             occlusion_delta: 0,
+            sections_visible: 0,
+            sections_total: 0,
         };
         let mut snap = p.debug_snapshot(&stats, 50, 30, 0.9);
         snap.fps = 58.0;
         let lines = p.debug_lines(&snap);
-        assert_eq!(lines.len(), 7);
+        assert_eq!(lines.len(), 8);
         assert!(lines[0].contains("RustPerf"));
         assert!(lines[2].contains("60% culled"));
         assert!(lines[3].contains("40% culled"));

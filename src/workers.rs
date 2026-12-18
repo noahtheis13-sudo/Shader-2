@@ -32,3 +32,32 @@ mod tests {
         assert!(out.is_empty());
     }
 }
+
+/// Parallel filter+map: keeps items where `pred` holds, maps the rest.
+pub fn filter_map_parallel<T, R, P, F>(items: Vec<T>, pred: P, f: F) -> Vec<R>
+where
+    T: Send,
+    R: Send,
+    P: Fn(&T) -> bool + Sync + Send,
+    F: Fn(T) -> R + Sync + Send,
+{
+    use rayon::prelude::*;
+    items.into_par_iter().filter(|i| pred(i)).map(f).collect()
+}
+
+#[cfg(test)]
+mod filter_map_tests {
+    use super::*;
+
+    #[test]
+    fn filter_map_parallel_works() {
+        let out = filter_map_parallel((0..100).collect::<Vec<i32>>(), |v| v % 2 == 0, |v| v * 10);
+        assert_eq!(
+            out,
+            (0..100)
+                .filter(|v| v % 2 == 0)
+                .map(|v| v * 10)
+                .collect::<Vec<_>>()
+        );
+    }
+}
