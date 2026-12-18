@@ -67,7 +67,10 @@ impl ChunkStreamer {
         for ox in -radius..=radius {
             for oz in -radius..=radius {
                 if ox * ox + oz * oz <= radius * radius {
-                    self.request(ahead_x + ox, ahead_z + oz);
+                    // chunks closer to the movement axis get a priority boost
+                    let along = (ox as f64 * dx + oz as f64 * dz).max(0.0);
+                    let boost = (along * along * 4.0) as i64;
+                    self.request_boosted(ahead_x + ox, ahead_z + oz, boost);
                 }
             }
         }

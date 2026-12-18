@@ -1,7 +1,7 @@
 use crate::adaptive::AdaptiveQuality;
 use crate::budget::{FrameBudget, WorkItem};
 use crate::config::Config;
-use crate::cull::{count_visible, cull_chunks, diff_masks, occlusion_cull};
+use crate::cull::{count_visible, cull_chunks, diff_masks, occlusion_cull, occlusion_cull_par};
 use crate::debug::{DebugOverlay, DebugSnapshot};
 use crate::entity::{cull_entities_par, Entity};
 use crate::frustum::build_frustum_planes;
@@ -245,9 +245,17 @@ impl Pipeline {
 
         let frustum_mask = cull_chunks(&planes, &xs, &zs);
         let occlusion_mask = if self.config.occlusion_enabled {
-            occlusion_cull(
-                heightmap, hm_width, hm_depth, hm_min_x, hm_min_z, cam_x, cam_y, cam_z, &xs, &zs,
-            )
+            if chunks.len() >= 16 {
+                occlusion_cull_par(
+                    heightmap, hm_width, hm_depth, hm_min_x, hm_min_z, cam_x, cam_y, cam_z, &xs,
+                    &zs,
+                )
+            } else {
+                occlusion_cull(
+                    heightmap, hm_width, hm_depth, hm_min_x, hm_min_z, cam_x, cam_y, cam_z, &xs,
+                    &zs,
+                )
+            }
         } else {
             frustum_mask
         };

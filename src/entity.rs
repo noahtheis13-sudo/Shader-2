@@ -126,6 +126,26 @@ fn hide_passengers(entities: &[Entity], visible: &mut [bool]) {
     }
 }
 
+/// LOD variant of [`cull_entities`]: entities beyond `lod_distance` are
+/// thinned out deterministically (every 2nd by id parity), halving the far
+/// entity render load while keeping nearby entities fully dense.
+pub fn cull_entities_lod(
+    planes: &[f64],
+    cam: (f64, f64, f64),
+    render_distance: f64,
+    lod_distance: f64,
+    entities: &[Entity],
+) -> Vec<bool> {
+    let mut visible = cull_entities(planes, cam, render_distance, entities);
+    let lod_sq = lod_distance * lod_distance;
+    for (i, e) in entities.iter().enumerate() {
+        if visible[i] && distance_sq_to_aabb(cam, e.min, e.max) > lod_sq && e.id % 2 == 1 {
+            visible[i] = false;
+        }
+    }
+    visible
+}
+
 /// Parallel variant (rayon), identical results to [`cull_entities`].
 pub fn cull_entities_par(
     planes: &[f64],
@@ -226,6 +246,18 @@ mod tests {
         let a = cull_entities(&planes, (0.0, 1.0, 0.0), 24.0, &ents);
         let b = cull_entities_par(&planes, (0.0, 1.0, 0.0), 24.0, &ents);
         assert_eq!(a, b);
+    }
+
+    #[test]
+    fn lod_thins_far_entities_by_parity() {
+        let planes = all_planes();
+        let ents = vec![
+            ent(1, 0.0, 30.0, None), // far, odd id -> culled by LOD
+            ent(2, 0.0, 31.0, None), // far, even id -> kept
+            ent(3, 0.0, 5.0, None),  // near -> kept
+        ];
+        let v = cull_entities_lod(&planes, (0.0, 1.0, 0.0), 64.0, 16.0, &ents);
+        assert_eq!(v, vec![false, true, true]);
     }
 
     #[test]
