@@ -82,6 +82,26 @@ pub fn config_from_properties(text: &str) -> Config {
     c
 }
 
+impl Config {
+    /// Sanity warnings for unusual combinations (shown in the settings GUI/log).
+    pub fn validate(&self) -> Vec<String> {
+        let mut w = Vec::new();
+        if !self.adaptive_enabled && self.frame_budget_ms <= 2 {
+            w.push("adaptive quality off + tiny frame budget: 1% lows may suffer".into());
+        }
+        if self.max_block_entity_ticks < 32 {
+            w.push("very low block-entity tick budget: redstone may lag".into());
+        }
+        if self.entity_cull_distance <= 16 {
+            w.push("entity cull distance very low: entities may pop in late".into());
+        }
+        if self.cull_radius == 3 && self.occlusion_enabled {
+            w.push("max cull radius + occlusion: aggressive, watch for holes".into());
+        }
+        w
+    }
+}
+
 pub fn load_or_default(path: &Path) -> Config {
     match fs::read_to_string(path) {
         Ok(text) => config_from_properties(&text),
@@ -139,6 +159,15 @@ mod tests {
         assert!(c.prefetch_enabled);
         assert_eq!(c.prefetch_distance, 3);
         assert!(c.debug_overlay_enabled);
+    }
+
+    #[test]
+    fn validate_warns_on_risky_combos() {
+        let mut c = Config::default();
+        assert!(c.validate().is_empty());
+        c.max_block_entity_ticks = 8;
+        c.entity_cull_distance = 8;
+        assert_eq!(c.validate().len(), 2);
     }
 
     #[test]

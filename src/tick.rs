@@ -15,6 +15,7 @@ pub struct TickScheduler {
     pub far_distance: f64,
     pub far_period: u32,
     tick_counter: u64,
+    carry: u32,
 }
 
 impl TickScheduler {
@@ -24,6 +25,7 @@ impl TickScheduler {
             far_distance: far_distance.max(1.0),
             far_period: far_period.clamp(2, 64),
             tick_counter: 0,
+            carry: 0,
         }
     }
 
@@ -72,11 +74,13 @@ impl TickScheduler {
                 .unwrap_or(std::cmp::Ordering::Equal)
         });
 
+        // effective budget = base + carried slack (capped at 2x base)
+        let budget = self.budget_per_tick + self.carry.min(self.budget_per_tick);
         let mut out = Vec::new();
-        for c in near.iter().take(self.budget_per_tick as usize) {
+        for c in near.iter().take(budget as usize) {
             out.push(c.id);
         }
-        let remaining = (self.budget_per_tick as usize).saturating_sub(out.len());
+        let remaining = (budget as usize).saturating_sub(out.len());
         for c in far
             .iter()
             .filter(|c| self.far_entity_ticks(c.id, tick))
@@ -84,7 +88,13 @@ impl TickScheduler {
         {
             out.push(c.id);
         }
+        // unused budget carries over, capped at one base budget
+        self.carry = (budget - out.len() as u32).min(self.budget_per_tick);
         out
+    }
+
+    pub fn carried(&self) -> u32 {
+        self.carry
     }
 }
 
@@ -132,6 +142,18 @@ mod tests {
         for _ in 0..10 {
             assert_eq!(a.select_batch(&cands), b.select_batch(&cands));
         }
+    }
+
+    #[test]
+    fn unused_budget_carries_over_capped() {
+        let mut s = TickScheduler::new(4, 64.0, 8);
+        // only 1 near candidate -> 3 unused, carried (capped at 4)
+        let batch = s.select_batch(&[cand(1, 1.0)]);
+        assert_eq!(batch, vec![1]);
+        assert_eq!(s.carried(), 3);
+        // next tick: budget 4+3=7, still only 1 candidate -> carry = min(7-1, 4) = 4
+        s.select_batch(&[cand(1, 1.0)]);
+        assert_eq!(s.carried(), 4);
     }
 
     #[test]

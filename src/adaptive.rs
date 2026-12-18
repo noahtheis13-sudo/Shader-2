@@ -59,6 +59,8 @@ pub struct AdaptiveQuality {
     streak_limit: u32,
     enabled: bool,
     frame_times: FrameTimeStats,
+    dwell: u32,
+    min_dwell: u32,
 }
 
 impl AdaptiveQuality {
@@ -73,6 +75,8 @@ impl AdaptiveQuality {
             streak_limit: 3,
             enabled,
             frame_times: FrameTimeStats::new(),
+            dwell: 0,
+            min_dwell: 2,
         }
     }
 
@@ -90,19 +94,23 @@ impl AdaptiveQuality {
         if !self.enabled || fps <= 0.0 {
             return None;
         }
+        self.dwell = self.dwell.saturating_add(1);
+        let dwell_ok = self.dwell >= self.min_dwell;
         if fps < self.low_fps && self.level < LEVEL_COUNT - 1 {
             self.down_streak += 1;
             self.up_streak = 0;
-            if self.down_streak >= self.streak_limit {
+            if self.down_streak >= self.streak_limit && dwell_ok {
                 self.down_streak = 0;
+                self.dwell = 0;
                 self.level += 1;
                 return Some(self.level);
             }
         } else if fps > self.high_fps && self.level > 0 {
             self.up_streak += 1;
             self.down_streak = 0;
-            if self.up_streak >= self.streak_limit {
+            if self.up_streak >= self.streak_limit && dwell_ok {
                 self.up_streak = 0;
+                self.dwell = 0;
                 self.level -= 1;
                 return Some(self.level);
             }
@@ -165,6 +173,14 @@ mod tests {
             q.update(90.0);
         }
         assert_eq!(q.level(), 1);
+    }
+
+    #[test]
+    fn min_dwell_delays_level_change() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        assert_eq!(q.update(30.0), None); // streak 1, dwell 1 < min_dwell 2
+        assert_eq!(q.update(30.0), None); // streak 2, dwell 2 but streak < 3
+        assert_eq!(q.update(30.0), Some(2)); // streak 3 + dwell 3: change fires
     }
 
     #[test]

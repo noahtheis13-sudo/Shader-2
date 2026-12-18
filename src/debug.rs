@@ -155,6 +155,22 @@ impl DebugOverlay {
     pub fn render_plain(&self, s: &DebugSnapshot) -> Vec<String> {
         self.render(s).into_iter().map(|l| l.text).collect()
     }
+
+    /// One-line summary for the right column of the F3 screen.
+    pub fn render_right(&self, s: &DebugSnapshot) -> Vec<DebugLine> {
+        if !self.enabled {
+            return Vec::new();
+        }
+        vec![DebugLine::colored(
+            "b",
+            format!(
+                "RustPerf: L{}/3, {:.0}% chunks culled, 1% low {:.0} fps",
+                s.quality_level,
+                s.culled_percent(),
+                s.one_percent_low
+            ),
+        )]
+    }
 }
 
 #[cfg(test)]
@@ -206,6 +222,16 @@ mod tests {
         assert_eq!(pct_color(10.0), "a");
         assert_eq!(pct_color(45.0), "e");
         assert_eq!(pct_color(80.0), "c");
+    }
+
+    #[test]
+    fn right_line_is_single_summary() {
+        let o = DebugOverlay::new(true);
+        let lines = o.render_right(&sample());
+        assert_eq!(lines.len(), 1);
+        assert!(lines[0].text.contains("RustPerf: L2/3"));
+        assert!(lines[0].text.contains("60% chunks culled"));
+        assert!(DebugOverlay::new(false).render_right(&sample()).is_empty());
     }
 
     #[test]
