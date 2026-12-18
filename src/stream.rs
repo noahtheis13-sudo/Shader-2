@@ -76,6 +76,17 @@ impl ChunkStreamer {
         }
     }
 
+    /// Weighted priority score: nearer chunks and older requests win;
+    /// `dir_boost` rewards chunks along the movement axis.
+    /// Lower score = higher priority.
+    pub fn score(&self, x: i32, z: i32, dir_boost: f64, now: u64, requested_at: u64) -> f64 {
+        let dx = x - self.center.0;
+        let dz = z - self.center.1;
+        let dist = ((dx as f64) * (dx as f64) + (dz as f64) * (dz as f64)).sqrt();
+        let age = now.saturating_sub(requested_at) as f64;
+        dist - age * 0.5 - dir_boost
+    }
+
     /// Request with a priority boost: chunks in the movement direction get a
     /// smaller effective distance, so they load first.
     pub fn request_boosted(&mut self, x: i32, z: i32, boost: i64) {
@@ -193,6 +204,19 @@ mod tests {
         s.request(10, 0); // dist 100
         s.request_boosted(10, 0, 99); // effective dist 1
         assert_eq!(s.pop_nearest().unwrap().dist_sq, 1);
+    }
+
+    #[test]
+    fn weighted_score_prefers_near_and_old() {
+        let s = ChunkStreamer::new(0, 0);
+        let near = s.score(2, 0, 0.0, 100, 0); // dist 2, age 100
+        let far = s.score(50, 0, 0.0, 100, 0); // dist 50
+        assert!(near < far, "nearer chunk has better (lower) score");
+        let old = s.score(10, 0, 0.0, 1000, 0);
+        let young = s.score(10, 0, 0.0, 10, 0);
+        assert!(old < young, "older request wins at same distance");
+        let boosted = s.score(10, 0, 8.0, 10, 0);
+        assert!(boosted < young, "direction boost improves score");
     }
 
     #[test]

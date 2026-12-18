@@ -113,3 +113,56 @@ mod tests {
         assert!(sort_back_to_front((0.0, 0.0, 0.0), &[]).is_empty());
     }
 }
+
+/// Sort translucent quads *within* one section (chunk) back-to-front.
+/// Returns a permutation local to the slice.
+pub fn sort_section_quads(cam: (f64, f64, f64), centers: &[(f64, f64, f64)]) -> Vec<usize> {
+    sort_back_to_front(
+        cam,
+        &centers
+            .iter()
+            .enumerate()
+            .map(|(i, &c)| TranslucentQuad {
+                id: i as u32,
+                center: c,
+            })
+            .collect::<Vec<_>>(),
+    )
+}
+
+/// Order whole sections (chunks) back-to-front by their center distance —
+/// render far chunks first so near translucent geometry draws on top.
+pub fn sort_sections_by_distance(
+    cam: (f64, f64, f64),
+    section_centers: &[(i32, f64, f64)],
+) -> Vec<usize> {
+    let quads: Vec<TranslucentQuad> = section_centers
+        .iter()
+        .enumerate()
+        .map(|(i, &(_, x, z))| TranslucentQuad {
+            id: i as u32,
+            center: (x, 0.0, z),
+        })
+        .collect();
+    sort_back_to_front(cam, &quads)
+}
+
+#[cfg(test)]
+mod section_sort_tests {
+    use super::*;
+
+    #[test]
+    fn sections_farthest_first() {
+        let order = sort_sections_by_distance(
+            (0.0, 0.0, 0.0),
+            &[(0, 5.0, 5.0), (1, 100.0, 0.0), (2, 20.0, 0.0)],
+        );
+        assert_eq!(order, vec![1, 2, 0]);
+    }
+
+    #[test]
+    fn within_section_sorted() {
+        let centers = [(0.0, 0.0, 1.0), (0.0, 0.0, 9.0), (0.0, 0.0, 5.0)];
+        assert_eq!(sort_section_quads((0.0, 0.0, 0.0), &centers), vec![1, 2, 0]);
+    }
+}

@@ -328,6 +328,176 @@ impl LightEngine {
     }
 }
 
+/// Sodium-style block-light engine: instead of re-flooding the whole volume,
+/// changed blocks enqueue into a propagation queue (BFS, light spreads with
+/// -1 per step) and a removal queue (light that must be re-propagated).
+pub struct BlockLightEngine {
+    width: usize,
+    height: usize,
+    depth: usize,
+    min: (i64, i64, i64),
+    blocks: Vec<i32>,
+    light: Vec<u8>,
+    propagate: std::collections::VecDeque<(usize, u8)>,
+    remove: std::collections::VecDeque<(usize, u8)>,
+}
+
+impl BlockLightEngine {
+    pub fn new(
+        blocks: &[i32],
+        width: usize,
+        height: usize,
+        depth: usize,
+        min: (i64, i64, i64),
+    ) -> Self {
+        let n = width * height * depth;
+        assert_eq!(blocks.len(), n);
+        BlockLightEngine {
+            width,
+            height,
+            depth,
+            min,
+            blocks: blocks.to_vec(),
+            light: vec![0; n],
+            propagate: std::collections::VecDeque::new(),
+            remove: std::collections::VecDeque::new(),
+        }
+    }
+
+    fn idx(&self, x: usize, y: usize, z: usize) -> usize {
+        x + self.width * (z + self.depth * y)
+    }
+
+    fn solid(&self, x: i64, y: i64, z: i64) -> bool {
+        let ix = x - self.min.0;
+        let iy = y - self.min.1;
+        let iz = z - self.min.2;
+        if ix < 0
+            || iy < 0
+            || iz < 0
+            || ix as usize >= self.width
+            || iy as usize >= self.height
+            || iz as usize >= self.depth
+        {
+            return true; // outside counts as opaque for light
+        }
+        self.blocks[self.idx(ix as usize, iy as usize, iz as usize)] != 0
+    }
+
+    /// Place/remove a block and a light source; queues the light updates.
+    pub fn set_block(&mut self, x: i64, y: i64, z: i64, v: i32, light: u8) {
+        let ix = x - self.min.0;
+        let iy = y - self.min.1;
+        let iz = z - self.min.2;
+        if ix < 0
+            || iy < 0
+            || iz < 0
+            || ix as usize >= self.width
+            || iy as usize >= self.height
+            || iz as usize >= self.depth
+        {
+            return;
+        }
+        let i = self.idx(ix as usize, iy as usize, iz as usize);
+        let was_opaque = self.blocks[i] != 0;
+        let is_opaque = v != 0;
+        self.blocks[i] = v;
+        if light > 0 {
+            self.propagate.push_back((i, light));
+        }
+        if was_opaque != is_opaque {
+            // opacity changed: old light must be removed and re-propagated
+            self.remove.push_back((i, self.light[i]));
+        }
+    }
+
+    pub fn pending(&self) -> usize {
+        self.propagate.len() + self.remove.len()
+    }
+
+    /// Process up to `max` queued light updates. Returns remaining queue len.
+    pub fn update(&mut self, max: usize) -> usize {
+        let mut budget = max;
+        // removals first (Sodium processes removal before propagation)
+        while budget > 0 {
+            let Some((i, old)) = self.remove.pop_front() else {
+                break;
+            };
+            budget -= 1;
+            if self.light[i] != old {
+                continue;
+            }
+            self.light[i] = 0;
+            for (dx, dy, dz) in [
+                (1isize, 0, 0),
+                (-1, 0, 0),
+                (0, 1, 0),
+                (0, -1, 0),
+                (0, 0, 1),
+                (0, 0, -1),
+            ] {
+                let x = self.min.0 + (i % self.width) as i64 + dx as i64;
+                let z = self.min.2 + ((i / self.width) % self.depth) as i64 + dz as i64;
+                let y = self.min.1 + (i / (self.width * self.depth)) as i64 + dy as i64;
+                if self.solid(x, y, z) {
+                    continue;
+                }
+                let ni = self.idx(
+                    (x - self.min.0) as usize,
+                    (y - self.min.1) as usize,
+                    (z - self.min.2) as usize,
+                );
+                if self.light[ni] > 0 {
+                    self.remove.push_back((ni, self.light[ni]));
+                    self.propagate.push_back((ni, 0));
+                }
+            }
+        }
+        while budget > 0 {
+            let Some((i, lvl)) = self.propagate.pop_front() else {
+                break;
+            };
+            budget -= 1;
+            if lvl == 0 || lvl <= self.light[i] {
+                continue;
+            }
+            self.light[i] = lvl;
+            let next = lvl - 1;
+            if next == 0 {
+                continue;
+            }
+            for (dx, dy, dz) in [
+                (1isize, 0, 0),
+                (-1, 0, 0),
+                (0, 1, 0),
+                (0, -1, 0),
+                (0, 0, 1),
+                (0, 0, -1),
+            ] {
+                let x = self.min.0 + (i % self.width) as i64 + dx as i64;
+                let z = self.min.2 + ((i / self.width) % self.depth) as i64 + dz as i64;
+                let y = self.min.1 + (i / (self.width * self.depth)) as i64 + dy as i64;
+                if self.solid(x, y, z) {
+                    continue;
+                }
+                let ni = self.idx(
+                    (x - self.min.0) as usize,
+                    (y - self.min.1) as usize,
+                    (z - self.min.2) as usize,
+                );
+                if next > self.light[ni] {
+                    self.propagate.push_back((ni, next));
+                }
+            }
+        }
+        self.pending()
+    }
+
+    pub fn light_map(&self) -> &[u8] {
+        &self.light
+    }
+}
+
 pub fn smooth_light(levels: &[u8], width: usize, height: usize, depth: usize) -> Vec<f32> {
     let n = width * height * depth;
     assert_eq!(levels.len(), n);
@@ -393,6 +563,26 @@ pub fn smooth_light_serial(levels: &[u8], width: usize, height: usize, depth: us
 #[cfg(test)]
 mod smooth_tests {
     use super::*;
+
+    #[test]
+    fn block_light_engine_propagates_and_removes() {
+        let (w, h, d) = (7usize, 7usize, 7usize);
+        let blocks = vec![0i32; w * h * d];
+        let mut e = BlockLightEngine::new(&blocks, w, h, d, (0, 0, 0));
+        e.set_block(3, 3, 3, 0, 15); // torch
+        assert!(e.pending() > 0);
+        while e.update(10_000) > 0 {}
+        let lm = e.light_map();
+        let idx = |x: usize, y: usize, z: usize| x + w * (z + d * y);
+        assert_eq!(lm[idx(3, 3, 3)], 15);
+        assert_eq!(lm[idx(4, 3, 3)], 14);
+        assert_eq!(lm[idx(6, 3, 3)], 12);
+        assert_eq!(lm[idx(3, 3, 6)], 12);
+        // remove the torch -> light must drain to 0
+        e.set_block(3, 3, 3, 1, 0);
+        while e.update(10_000) > 0 {}
+        assert!(e.light_map().iter().all(|&v| v == 0));
+    }
 
     #[test]
     fn light_engine_incremental_update() {

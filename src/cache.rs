@@ -12,6 +12,8 @@ pub struct LruCache<K: Eq + Hash + Clone, V> {
     hits: u64,
     misses: u64,
     evictions: u64,
+    sizes: HashMap<K, usize>,
+    current_bytes: usize,
 }
 
 impl<K: Eq + Hash + Clone, V> LruCache<K, V> {
@@ -23,6 +25,8 @@ impl<K: Eq + Hash + Clone, V> LruCache<K, V> {
             hits: 0,
             misses: 0,
             evictions: 0,
+            sizes: HashMap::new(),
+            current_bytes: 0,
         }
     }
 
@@ -81,22 +85,37 @@ impl<K: Eq + Hash + Clone, V> LruCache<K, V> {
 
     /// Insert a key/value, evicting the least-recently-used entry when full.
     pub fn insert(&mut self, key: K, value: V) {
+        self.insert_sized(key, value, 0);
+    }
+
+    /// Insert with a known byte size (for byte-capped operation).
+    pub fn insert_sized(&mut self, key: K, value: V, bytes: usize) {
         if self.map.contains_key(&key) {
+            self.current_bytes = self
+                .current_bytes
+                .saturating_sub(self.sizes.get(&key).copied().unwrap_or(0));
             if let Some(pos) = self.order.iter().position(|k| k == &key) {
                 self.order.remove(pos);
             }
             self.order.push_back(key.clone());
+            self.sizes.insert(key.clone(), bytes);
             self.map.insert(key, value);
+            self.current_bytes += bytes;
             return;
         }
         if self.map.len() >= self.capacity {
             if let Some(oldest) = self.order.pop_front() {
                 self.map.remove(&oldest);
+                self.current_bytes = self
+                    .current_bytes
+                    .saturating_sub(self.sizes.remove(&oldest).unwrap_or(0));
                 self.evictions += 1;
             }
         }
         self.order.push_back(key.clone());
-        self.map.insert(key, value);
+        self.map.insert(key.clone(), value);
+        self.sizes.insert(key, bytes);
+        self.current_bytes += bytes;
     }
 
     /// Get-or-insert: runs `make` only on a miss.
@@ -112,6 +131,35 @@ impl<K: Eq + Hash + Clone, V> LruCache<K, V> {
             self.order.push_back(key.clone());
         }
         self.map.get(&key).unwrap()
+    }
+
+    /// Insert only if the value fits the byte budget; evicts LRU entries until
+    /// it fits. Returns true if inserted.
+    pub fn insert_capped(
+        &mut self,
+        key: K,
+        value: V,
+        value_bytes: usize,
+        byte_budget: usize,
+    ) -> bool {
+        if self.map.contains_key(&key) {
+            return true;
+        }
+        self.insert_sized(key, value, value_bytes);
+        while self.current_bytes > byte_budget && self.order.len() > 1 {
+            if let Some(oldest) = self.order.pop_front() {
+                self.map.remove(&oldest);
+                self.current_bytes = self
+                    .current_bytes
+                    .saturating_sub(self.sizes.remove(&oldest).unwrap_or(0));
+                self.evictions += 1;
+            }
+        }
+        !self.map.is_empty() && self.current_bytes <= byte_budget
+    }
+
+    pub fn current_bytes(&self) -> usize {
+        self.current_bytes
     }
 
     pub fn clear(&mut self) {
@@ -180,5 +228,21 @@ mod tests {
         c.insert(1, 1);
         c.insert(2, 2);
         assert_eq!(c.len(), 1);
+    }
+}
+
+#[cfg(test)]
+mod byte_cap_tests {
+    use super::*;
+
+    #[test]
+    fn byte_cap_evicts_lru_until_fits() {
+        let mut c: LruCache<u32, Vec<u8>> = LruCache::new(100);
+        c.insert_capped(1, vec![0u8; 100], 100, 250);
+        c.insert_capped(2, vec![0u8; 100], 100, 250);
+        c.insert_capped(3, vec![0u8; 100], 100, 250); // 300 > 250 -> evict oldest (1)
+        assert!(!c.contains(&1));
+        assert!(c.contains(&2) && c.contains(&3));
+        assert!(c.current_bytes() <= 250);
     }
 }
