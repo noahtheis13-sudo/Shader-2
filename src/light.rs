@@ -205,6 +205,22 @@ mod tests {
     }
 }
 
+/// FullBright: lift every light level to at least `level` (1..=15).
+/// `level = 15` = classic fullbright, 0 disables the effect.
+pub fn apply_fullbright(levels: &[u8], level: u8) -> Vec<u8> {
+    let level = level.clamp(1, SKY_LIGHT_MAX);
+    if level == 0 {
+        return levels.to_vec();
+    }
+    levels.iter().map(|&l| l.max(level)).collect()
+}
+
+/// Full sky light everywhere (pure fullbright of a sky-light map).
+pub fn fullbright_sky(width: usize, height: usize, depth: usize, level: u8) -> Vec<u8> {
+    let n = width * height * depth;
+    vec![level.clamp(1, SKY_LIGHT_MAX); n]
+}
+
 pub fn smooth_light(levels: &[u8], width: usize, height: usize, depth: usize) -> Vec<f32> {
     let n = width * height * depth;
     assert_eq!(levels.len(), n);
@@ -270,6 +286,18 @@ pub fn smooth_light_serial(levels: &[u8], width: usize, height: usize, depth: us
 #[cfg(test)]
 mod smooth_tests {
     use super::*;
+
+    #[test]
+    fn fullbright_lifts_dark_areas() {
+        let levels = vec![0u8, 3, 7, 15];
+        let fb = apply_fullbright(&levels, 15);
+        assert_eq!(fb, vec![15, 15, 15, 15]);
+        // level never lowers existing light
+        let fb10 = apply_fullbright(&levels, 10);
+        assert_eq!(fb10, vec![10, 10, 10, 15]);
+        // sky map is uniform
+        assert!(fullbright_sky(2, 2, 2, 15).iter().all(|&v| v == 15));
+    }
 
     #[test]
     fn parallel_matches_serial() {

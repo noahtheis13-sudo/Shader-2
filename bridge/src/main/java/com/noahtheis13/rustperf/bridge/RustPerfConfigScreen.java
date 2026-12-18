@@ -34,6 +34,8 @@ public class RustPerfConfigScreen extends Screen {
     private boolean prefetchEnabled = true;
     private int prefetchDistance = 3;
     private boolean debugOverlayEnabled = true;
+    private boolean fullbrightEnabled = false;
+    private int fullbrightLevel = 15;
     private final List<int[]> sectionHeaders = new ArrayList<>(); // {x, y}
     private final List<String> sectionTitles = new ArrayList<>();
 
@@ -65,6 +67,8 @@ public class RustPerfConfigScreen extends Screen {
         prefetchEnabled = Boolean.parseBoolean(p.getProperty("prefetchEnabled", "true"));
         prefetchDistance = Integer.parseInt(p.getProperty("prefetchDistance", "3"));
         debugOverlayEnabled = Boolean.parseBoolean(p.getProperty("debugOverlayEnabled", "true"));
+        fullbrightEnabled = Boolean.parseBoolean(p.getProperty("fullbrightEnabled", "false"));
+        fullbrightLevel = Integer.parseInt(p.getProperty("fullbrightLevel", "15"));
     }
 
     private void save() {
@@ -82,6 +86,8 @@ public class RustPerfConfigScreen extends Screen {
         p.setProperty("prefetchEnabled", Boolean.toString(prefetchEnabled));
         p.setProperty("prefetchDistance", Integer.toString(prefetchDistance));
         p.setProperty("debugOverlayEnabled", Boolean.toString(debugOverlayEnabled));
+        p.setProperty("fullbrightEnabled", Boolean.toString(fullbrightEnabled));
+        p.setProperty("fullbrightLevel", Integer.toString(fullbrightLevel));
         try (OutputStream out = Files.newOutputStream(configFile())) {
             p.store(out, "RustPerf configuration (hot-reloaded by the native core)");
         } catch (IOException e) {
@@ -107,6 +113,8 @@ public class RustPerfConfigScreen extends Screen {
         yLeft = toggle(leftX, yLeft, colW, "Skip Invisible Rebuilds", () -> skipInvisibleRebuilds, v -> skipInvisibleRebuilds = v);
         yLeft = cycle(leftX, yLeft, colW, "Cull Radius", () -> cullRadius, v -> v % 3 + 1, " (1-3)");
         yLeft = toggle(leftX, yLeft, colW, "Smooth AO", () -> aoEnabled, v -> aoEnabled = v);
+        yLeft = toggle(leftX, yLeft, colW, "FullBright", () -> fullbrightEnabled, v -> fullbrightEnabled = v);
+        yLeft = cycle(leftX, yLeft, colW, "FullBright Level", () -> fullbrightLevel, v -> v >= 15 ? 1 : v + 1, "/15");
 
         // --- Left column: Entities & Streaming ---
         yLeft = section(leftX, yLeft + 6, colW, "Entities & Streaming", "\u00A7d");
@@ -143,6 +151,8 @@ public class RustPerfConfigScreen extends Screen {
             prefetchEnabled = true;
             prefetchDistance = 3;
             debugOverlayEnabled = true;
+            fullbrightEnabled = false;
+            fullbrightLevel = 15;
             save();
             this.rebuildWidgets();
         }).bounds(this.width / 2 + 8, bottom, 150, 20).build());
@@ -184,6 +194,7 @@ public class RustPerfConfigScreen extends Screen {
             case "Block-Entity Ticks" -> maxBlockEntityTicks = v;
             case "Frame Budget" -> frameBudgetMs = v;
             case "Log Interval" -> logIntervalTicks = v;
+            case "FullBright Level" -> fullbrightLevel = v;
             default -> { }
         }
     }

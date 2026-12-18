@@ -17,6 +17,8 @@ pub struct Config {
     pub prefetch_enabled: bool,
     pub prefetch_distance: u32,
     pub debug_overlay_enabled: bool,
+    pub fullbright_enabled: bool,
+    pub fullbright_level: u32,
 }
 
 impl Default for Config {
@@ -35,6 +37,8 @@ impl Default for Config {
             prefetch_enabled: true,
             prefetch_distance: 3,
             debug_overlay_enabled: true,
+            fullbright_enabled: false,
+            fullbright_level: 15,
         }
     }
 }
@@ -79,6 +83,8 @@ pub fn config_from_properties(text: &str) -> Config {
     c.prefetch_enabled = get_bool("prefetchEnabled", c.prefetch_enabled);
     c.prefetch_distance = get_u32("prefetchDistance", c.prefetch_distance, 1, 8);
     c.debug_overlay_enabled = get_bool("debugOverlayEnabled", c.debug_overlay_enabled);
+    c.fullbright_enabled = get_bool("fullbrightEnabled", c.fullbright_enabled);
+    c.fullbright_level = get_u32("fullbrightLevel", c.fullbright_level, 1, 15);
     c
 }
 
@@ -159,6 +165,8 @@ mod tests {
         assert!(c.prefetch_enabled);
         assert_eq!(c.prefetch_distance, 3);
         assert!(c.debug_overlay_enabled);
+        assert!(!c.fullbright_enabled);
+        assert_eq!(c.fullbright_level, 15);
     }
 
     #[test]
@@ -181,7 +189,7 @@ mod tests {
 
 pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
     let text = format!(
-        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\naoEnabled={}\nprefetchEnabled={}\nprefetchDistance={}\ndebugOverlayEnabled={}\n",
+        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\naoEnabled={}\nprefetchEnabled={}\nprefetchDistance={}\ndebugOverlayEnabled={}\nfullbrightEnabled={}\nfullbrightLevel={}\n",
         config.cull_radius,
         config.occlusion_enabled,
         config.skip_invisible_rebuilds,
@@ -194,7 +202,9 @@ pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
         config.ao_enabled,
         config.prefetch_enabled,
         config.prefetch_distance,
-        config.debug_overlay_enabled
+        config.debug_overlay_enabled,
+        config.fullbright_enabled,
+        config.fullbright_level
     );
     fs::write(path, text)
 }

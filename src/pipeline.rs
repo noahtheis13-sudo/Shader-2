@@ -231,6 +231,15 @@ impl Pipeline {
         self.rebuild_queue.len()
     }
 
+    /// Apply fullbright to a light map if enabled (level from config).
+    pub fn apply_light_fullbright(&self, levels: &[u8]) -> Vec<u8> {
+        if self.config.fullbright_enabled {
+            crate::light::apply_fullbright(levels, self.config.fullbright_level as u8)
+        } else {
+            levels.to_vec()
+        }
+    }
+
     pub fn tick_ms_stats(&self) -> &RollingStats {
         &self.tick_ms
     }
@@ -483,6 +492,18 @@ mod tests {
         let batch = p.drain_rebuilds(2);
         assert_eq!(batch, vec![(1, 0, 0), (5, 0, 0)], "nearest first");
         assert_eq!(p.queued_rebuilds(), 1);
+    }
+
+    #[test]
+    fn pipeline_fullbright_toggle() {
+        let p = Pipeline::new(Config {
+            fullbright_enabled: true,
+            fullbright_level: 15,
+            ..Default::default()
+        });
+        assert_eq!(p.apply_light_fullbright(&[0, 5, 15]), vec![15, 15, 15]);
+        let p_off = Pipeline::new(Config::default());
+        assert_eq!(p_off.apply_light_fullbright(&[0, 5]), vec![0, 5]);
     }
 
     #[test]
