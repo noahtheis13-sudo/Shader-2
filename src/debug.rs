@@ -113,7 +113,13 @@ impl DebugOverlay {
         }
         let mut lines = Vec::new();
         if self.show_header {
-            lines.push(DebugLine::colored("b", "— RustPerf (pure Rust core) —"));
+            lines.push(DebugLine::colored(
+                "b",
+                format!(
+                    "— RustPerf v{} (pure Rust core) —",
+                    env!("CARGO_PKG_VERSION")
+                ),
+            ));
         }
         lines.push(DebugLine::colored(
             fps_color(s.fps),
@@ -186,7 +192,8 @@ impl DebugOverlay {
         vec![DebugLine::colored(
             "b",
             format!(
-                "RustPerf: L{}/3, {:.0}% culled, 1% low {:.0} / p95 {:.0} fps",
+                "RustPerf v{}: L{}/3, {:.0}% culled, 1% low {:.0} / p95 {:.0} fps",
+                env!("CARGO_PKG_VERSION"),
                 s.quality_level,
                 s.culled_percent(),
                 s.one_percent_low,
@@ -233,6 +240,9 @@ mod tests {
         let lines = o.render(&sample());
         assert_eq!(lines.len(), 8);
         assert!(lines[0].text.contains("RustPerf"));
+        assert!(lines[0]
+            .text
+            .contains(&format!("v{}", env!("CARGO_PKG_VERSION"))));
         assert!(lines[1].text.contains("FPS: 60"));
         assert!(lines[1].text.contains("1% low: 45"));
         assert!(lines[2].text.contains("60% culled"));
@@ -262,7 +272,8 @@ mod tests {
         let o = DebugOverlay::new(true);
         let lines = o.render_right(&sample());
         assert_eq!(lines.len(), 1);
-        assert!(lines[0].text.contains("RustPerf: L2/3"));
+        assert!(lines[0].text.contains("RustPerf v"));
+        assert!(lines[0].text.contains("L2/3"));
         assert!(lines[0].text.contains("60% culled"));
         assert!(DebugOverlay::new(false).render_right(&sample()).is_empty());
     }
