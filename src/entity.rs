@@ -16,20 +16,9 @@ pub struct Entity {
     pub vehicle: Option<u32>,
 }
 
-/// 3D AABB-vs-frustum test: returns false only when the box is fully outside
-/// at least one plane.
+/// 3D AABB-vs-frustum test — shared implementation in [`crate::frustum`].
 pub fn aabb_visible_3d(planes: &[f64], min: (f64, f64, f64), max: (f64, f64, f64)) -> bool {
-    for p in planes.as_chunks::<PLANE_FLOATS>().0 {
-        let (a, b, c, d) = (p[0], p[1], p[2], p[3]);
-        // Positive vertex (p-vertex) of the AABB for this plane.
-        let px = if a >= 0.0 { max.0 } else { min.0 };
-        let py = if b >= 0.0 { max.1 } else { min.1 };
-        let pz = if c >= 0.0 { max.2 } else { min.2 };
-        if a * px + b * py + c * pz + d < 0.0 {
-            return false;
-        }
-    }
-    true
+    crate::frustum::aabb_visible_3d(planes, min, max)
 }
 
 fn center(e: &Entity) -> (f64, f64, f64) {

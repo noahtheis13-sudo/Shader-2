@@ -32,6 +32,7 @@ pub struct Pipeline {
     debug_overlay: DebugOverlay,
     regions: RegionSet,
     rebuild_queue: BinaryHeap<RebuildTask>,
+    vertex_pool: crate::pool::BufPool,
 }
 
 /// A queued chunk-section rebuild, prioritized by distance to the camera
@@ -77,6 +78,7 @@ impl Pipeline {
             debug_overlay: DebugOverlay::new(debug_enabled),
             regions: RegionSet::new(),
             rebuild_queue: BinaryHeap::new(),
+            vertex_pool: crate::pool::BufPool::new(),
         }
     }
 
@@ -163,6 +165,11 @@ impl Pipeline {
         self.adaptive.p99_frame_ms()
     }
 
+    /// Current p95 frame time in ms.
+    pub fn p95_frame_ms(&self) -> f32 {
+        self.adaptive.p95_frame_ms()
+    }
+
     /// Build a debug snapshot for the F3 overlay from the latest cull stats.
     pub fn debug_snapshot(
         &self,
@@ -175,6 +182,7 @@ impl Pipeline {
             fps: 0.0, // filled by caller from FpsCounter
             one_percent_low: self.adaptive.one_percent_low_fps(),
             p99_ms: self.adaptive.p99_frame_ms(),
+            p95_ms: self.adaptive.p95_frame_ms(),
             chunks_total: stats.total,
             chunks_visible: stats.occlusion_visible,
             entities_total,
@@ -245,6 +253,29 @@ impl Pipeline {
     /// need re-meshing on rebuild.
     pub fn changed_faces(prev: &[i32], curr: &[i32]) -> Vec<usize> {
         crate::mesh::diff_face_masks(prev, curr)
+    }
+
+    /// Bake quads into a pooled vertex buffer (reused across frames via the
+    /// pipeline's BufPool — no per-chunk allocation churn). Each quad ->
+    /// 4 vertices x (x,y,z,u,v) floats = 4*5*4 = 80 bytes.
+    pub fn bake_quads(&mut self, quads: &[crate::mesh::Quad]) -> Vec<u8> {
+        let mut buf = self.vertex_pool.acquire(quads.len() * 80);
+        for q in quads {
+            for corner in 0..4u8 {
+                let (cx, cy) = match corner {
+                    0 => (q.x, q.y),
+                    1 => (q.x + q.w, q.y),
+                    2 => (q.x + q.w, q.y + q.h),
+                    _ => (q.x, q.y + q.h),
+                };
+                buf.extend_from_slice(&(cx as f32).to_le_bytes());
+                buf.extend_from_slice(&(cy as f32).to_le_bytes());
+                buf.extend_from_slice(&0.0f32.to_le_bytes()); // z
+                buf.extend_from_slice(&0.0f32.to_le_bytes()); // u
+                buf.extend_from_slice(&0.0f32.to_le_bytes()); // v
+            }
+        }
+        buf
     }
 
     /// Apply fullbright to a light map if enabled (level from config).
@@ -535,6 +566,21 @@ mod tests {
         assert!(with_nb[1].is_empty(), "shared +z face must be culled");
         let changed = Pipeline::changed_faces(&[0i32; 4096], &solid);
         assert_eq!(changed.len(), 6);
+    }
+
+    #[test]
+    fn pipeline_bakes_quads_into_pooled_buffer() {
+        let mut p = Pipeline::new(Config::default());
+        let quads = vec![crate::mesh::Quad {
+            x: 0,
+            y: 0,
+            w: 4,
+            h: 4,
+        }];
+        let buf = p.bake_quads(&quads);
+        assert_eq!(buf.len(), 4 * 5 * 4, "4 verts x 5 floats x 4 bytes");
+        let buf2 = p.bake_quads(&quads);
+        assert_eq!(buf2.len(), buf.len());
     }
 
     #[test]

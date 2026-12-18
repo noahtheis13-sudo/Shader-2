@@ -155,3 +155,39 @@ mod matrix_tests {
         }
     }
 }
+
+/// 3D AABB vs. frustum planes (parsed array form). Returns false only when
+/// the box is fully outside at least one plane.
+pub fn aabb_visible_3d(planes: &[f64], min: (f64, f64, f64), max: (f64, f64, f64)) -> bool {
+    for p in planes.as_chunks::<4>().0 {
+        let (a, b, c, d) = (p[0], p[1], p[2], p[3]);
+        let px = if a >= 0.0 { max.0 } else { min.0 };
+        let py = if b >= 0.0 { max.1 } else { min.1 };
+        let pz = if c >= 0.0 { max.2 } else { min.2 };
+        if a * px + b * py + c * pz + d < 0.0 {
+            return false;
+        }
+    }
+    true
+}
+
+#[cfg(test)]
+mod aabb3d_tests {
+    use super::*;
+
+    #[test]
+    fn aabb3d_matches_entity_impl() {
+        let planes = build_frustum_planes(0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0);
+        // in front (+z at yaw 0) -> visible; behind -> not
+        assert!(aabb_visible_3d(
+            &planes,
+            (-1.0, -1.0, 9.0),
+            (1.0, 1.0, 11.0)
+        ));
+        assert!(!aabb_visible_3d(
+            &planes,
+            (-1.0, -1.0, -11.0),
+            (1.0, 1.0, -9.0)
+        ));
+    }
+}

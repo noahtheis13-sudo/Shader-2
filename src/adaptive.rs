@@ -149,6 +149,11 @@ impl AdaptiveQuality {
     pub fn p99_frame_ms(&self) -> f32 {
         self.frame_times.p99_ms()
     }
+
+    /// p95 frame time in ms over the recent window.
+    pub fn p95_frame_ms(&self) -> f32 {
+        self.frame_times.p95_ms()
+    }
 }
 
 #[cfg(test)]
