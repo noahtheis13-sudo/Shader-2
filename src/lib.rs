@@ -119,6 +119,28 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebu
 }
 
 #[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeConfigWarnings<'a>(
+    mut env: jni::JNIEnv<'a>,
+    _class: jni::objects::JClass<'a>,
+    path: jni::objects::JString<'a>,
+) -> jni::objects::JString<'a> {
+    let text = match env.get_string(&path) {
+        Ok(s) => {
+            let p: String = s.into();
+            let cfg = config::load_or_default(std::path::Path::new(&p));
+            let w = cfg.validate();
+            if w.is_empty() {
+                "config OK".to_string()
+            } else {
+                w.join("\n")
+            }
+        }
+        Err(_) => "config: <unreadable path>".to_string(),
+    };
+    env.new_string(text).unwrap_or_default()
+}
+
+#[no_mangle]
 pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeSelfTest<'a>(
     env: jni::JNIEnv<'a>,
     _class: jni::objects::JClass<'a>,

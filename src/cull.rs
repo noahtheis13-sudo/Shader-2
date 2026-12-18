@@ -90,6 +90,48 @@ pub fn occlusion_cull(
     mask
 }
 
+/// Parallel variant of [`occlusion_cull`] (rayon over chunks).
+/// Identical results.
+#[allow(clippy::too_many_arguments)]
+pub fn occlusion_cull_par(
+    heightmap: &[i32],
+    width: usize,
+    depth: usize,
+    min_x: i64,
+    min_z: i64,
+    cam_x: f64,
+    cam_y: f64,
+    cam_z: f64,
+    chunk_x: &[i32],
+    chunk_z: &[i32],
+) -> i64 {
+    use rayon::prelude::*;
+    if width == 0
+        || depth == 0
+        || heightmap.len() != width * depth
+        || chunk_x.len() != chunk_z.len()
+        || chunk_x.len() > MAX_CHUNKS
+    {
+        return 0;
+    }
+    chunk_x
+        .par_iter()
+        .zip(chunk_z.par_iter())
+        .enumerate()
+        .map(|(i, (&cx, &cz))| {
+            let ccx = cx as f64 * CHUNK_SIZE + 8.0;
+            let ccz = cz as f64 * CHUNK_SIZE + 8.0;
+            if chunk_visible_by_horizon(
+                heightmap, width, depth, min_x, min_z, cam_x, cam_y, cam_z, ccx, ccz,
+            ) {
+                1i64 << i
+            } else {
+                0
+            }
+        })
+        .reduce(|| 0i64, |a, b| a | b)
+}
+
 pub fn diff_masks(prev: i64, curr: i64) -> i64 {
     prev ^ curr
 }
@@ -419,5 +461,24 @@ mod aabb_tests {
         let mask = cull_aabbs(&planes, &boxes);
         assert!(mask.get(0));
         assert!(!mask.get(1));
+    }
+}
+
+#[cfg(test)]
+mod occlusion_par_tests {
+    use super::*;
+
+    #[test]
+    fn par_matches_serial() {
+        let w = 16usize;
+        let d = 16usize;
+        let mut hm = vec![64i32; w * d];
+        hm[5 + 5 * w] = 200; // a hill that occludes
+        let xs: Vec<i32> = (-2..=2).collect();
+        let zs: Vec<i32> = (-2..=2).collect();
+        assert_eq!(
+            occlusion_cull(&hm, w, d, -32, -32, 8.0, 100.0, 8.0, &xs, &zs),
+            occlusion_cull_par(&hm, w, d, -32, -32, 8.0, 100.0, 8.0, &xs, &zs)
+        );
     }
 }
