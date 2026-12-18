@@ -63,6 +63,9 @@ const char *rustperf_minecraft_version();    // "26.3"
 | `codec` | Palette sections + deflate chunks + zigzag-varint **compact block-change diffs** for network packets | Krypton / packet compression |
 | `proto` | Varint protocol + **packet batching** (many packets in one buffer) + deflate payload compression | — |
 | `path` | A\* pathfinding with optional expansion cap (`astar_bounded`) — skips a path instead of spiking a frame | — |
+| `region` | Sodium-style render regions (4³ sections) with per-section dirty flags + world RegionSet | Sodium |
+| `sort` | Translucent quads sorted back-to-front (painter's algorithm, stable) | Sodium |
+| `pipeline` | **Rebuild queue**: dirty sections rebuilt nearest-first under the frame budget | Sodium |
 | `debug` | F3 debug overlay section (rendered in-game via Fabric HUD element): FPS / 1% low / p99, culled chunk+entity %, quality level, cache hit ratio, budgets | — |
 | `pipeline` | Orchestrator wiring culling + entity culling + tick scheduling + adaptive quality + stats | — |
 

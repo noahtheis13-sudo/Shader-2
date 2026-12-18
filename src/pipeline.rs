@@ -5,8 +5,10 @@ use crate::cull::{count_visible, cull_chunks, diff_masks, occlusion_cull, occlus
 use crate::debug::{DebugOverlay, DebugSnapshot};
 use crate::entity::{cull_entities_par, Entity};
 use crate::frustum::build_frustum_planes;
+use crate::region::RegionSet;
 use crate::stats::RollingStats;
 use crate::tick::{TickCandidate, TickScheduler};
+use std::collections::BinaryHeap;
 use std::time::Instant;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,6 +30,28 @@ pub struct Pipeline {
     tick_sched: TickScheduler,
     frame_budget: FrameBudget,
     debug_overlay: DebugOverlay,
+    regions: RegionSet,
+    rebuild_queue: BinaryHeap<RebuildTask>,
+}
+
+/// A queued chunk-section rebuild, prioritized by distance to the camera
+/// (nearest first — Sodium-style scheduling under a frame budget).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RebuildTask {
+    pub dist_sq: i64,
+    pub section: (i32, i32, i32),
+}
+
+impl Ord for RebuildTask {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        other.dist_sq.cmp(&self.dist_sq)
+    }
+}
+
+impl PartialOrd for RebuildTask {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -51,6 +75,8 @@ impl Pipeline {
             tick_sched,
             frame_budget,
             debug_overlay: DebugOverlay::new(debug_enabled),
+            regions: RegionSet::new(),
+            rebuild_queue: BinaryHeap::new(),
         }
     }
 
@@ -165,6 +191,44 @@ impl Pipeline {
     /// Render the RustPerf F3 section lines.
     pub fn debug_lines(&self, snap: &DebugSnapshot) -> Vec<String> {
         self.debug_overlay.render_plain(snap)
+    }
+
+    /// Mark a section dirty (Sodium-style region tracking).
+    pub fn mark_section_dirty(&mut self, sx: i32, sy: i32, sz: i32) {
+        self.regions.mark_dirty(sx, sy, sz);
+    }
+
+    pub fn dirty_sections(&self) -> usize {
+        self.regions.dirty_count()
+    }
+
+    /// Queue a section rebuild, nearest-to-camera first.
+    pub fn submit_rebuild(&mut self, cam: (f64, f64, f64), section: (i32, i32, i32)) {
+        let dx = section.0 as f64 * 16.0 - cam.0;
+        let dz = section.2 as f64 * 16.0 - cam.2;
+        let dist_sq = (dx * dx + dz * dz) as i64;
+        self.rebuild_queue.push(RebuildTask { dist_sq, section });
+    }
+
+    /// Drain up to `max` rebuilds this frame (nearest first) and clear them
+    /// from the region dirty set.
+    pub fn drain_rebuilds(&mut self, max: usize) -> Vec<(i32, i32, i32)> {
+        let mut out = Vec::new();
+        while out.len() < max {
+            if let Some(task) = self.rebuild_queue.pop() {
+                self.regions
+                    .mark_dirty(task.section.0, task.section.1, task.section.2);
+                let _ = self.regions.take_dirty(1); // consume the dirty flag
+                out.push(task.section);
+            } else {
+                break;
+            }
+        }
+        out
+    }
+
+    pub fn queued_rebuilds(&self) -> usize {
+        self.rebuild_queue.len()
     }
 
     pub fn tick_ms_stats(&self) -> &RollingStats {
@@ -407,6 +471,18 @@ mod tests {
         assert!(lines[0].contains("RustPerf"));
         assert!(lines[2].contains("60% culled"));
         assert!(lines[3].contains("40% culled"));
+    }
+
+    #[test]
+    fn pipeline_rebuild_queue_nearest_first_and_dirty_tracking() {
+        let mut p = Pipeline::new(Config::default());
+        p.submit_rebuild((0.0, 0.0, 0.0), (10, 0, 0)); // far
+        p.submit_rebuild((0.0, 0.0, 0.0), (1, 0, 0)); // near
+        p.submit_rebuild((0.0, 0.0, 0.0), (5, 0, 0)); // mid
+        assert_eq!(p.queued_rebuilds(), 3);
+        let batch = p.drain_rebuilds(2);
+        assert_eq!(batch, vec![(1, 0, 0), (5, 0, 0)], "nearest first");
+        assert_eq!(p.queued_rebuilds(), 1);
     }
 
     #[test]
