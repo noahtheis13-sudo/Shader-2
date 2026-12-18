@@ -134,6 +134,71 @@ pub fn astar_bounded(
     None
 }
 
+/// A* + line-of-sight smoothing ("string pulling"): the A* path is
+/// shortened by removing intermediate nodes whenever the straight line
+/// between two waypoints is walkable. Same optimal length, far fewer
+/// waypoints to follow.
+pub fn find_path_smooth(
+    heightmap: &[i32],
+    width: usize,
+    depth: usize,
+    min_x: i64,
+    min_z: i64,
+    start: (i32, i32),
+    goal: (i32, i32),
+) -> Option<Vec<(i32, i32)>> {
+    let raw = astar(heightmap, width, depth, min_x, min_z, start, goal)?;
+    let walkable = |x: i32, z: i32| -> bool {
+        let ix = x - min_x as i32;
+        let iz = z - min_z as i32;
+        if ix < 0 || iz < 0 || ix as usize >= width || iz as usize >= depth {
+            return false;
+        }
+        let a = heightmap[ix as usize + iz as usize * width];
+        let b = heightmap
+            [(start.0 - min_x as i32) as usize + (start.1 - min_z as i32) as usize * width];
+        (a - b).abs() <= 1
+    };
+    // Bresenham line between grid nodes; all cells must be walkable
+    let los = |a: (i32, i32), b: (i32, i32)| -> bool {
+        let (mut x0, mut z0) = (a.0, a.1);
+        let (x1, z1) = (b.0, b.1);
+        let dx = (x1 - x0).abs();
+        let dz = (z1 - z0).abs();
+        let sx = if x0 < x1 { 1 } else { -1 };
+        let sz = if z0 < z1 { 1 } else { -1 };
+        let mut err = dx - dz;
+        loop {
+            if !walkable(x0, z0) {
+                return false;
+            }
+            if (x0, z0) == (x1, z1) {
+                return true;
+            }
+            let e2 = 2 * err;
+            if e2 > -dz {
+                err -= dz;
+                x0 += sx;
+            }
+            if e2 < dx {
+                err += dx;
+                z0 += sz;
+            }
+        }
+    };
+    let mut out = vec![raw[0]];
+    let mut i = 0;
+    while i < raw.len() - 1 {
+        let mut j = raw.len() - 1;
+        while j > i + 1 && !los(raw[i], raw[j]) {
+            j -= 1;
+        }
+        out.push(raw[j]);
+        i = j;
+    }
+    Some(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,6 +231,27 @@ mod tests {
         );
         assert_eq!(path.first(), Some(&(2, 0)));
         assert_eq!(path.last(), Some(&(6, 0)));
+    }
+
+    #[test]
+    fn smooth_path_shortens_open_field() {
+        let a = astar(&[64i32; 2500], 50, 50, 0, 0, (0, 0), (10, 7)).unwrap();
+        let sp = find_path_smooth(&[64i32; 2500], 50, 50, 0, 0, (0, 0), (10, 7)).unwrap();
+        assert_eq!(sp.len(), 2, "straight line on open field = 2 waypoints");
+        assert_eq!(sp[0], (0, 0));
+        assert_eq!(sp.last(), Some(&(10, 7)));
+        assert!(sp.len() <= a.len());
+    }
+
+    #[test]
+    fn smooth_path_keeps_corner_around_wall() {
+        let mut hm = vec![64i32; 100];
+        for i in 0..8 {
+            hm[5 + i * 10] = 100; // wall at x=5, gap at z=8..9
+        }
+        let sp = find_path_smooth(&hm, 10, 10, 0, 0, (0, 0), (9, 0)).unwrap();
+        assert!(sp.len() >= 3, "must go around the wall");
+        assert_eq!(sp.last(), Some(&(9, 0)));
     }
 
     #[test]

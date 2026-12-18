@@ -150,3 +150,16 @@ mod mc_palette_tests {
         assert_eq!(decode_with_palette(&pal, &packed, 100), states);
     }
 }
+
+#[cfg(test)]
+mod two_value_tests {
+    use super::*;
+
+    #[test]
+    fn two_values_pack_into_1_bit() {
+        let values = vec![0i32, 1, 1, 0, 1, 0, 0, 1];
+        let packed = pack_palette(&values, 1);
+        assert_eq!(packed.len(), 1);
+        assert_eq!(unpack_palette(&packed, 1, values.len()), values);
+    }
+}
