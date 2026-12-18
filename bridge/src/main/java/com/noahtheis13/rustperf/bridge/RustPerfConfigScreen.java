@@ -12,6 +12,12 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntSupplier;
+import java.util.function.IntUnaryOperator;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RustPerfConfigScreen extends Screen {
     private final Screen parent;
@@ -28,6 +34,8 @@ public class RustPerfConfigScreen extends Screen {
     private boolean prefetchEnabled = true;
     private int prefetchDistance = 3;
     private boolean debugOverlayEnabled = true;
+    private final List<int[]> sectionHeaders = new ArrayList<>(); // {x, y}
+    private final List<String> sectionTitles = new ArrayList<>();
 
     public RustPerfConfigScreen(Screen parent) {
         super(Component.literal("RustPerf Settings"));
@@ -84,101 +92,43 @@ public class RustPerfConfigScreen extends Screen {
     @Override
     protected void init() {
         load();
-        int centerX = this.width / 2;
-        int y = 60;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Occlusion Culling: " + (occlusionEnabled ? "ON" : "OFF")),
-                b -> {
-                    occlusionEnabled = !occlusionEnabled;
-                    b.setMessage(Component.literal("Occlusion Culling: " + (occlusionEnabled ? "ON" : "OFF")));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Skip Invisible Rebuilds: " + (skipInvisibleRebuilds ? "ON" : "OFF")),
-                b -> {
-                    skipInvisibleRebuilds = !skipInvisibleRebuilds;
-                    b.setMessage(Component.literal("Skip Invisible Rebuilds: " + (skipInvisibleRebuilds ? "ON" : "OFF")));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Cull Radius: " + cullRadius + " (1-3)"),
-                b -> {
-                    cullRadius = cullRadius % 3 + 1;
-                    b.setMessage(Component.literal("Cull Radius: " + cullRadius + " (1-3)"));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Log Interval: " + logIntervalTicks + " ticks"),
-                b -> {
-                    logIntervalTicks = logIntervalTicks == 100 ? 200 : logIntervalTicks == 200 ? 400 : 100;
-                    b.setMessage(Component.literal("Log Interval: " + logIntervalTicks + " ticks"));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Adaptive Quality: " + (adaptiveEnabled ? "ON" : "OFF")),
-                b -> {
-                    adaptiveEnabled = !adaptiveEnabled;
-                    b.setMessage(Component.literal("Adaptive Quality: " + (adaptiveEnabled ? "ON" : "OFF")));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Target FPS: " + targetFps),
-                b -> {
-                    targetFps = targetFps >= 240 ? 30 : targetFps + 30;
-                    b.setMessage(Component.literal("Target FPS: " + targetFps));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Block-Entity Ticks/Tick: " + maxBlockEntityTicks),
-                b -> {
-                    maxBlockEntityTicks = maxBlockEntityTicks >= 512 ? 32 : maxBlockEntityTicks * 2;
-                    b.setMessage(Component.literal("Block-Entity Ticks/Tick: " + maxBlockEntityTicks));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Entity Cull Distance: " + entityCullDistance + " blocks"),
-                b -> {
-                    entityCullDistance = entityCullDistance >= 64 ? 16 : entityCullDistance + 8;
-                    b.setMessage(Component.literal("Entity Cull Distance: " + entityCullDistance + " blocks"));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Frame Budget: " + frameBudgetMs + " ms (1% low Schutz)"),
-                b -> {
-                    frameBudgetMs = frameBudgetMs >= 16 ? 2 : frameBudgetMs * 2;
-                    b.setMessage(Component.literal("Frame Budget: " + frameBudgetMs + " ms (1% low Schutz)"));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Ambient Occlusion (Smooth AO): " + (aoEnabled ? "ON" : "OFF")),
-                b -> {
-                    aoEnabled = !aoEnabled;
-                    b.setMessage(Component.literal("Ambient Occlusion (Smooth AO): " + (aoEnabled ? "ON" : "OFF")));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Chunk Prefetch: " + (prefetchEnabled ? "ON" : "OFF")),
-                b -> {
-                    prefetchEnabled = !prefetchEnabled;
-                    b.setMessage(Component.literal("Chunk Prefetch: " + (prefetchEnabled ? "ON" : "OFF")));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("Prefetch Distance: " + prefetchDistance + " chunks"),
-                b -> {
-                    prefetchDistance = prefetchDistance >= 8 ? 1 : prefetchDistance + 1;
-                    b.setMessage(Component.literal("Prefetch Distance: " + prefetchDistance + " chunks"));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 26;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("F3 Debug Overlay: " + (debugOverlayEnabled ? "ON" : "OFF")),
-                b -> {
-                    debugOverlayEnabled = !debugOverlayEnabled;
-                    b.setMessage(Component.literal("F3 Debug Overlay: " + (debugOverlayEnabled ? "ON" : "OFF")));
-                }).bounds(centerX - 150, y, 300, 20).build());
-        y += 40;
+        sectionHeaders.clear();
+        sectionTitles.clear();
+        int leftX = this.width / 2 - 158;
+        int rightX = this.width / 2 + 8;
+        int colW = 150;
+        int top = 78;
+        int yLeft = top;
+        int yRight = top;
+
+        // --- Left column: Rendering ---
+        yLeft = section(leftX, yLeft, colW, "Rendering", "\u00A7b");
+        yLeft = toggle(leftX, yLeft, colW, "Occlusion Culling", () -> occlusionEnabled, v -> occlusionEnabled = v);
+        yLeft = toggle(leftX, yLeft, colW, "Skip Invisible Rebuilds", () -> skipInvisibleRebuilds, v -> skipInvisibleRebuilds = v);
+        yLeft = cycle(leftX, yLeft, colW, "Cull Radius", () -> cullRadius, v -> v % 3 + 1, " (1-3)");
+        yLeft = toggle(leftX, yLeft, colW, "Smooth AO", () -> aoEnabled, v -> aoEnabled = v);
+
+        // --- Left column: Entities & Streaming ---
+        yLeft = section(leftX, yLeft + 6, colW, "Entities & Streaming", "\u00A7d");
+        yLeft = cycle(leftX, yLeft, colW, "Entity Cull Distance", () -> entityCullDistance, v -> v >= 64 ? 16 : v + 8, " blocks");
+        yLeft = toggle(leftX, yLeft, colW, "Chunk Prefetch", () -> prefetchEnabled, v -> prefetchEnabled = v);
+        yLeft = cycle(leftX, yLeft, colW, "Prefetch Distance", () -> prefetchDistance, v -> v >= 8 ? 1 : v + 1, " chunks");
+
+        // --- Right column: Performance ---
+        yRight = section(rightX, yRight, colW, "Performance", "\u00A7a");
+        yRight = toggle(rightX, yRight, colW, "Adaptive Quality", () -> adaptiveEnabled, v -> adaptiveEnabled = v);
+        yRight = cycle(rightX, yRight, colW, "Target FPS", () -> targetFps, v -> v >= 240 ? 30 : v + 30, "");
+        yRight = cycle(rightX, yRight, colW, "Block-Entity Ticks", () -> maxBlockEntityTicks, v -> v >= 512 ? 32 : v * 2, "/tick");
+        yRight = cycle(rightX, yRight, colW, "Frame Budget", () -> frameBudgetMs, v -> v >= 16 ? 2 : v * 2, " ms");
+        yRight = cycle(rightX, yRight, colW, "Log Interval", () -> logIntervalTicks, v -> v == 100 ? 200 : v == 200 ? 400 : 100, " ticks");
+
+        // --- Right column: Debug ---
+        yRight = section(rightX, yRight + 6, colW, "Debug", "\u00A7e");
+        yRight = toggle(rightX, yRight, colW, "F3 Debug Overlay", () -> debugOverlayEnabled, v -> debugOverlayEnabled = v);
+
+        int bottom = Math.max(yLeft, yRight) + 10;
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-                .bounds(centerX - 150, y, 145, 20).build());
+                .bounds(this.width / 2 - 158, bottom, 150, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Reset to defaults"), b -> {
             occlusionEnabled = true;
             skipInvisibleRebuilds = true;
@@ -195,7 +145,47 @@ public class RustPerfConfigScreen extends Screen {
             debugOverlayEnabled = true;
             save();
             this.rebuildWidgets();
-        }).bounds(centerX + 5, y, 145, 20).build());
+        }).bounds(this.width / 2 + 8, bottom, 150, 20).build());
+    }
+
+    private int section(int x, int y, int w, String title, String color) {
+        sectionHeaders.add(new int[]{x, y - 12});
+        sectionTitles.add(color + title);
+        return y;
+    }
+
+    private int toggle(int x, int y, int w, String name, BooleanSupplier get, Consumer<Boolean> set) {
+        this.addRenderableWidget(Button.builder(
+                Component.literal(name + ": " + (get.getAsBoolean() ? "ON" : "OFF")),
+                b -> {
+                    set.accept(!get.getAsBoolean());
+                    b.setMessage(Component.literal(name + ": " + (get.getAsBoolean() ? "ON" : "OFF")));
+                }).bounds(x, y, w, 20).build());
+        return y + 24;
+    }
+
+    private int cycle(int x, int y, int w, String name, IntSupplier get, IntUnaryOperator next, String suffix) {
+        this.addRenderableWidget(Button.builder(
+                Component.literal(name + ": " + get.getAsInt() + suffix),
+                b -> {
+                    int v = next.applyAsInt(get.getAsInt());
+                    b.setMessage(Component.literal(name + ": " + v + suffix));
+                    setCycleValue(name, v);
+                }).bounds(x, y, w, 20).build());
+        return y + 24;
+    }
+
+    private void setCycleValue(String name, int v) {
+        switch (name) {
+            case "Cull Radius" -> cullRadius = v;
+            case "Entity Cull Distance" -> entityCullDistance = v;
+            case "Prefetch Distance" -> prefetchDistance = v;
+            case "Target FPS" -> targetFps = v;
+            case "Block-Entity Ticks" -> maxBlockEntityTicks = v;
+            case "Frame Budget" -> frameBudgetMs = v;
+            case "Log Interval" -> logIntervalTicks = v;
+            default -> { }
+        }
     }
 
     @Override
@@ -210,6 +200,10 @@ public class RustPerfConfigScreen extends Screen {
         graphics.centeredText(this.font, this.title, this.width / 2, 24, 0xFFFFFF);
         graphics.centeredText(this.font,
                 Component.literal("Native Rust core — changes are hot-reloaded"), this.width / 2, 40, 0xAAAAAA);
+        for (int i = 0; i < sectionHeaders.size(); i++) {
+            int[] pos = sectionHeaders.get(i);
+            graphics.text(this.font, sectionTitles.get(i), pos[0], pos[1], 0xFFFFFFFF, true);
+        }
         // Config validation warnings from the Rust core (Config::validate)
         try {
             String warnings = RustPerfBridge.nativeConfigWarnings(configFile().toString());
