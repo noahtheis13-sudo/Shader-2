@@ -28,6 +28,19 @@ impl Arena {
         Some(unsafe { self.buf.as_mut_ptr().add(start) })
     }
 
+    /// Allocate raw bytes (no zeroing) — for hot per-frame scratch buffers.
+    pub fn alloc_bytes(&mut self, size: usize) -> Option<&mut [u8]> {
+        let p = self.alloc(size, 1)?;
+        Some(unsafe { std::slice::from_raw_parts_mut(p, size) })
+    }
+
+    /// Drop all unused capacity beyond `used`.
+    pub fn shrink(&mut self) {
+        self.buf
+            .truncate(self.used.max(self.buf.len().min(self.used)));
+        self.buf.shrink_to_fit();
+    }
+
     pub fn alloc_slice<T: Copy + Default>(&mut self, n: usize) -> Option<&mut [T]> {
         let size = n.checked_mul(std::mem::size_of::<T>())?;
         let ptr = self.alloc(size, std::mem::align_of::<T>())?;
@@ -64,6 +77,17 @@ mod tests {
         assert_eq!(a.used(), 0);
         let p2 = a.alloc(128, 8).unwrap();
         assert_eq!(p1, p2, "after reset the same memory should be reused");
+    }
+
+    #[test]
+    fn alloc_bytes_and_shrink() {
+        let mut a = Arena::new();
+        let b = a.alloc_bytes(256).unwrap();
+        assert_eq!(b.len(), 256);
+        let used_before = a.used();
+        a.reset();
+        a.shrink();
+        assert!(a.capacity() <= used_before.max(1));
     }
 
     #[test]

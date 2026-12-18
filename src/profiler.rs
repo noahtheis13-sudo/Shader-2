@@ -164,3 +164,53 @@ mod tests {
         assert_eq!(report_tree(), "(no samples)");
     }
 }
+
+/// Render the flat report as text lines sorted by total time (hottest first):
+/// `name  n=..  avg=..ms  max=..ms  total=..ms`.
+pub fn report_sorted() -> Vec<String> {
+    with_state(|s| {
+        let mut rows: Vec<(String, usize, f64, f64, f64)> = s
+            .flat
+            .iter()
+            .map(|(k, st)| {
+                let n = st.count();
+                let avg = st.avg();
+                (k.clone(), n, avg, st.max(), avg * n as f64)
+            })
+            .collect();
+        rows.sort_by(|a, b| b.4.partial_cmp(&a.4).unwrap_or(std::cmp::Ordering::Equal));
+        rows.into_iter()
+            .map(|(k, n, avg, max, total)| {
+                format!("{k}  n={n}  avg={avg:.3}ms  max={max:.3}ms  total={total:.1}ms")
+            })
+            .collect()
+    })
+}
+
+#[cfg(test)]
+mod report_tests {
+    use super::*;
+
+    #[test]
+    fn report_sorted_hottest_first() {
+        let tag = std::process::id();
+        profile(&format!("probe_{tag}"), || {
+            std::thread::sleep(std::time::Duration::from_millis(1))
+        });
+        let r = report_sorted();
+        assert!(r.iter().any(|l| l.starts_with(&format!("probe_{tag}"))));
+        // totals must be non-increasing (sorted hottest first)
+        let totals: Vec<f64> = r
+            .iter()
+            .filter_map(|l| {
+                l.split("total=")
+                    .nth(1)
+                    .and_then(|t| t.trim_end_matches("ms").parse().ok())
+            })
+            .collect();
+        assert!(
+            totals.windows(2).all(|w| w[0] >= w[1]),
+            "not sorted: {totals:?}"
+        );
+    }
+}

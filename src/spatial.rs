@@ -103,6 +103,53 @@ impl SpatialHash {
         out
     }
 
+    /// Parallel variant of [`query_radius`] (rayon over candidate cells).
+    pub fn query_radius_par(&self, center: (f64, f64, f64), radius: f64) -> Vec<u32> {
+        use rayon::prelude::*;
+        let r2 = radius * radius;
+        let (cx, cy, cz) = center;
+        let cs = self.cell_size;
+        let min_cell = (
+            ((cx - radius) / cs).floor() as i64,
+            ((cy - radius) / cs).floor() as i64,
+            ((cz - radius) / cs).floor() as i64,
+        );
+        let max_cell = (
+            ((cx + radius) / cs).floor() as i64,
+            ((cy + radius) / cs).floor() as i64,
+            ((cz + radius) / cs).floor() as i64,
+        );
+        let mut cells: Vec<(i64, i64, i64)> = Vec::new();
+        for gx in min_cell.0..=max_cell.0 {
+            for gy in min_cell.1..=max_cell.1 {
+                for gz in min_cell.2..=max_cell.2 {
+                    cells.push((gx, gy, gz));
+                }
+            }
+        }
+        let mut out: Vec<u32> = cells
+            .par_iter()
+            .flat_map(|cell| {
+                let ids = self.map.get(cell).cloned().unwrap_or_default();
+                ids.into_par_iter()
+                    .filter_map(|id| {
+                        let (x, y, z) = self.positions.get(&id)?;
+                        let dx = x - cx;
+                        let dy = y - cy;
+                        let dz = z - cz;
+                        if dx * dx + dy * dy + dz * dz <= r2 {
+                            Some(id)
+                        } else {
+                            None
+                        }
+                    })
+                    .collect::<Vec<u32>>()
+            })
+            .collect();
+        out.sort_unstable();
+        out
+    }
+
     pub fn query_aabb(&self, min: (f64, f64, f64), max: (f64, f64, f64)) -> Vec<u32> {
         let c0 = self.cell(min.0, min.1, min.2);
         let c1 = self.cell(max.0, max.1, max.2);
@@ -169,5 +216,23 @@ mod tests {
         h.insert(8, 9.0, 0.0, 0.0);
         let hits = h.query_aabb((-2.0, -2.0, -2.0), (10.0, 2.0, 2.0));
         assert_eq!(hits, vec![7, 8]);
+    }
+}
+
+#[cfg(test)]
+mod par_tests {
+    use super::*;
+
+    #[test]
+    fn par_matches_serial() {
+        let mut s = SpatialHash::new(4.0);
+        for i in 0..500u32 {
+            s.insert(i, i as f64 * 0.7, i as f64 * 0.3, i as f64 * 1.1);
+        }
+        let a = s.query_radius((10.0, 10.0, 10.0), 20.0);
+        let b = s.query_radius_par((10.0, 10.0, 10.0), 20.0);
+        let mut a = a;
+        a.sort_unstable();
+        assert_eq!(a, b);
     }
 }

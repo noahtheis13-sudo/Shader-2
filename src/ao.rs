@@ -29,6 +29,38 @@ pub fn ao_light(ao: AoLevel, block_light: u8, sky_light: u8) -> f32 {
 
 /// Bilinear smooth-AO interpolation across a quad's four corner AO levels.
 /// u/v in 0..=1. Corners: (0,0)=ao00, (1,0)=ao10, (0,1)=ao01, (1,1)=ao11.
+/// Parallel 3D grid smoother (rayon over cells) — same 2×2×2 box average as
+/// [`crate::light::smooth_light`], identical output.
+pub fn smooth_grid_par(light: &[f32], width: usize, height: usize, depth: usize) -> Vec<f32> {
+    use rayon::prelude::*;
+    let n = width * height * depth;
+    assert_eq!(light.len(), n);
+    (0..n)
+        .into_par_iter()
+        .map(|i| {
+            let x = i % width;
+            let z = (i / width) % depth;
+            let y = i / (width * depth);
+            let mut sum = 0.0f32;
+            let mut count = 0u32;
+            for dx in 0..=1usize {
+                for dy in 0..=1usize {
+                    for dz in 0..=1usize {
+                        let nx = x + dx;
+                        let ny = y + dy;
+                        let nz = z + dz;
+                        if nx < width && ny < height && nz < depth {
+                            sum += light[nx + width * (nz + depth * ny)];
+                            count += 1;
+                        }
+                    }
+                }
+            }
+            sum / count as f32
+        })
+        .collect()
+}
+
 pub fn smooth_ao(
     ao00: AoLevel,
     ao10: AoLevel,
@@ -117,5 +149,25 @@ mod tests {
     fn face_cell_ao_fully_surrounded() {
         let occ = [true; 9];
         assert_eq!(face_cell_ao(&occ), [0, 0, 0, 0]);
+    }
+}
+
+#[cfg(test)]
+mod par_tests {
+    use super::*;
+
+    #[test]
+    fn par_matches_serial() {
+        let (w, h, d) = (6usize, 5usize, 4usize);
+        let light: Vec<f32> = (0..w * h * d).map(|i| (i % 16) as f32).collect();
+        assert_eq!(
+            smooth_grid_par(&light, w, h, d),
+            crate::light::smooth_light(
+                &light.iter().map(|&v| v as u8).collect::<Vec<_>>(),
+                w,
+                h,
+                d
+            )
+        );
     }
 }
