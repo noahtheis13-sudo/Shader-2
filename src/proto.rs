@@ -92,6 +92,32 @@ pub fn write_packet(packet_id: i32, payload: &[u8]) -> Vec<u8> {
     out
 }
 
+/// Cursor-based packet reader: advances `cursor` past the packet.
+pub fn read_packet_at(cursor: &mut Cursor<&[u8]>) -> io::Result<(i32, Vec<u8>)> {
+    let len = read_varint(cursor)?;
+    if len < 0 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "negative packet length",
+        ));
+    }
+    let body_len = len as usize;
+    let pos = cursor.position() as usize;
+    let data = cursor.get_ref();
+    if pos + body_len > data.len() {
+        return Err(io::Error::new(
+            io::ErrorKind::UnexpectedEof,
+            "truncated packet",
+        ));
+    }
+    let body = &data[pos..pos + body_len];
+    cursor.set_position((pos + body_len) as u64);
+    let mut body_cursor = Cursor::new(body);
+    let id = read_varint(&mut body_cursor)?;
+    let payload = body[body_cursor.position() as usize..].to_vec();
+    Ok((id, payload))
+}
+
 pub fn read_packet(data: &[u8]) -> io::Result<(i32, Vec<u8>)> {
     let mut cursor = Cursor::new(data);
     let len = read_varint(&mut cursor)?;
@@ -225,6 +251,36 @@ pub const STATE_HANDSHAKING: i32 = 0;
 pub const STATE_STATUS: i32 = 1;
 pub const STATE_LOGIN: i32 = 2;
 
+/// Write a batch of packets into one buffer: count varint + packets.
+/// Fewer syscalls/allocations when flushing many small packets at once.
+pub fn write_packet_batch(packets: &[(i32, &[u8])]) -> Vec<u8> {
+    let mut out = Vec::new();
+    write_varint(packets.len() as i32, &mut out);
+    for (id, payload) in packets {
+        out.extend_from_slice(&write_packet(*id, payload));
+    }
+    out
+}
+
+/// Read a batch written by [`write_packet_batch`].
+pub fn read_packet_batch(data: &[u8]) -> io::Result<Vec<(i32, Vec<u8>)>> {
+    let mut cursor = Cursor::new(data);
+    let count = read_varint(&mut cursor)?;
+    if count < 0 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "negative batch count",
+        ));
+    }
+    cursor.set_position(0); // rewind; re-read count to find body start
+    let _ = read_varint(&mut cursor)?;
+    let mut out = Vec::with_capacity(count as usize);
+    for _ in 0..count {
+        out.push(read_packet_at(&mut cursor)?);
+    }
+    Ok(out)
+}
+
 pub fn build_handshake(protocol: i32, host: &str, port: u16, next_state: i32) -> Vec<u8> {
     let mut payload = Vec::new();
     write_varint(protocol, &mut payload);
@@ -316,5 +372,27 @@ mod compress_tests {
         let data = compress_packet_payload(&payload, 256);
         assert!(data.len() < payload.len() / 10);
         assert_eq!(decompress_packet_payload(&data).unwrap(), payload);
+    }
+}
+
+#[cfg(test)]
+mod batch_tests {
+    use super::*;
+
+    #[test]
+    fn batch_roundtrip() {
+        let packets: Vec<(i32, &[u8])> = vec![(1, b"abc"), (2, b""), (7, &[0u8, 255, 1])];
+        let buf = write_packet_batch(&packets);
+        let back = read_packet_batch(&buf).unwrap();
+        assert_eq!(back.len(), 3);
+        assert_eq!(back[0], (1, b"abc".to_vec()));
+        assert_eq!(back[1], (2, Vec::<u8>::new()));
+        assert_eq!(back[2], (7, vec![0u8, 255, 1]));
+    }
+
+    #[test]
+    fn empty_batch() {
+        let buf = write_packet_batch(&[]);
+        assert!(read_packet_batch(&buf).unwrap().is_empty());
     }
 }

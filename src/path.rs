@@ -39,6 +39,31 @@ pub fn astar(
     start: (i32, i32),
     goal: (i32, i32),
 ) -> Option<Vec<(i32, i32)>> {
+    astar_bounded(
+        heightmap,
+        width,
+        depth,
+        min_x,
+        min_z,
+        start,
+        goal,
+        usize::MAX,
+    )
+}
+
+/// A* with a hard cap on expanded nodes. Returns None when the cap is hit —
+/// better to skip one path than to spike a frame on a huge search.
+#[allow(clippy::too_many_arguments)]
+pub fn astar_bounded(
+    heightmap: &[i32],
+    width: usize,
+    depth: usize,
+    min_x: i64,
+    min_z: i64,
+    start: (i32, i32),
+    goal: (i32, i32),
+    max_expansions: usize,
+) -> Option<Vec<(i32, i32)>> {
     let at = |x: i32, z: i32| -> Option<i32> {
         let ix = x - min_x as i32;
         let iz = z - min_z as i32;
@@ -67,7 +92,12 @@ pub fn astar(
         node: start_n,
     });
 
+    let mut expansions = 0usize;
     while let Some(QueueEntry { node, .. }) = open.pop() {
+        expansions += 1;
+        if expansions > max_expansions {
+            return None;
+        }
         if node == goal_n {
             let mut path = vec![(goal.0, goal.1)];
             let mut cur = goal_n;
@@ -136,6 +166,16 @@ mod tests {
         );
         assert_eq!(path.first(), Some(&(2, 0)));
         assert_eq!(path.last(), Some(&(6, 0)));
+    }
+
+    #[test]
+    fn bounded_astar_caps_expansions() {
+        // open field 50x50, far goal: cap of 10 must abort before finding it
+        let res = astar_bounded(&[64i32; 2500], 50, 50, 0, 0, (0, 0), (49, 49), 10);
+        assert_eq!(res, None);
+        // generous cap still finds the path
+        let res = astar_bounded(&[64i32; 2500], 50, 50, 0, 0, (0, 0), (49, 49), 10000);
+        assert!(res.is_some());
     }
 
     #[test]

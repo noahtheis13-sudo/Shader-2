@@ -210,5 +210,18 @@ public class RustPerfConfigScreen extends Screen {
         graphics.centeredText(this.font, this.title, this.width / 2, 24, 0xFFFFFF);
         graphics.centeredText(this.font,
                 Component.literal("Native Rust core — changes are hot-reloaded"), this.width / 2, 40, 0xAAAAAA);
+        // Live RustPerf stats (same data as the F3 overlay), bottom of the screen
+        try {
+            String live = RustPerfBridge.nativeDebugLines();
+            if (live != null && !live.isEmpty()) {
+                int ly = this.height - 8 - 9 * 6;
+                for (String line : live.split("\n")) {
+                    graphics.text(this.font, line, 4, ly, 0xFF55FFFF, true);
+                    ly += 9;
+                }
+            }
+        } catch (UnsatisfiedLinkError ignored) {
+            // native core not loaded: skip live stats
+        }
     }
 }
