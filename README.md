@@ -49,7 +49,7 @@ const char *rustperf_minecraft_version();    // "26.3"
 | `cull::cull_chunks_par` | Parallel frustum culling (rayon), identical result to serial | C2ME |
 | `cull::count_visible` | Popcount of a visibility mask | — |
 | `config` | Pure-Rust `key=value` config parser with clamping + defaults + hot-reload | — |
-| `entity` | Entity culling: 3D frustum AABB test + render-distance culling + passengers of hidden vehicles hidden (rayon-parallel variant) | Cull Anything / EntityCulling |
+| `entity` | **Pro Entity-Culling** (EntityCulling-mod style): 3D frustum AABB + per-type render distance (Player 64 / Mob 48 / Item 24) + line-of-sight occlusion via 3D DDA raycast + look-at exemption + passengers of hidden vehicles; rayon-parallel + LOD thinning variants | EntityCulling |
 | `tick` | Block-entity tick scheduler: per-tick budget, nearest-first, far entities throttled to 1/N ticks (deterministic phase) | SparklyPaper / Carpet |
 | `adaptive` | Adaptive quality: quality level (0–3) with hysteresis, driven by **1% low FPS / p99 frame time** (not just average FPS), adjusts cull radius / entity distance / tick budget | Dynamic FPS |
 | `budget` | Frame-budget work spreading: pending chunk work is split across frames (unused budget carries over, capped) so a heavy burst never becomes one hitchy frame | — |

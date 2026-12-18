@@ -146,6 +146,174 @@ pub fn cull_entities_lod(
     visible
 }
 
+/// Entity kind for per-type render distances (EntityCulling-style:
+/// items despawn visually sooner, players stay visible far away).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntityKind {
+    Player,
+    Mob,
+    Item,
+    Projectile,
+    Other,
+}
+
+impl EntityKind {
+    /// Max render distance in blocks for this kind.
+    pub fn render_distance(&self) -> f64 {
+        match self {
+            EntityKind::Player => 64.0,
+            EntityKind::Mob => 48.0,
+            EntityKind::Item => 24.0,
+            EntityKind::Projectile => 48.0,
+            EntityKind::Other => 48.0,
+        }
+    }
+}
+
+/// Typed entity: adds a kind for per-type distances.
+#[derive(Debug, Clone, Copy)]
+pub struct TypedEntity {
+    pub entity: Entity,
+    pub kind: EntityKind,
+}
+
+/// 3D DDA raycast against a voxel grid: is the line from `from` to `to`
+/// blocked by an opaque (non-zero) block?
+pub fn los_blocked(
+    blocks: &[i32],
+    width: usize,
+    height: usize,
+    depth: usize,
+    min: (i64, i64, i64),
+    from: (f64, f64, f64),
+    to: (f64, f64, f64),
+) -> bool {
+    let n = width * height * depth;
+    if blocks.len() != n {
+        return false;
+    }
+    let at = |x: i64, y: i64, z: i64| -> bool {
+        let ix = x - min.0;
+        let iy = y - min.1;
+        let iz = z - min.2;
+        if ix < 0
+            || iy < 0
+            || iz < 0
+            || ix as usize >= width
+            || iy as usize >= height
+            || iz as usize >= depth
+        {
+            return false;
+        }
+        blocks[ix as usize + width * (iz as usize + depth * iy as usize)] != 0
+    };
+    let d = (to.0 - from.0, to.1 - from.1, to.2 - from.2);
+    let dist = (d.0 * d.0 + d.1 * d.1 + d.2 * d.2).sqrt();
+    if dist < 1e-6 {
+        return false;
+    }
+    let steps = (dist * 2.0).ceil() as i32 + 1;
+    for i in 1..steps {
+        let t = i as f64 / steps as f64;
+        let x = (from.0 + d.0 * t).floor() as i64;
+        let y = (from.1 + d.1 * t).floor() as i64;
+        let z = (from.2 + d.2 * t).floor() as i64;
+        if at(x, y, z) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Angle (radians) between the camera forward direction and the direction
+/// to a point. ~0 means the point is dead center.
+pub fn angle_to(cam: (f64, f64, f64), forward: (f64, f64, f64), point: (f64, f64, f64)) -> f64 {
+    let d = (point.0 - cam.0, point.1 - cam.1, point.2 - cam.2);
+    let dl = (d.0 * d.0 + d.1 * d.1 + d.2 * d.2).sqrt();
+    let fl = (forward.0 * forward.0 + forward.1 * forward.1 + forward.2 * forward.2).sqrt();
+    if dl < 1e-9 || fl < 1e-9 {
+        return 0.0;
+    }
+    let dot = (d.0 * forward.0 + d.1 * forward.1 + d.2 * forward.2) / (dl * fl);
+    dot.clamp(-1.0, 1.0).acos()
+}
+
+/// "Proper" entity culling (EntityCulling-mod style), combining:
+/// 1. frustum test (3D AABB)
+/// 2. per-type render distance
+/// 3. line-of-sight occlusion against the voxel world
+/// 4. look-at exemption: entities within `look_at_angle` of the view
+///    center are never culled
+///
+/// `forward` is the camera forward vector; `blocks` the voxel world for
+/// occlusion (pass an empty slice to disable occlusion).
+#[allow(clippy::too_many_arguments)]
+pub fn cull_entities_pro(
+    planes: &[f64],
+    cam: (f64, f64, f64),
+    forward: (f64, f64, f64),
+    look_at_angle: f64,
+    entities: &[TypedEntity],
+    blocks: &[i32],
+    w: usize,
+    h: usize,
+    d: usize,
+    min: (i64, i64, i64),
+) -> Vec<bool> {
+    let mut visible = vec![true; entities.len()];
+    for (i, te) in entities.iter().enumerate() {
+        let e = &te.entity;
+        if !aabb_visible_3d(planes, e.min, e.max) {
+            visible[i] = false;
+            continue;
+        }
+        let c = center(e);
+        let dist_sq = distance_sq_to_aabb(cam, e.min, e.max);
+        let rd = te.kind.render_distance();
+        if dist_sq > rd * rd {
+            visible[i] = false;
+            continue;
+        }
+        // look-at exemption
+        if angle_to(cam, forward, c) <= look_at_angle {
+            continue;
+        }
+        // occlusion: line of sight to entity center blocked?
+        if !blocks.is_empty() && los_blocked(blocks, w, h, d, min, cam, c) {
+            visible[i] = false;
+        }
+    }
+    hide_passengers_typed(entities, &mut visible);
+    visible
+}
+
+fn hide_passengers_typed(entities: &[TypedEntity], visible: &mut [bool]) {
+    use std::collections::HashMap;
+    let index: HashMap<u32, usize> = entities
+        .iter()
+        .enumerate()
+        .map(|(i, e)| (e.entity.id, i))
+        .collect();
+    for _ in 0..entities.len().min(8) {
+        let mut changed = false;
+        for (i, te) in entities.iter().enumerate() {
+            if visible[i] {
+                if let Some(v) = te.entity.vehicle {
+                    if let Some(&j) = index.get(&v) {
+                        if !visible[j] {
+                            visible[i] = false;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+}
+
 /// Parallel variant (rayon), identical results to [`cull_entities`].
 pub fn cull_entities_par(
     planes: &[f64],
@@ -258,6 +426,117 @@ mod tests {
         ];
         let v = cull_entities_lod(&planes, (0.0, 1.0, 0.0), 64.0, 16.0, &ents);
         assert_eq!(v, vec![false, true, true]);
+    }
+
+    fn tent(id: u32, x: f64, z: f64, kind: EntityKind) -> TypedEntity {
+        TypedEntity {
+            entity: ent(id, x, z, None),
+            kind,
+        }
+    }
+
+    #[test]
+    fn los_blocked_by_wall() {
+        // 5x5x5 world, solid wall at x=2
+        let (w, h, d) = (5usize, 5usize, 5usize);
+        let mut blocks = vec![0i32; w * h * d];
+        for y in 0..h {
+            for z in 0..d {
+                blocks[2 + w * (z + d * y)] = 1;
+            }
+        }
+        assert!(los_blocked(
+            &blocks,
+            w,
+            h,
+            d,
+            (0, 0, 0),
+            (0.5, 2.5, 2.5),
+            (4.5, 2.5, 2.5)
+        ));
+        assert!(!los_blocked(
+            &blocks,
+            w,
+            h,
+            d,
+            (0, 0, 0),
+            (0.5, 2.5, 2.5),
+            (1.5, 2.5, 2.5)
+        ));
+    }
+
+    #[test]
+    fn per_type_distance_culling() {
+        let planes = all_planes();
+        let ents = vec![
+            tent(1, 0.0, 30.0, EntityKind::Item),   // item rd 24 -> culled
+            tent(2, 0.0, 30.0, EntityKind::Player), // player rd 64 -> kept
+        ];
+        let v = cull_entities_pro(
+            &planes,
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            0.1,
+            &ents,
+            &[],
+            0,
+            0,
+            0,
+            (0, 0, 0),
+        );
+        assert_eq!(v, vec![false, true]);
+    }
+
+    #[test]
+    fn look_at_exemption_keeps_occluded_entity() {
+        // wall at x=2 between camera and entity, but entity is dead ahead
+        let (w, h, d) = (5usize, 5usize, 5usize);
+        let mut blocks = vec![0i32; w * h * d];
+        for y in 0..h {
+            for z in 0..d {
+                blocks[2 + w * (z + d * y)] = 1;
+            }
+        }
+        let planes = all_planes();
+        let ents = vec![tent(1, 4.0, 2.5, EntityKind::Mob)]; // dead ahead on +x, behind wall at x=2
+        let v = cull_entities_pro(
+            &planes,
+            (0.5, 1.0, 2.5),
+            (1.0, 0.0, 0.0),
+            0.2,
+            &ents,
+            &blocks,
+            w,
+            h,
+            d,
+            (0, 0, 0),
+        );
+        assert_eq!(v, vec![true], "looked-at entity must survive occlusion");
+        // looking away -> occluded
+        let v2 = cull_entities_pro(
+            &planes,
+            (0.5, 1.0, 2.5),
+            (0.0, 0.0, 1.0),
+            0.2,
+            &ents,
+            &blocks,
+            w,
+            h,
+            d,
+            (0, 0, 0),
+        );
+        assert_eq!(v2, vec![false], "not looked at -> occluded by wall");
+    }
+
+    #[test]
+    fn angle_to_center_is_zero() {
+        assert!(angle_to((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, 5.0)) < 1e-9);
+        assert!(
+            (angle_to((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), (5.0, 0.0, 0.0))
+                - std::f64::consts::FRAC_PI_2)
+                .abs()
+                < 1e-9
+        );
     }
 
     #[test]
