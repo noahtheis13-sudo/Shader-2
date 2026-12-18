@@ -167,16 +167,18 @@ impl DebugOverlay {
             s.pool_reuse_ratio * 100.0,
             s.budget_utilization * 100.0
         )));
-        lines.push(DebugLine::plain(format!(
-            "Sections visible: {}/{} ({:.0}%)",
-            s.sections_visible,
-            s.sections_total,
-            if s.sections_total > 0 {
-                s.sections_visible as f64 / s.sections_total as f64 * 100.0
-            } else {
-                0.0
-            }
-        )));
+        let sec_pct = if s.sections_total > 0 {
+            s.sections_visible as f64 / s.sections_total as f64 * 100.0
+        } else {
+            0.0
+        };
+        lines.push(DebugLine::colored(
+            pct_color(sec_pct as f32),
+            format!(
+                "Sections visible: {}/{} ({:.0}%)",
+                s.sections_visible, s.sections_total, sec_pct
+            ),
+        ));
         lines
     }
 

@@ -92,6 +92,39 @@ pub fn config_from_properties(text: &str) -> Config {
 }
 
 impl Config {
+    /// Named quality presets — one call applies a coherent set of values.
+    pub fn preset(name: &str) -> Config {
+        let mut c = Config::default();
+        match name.to_ascii_lowercase().as_str() {
+            "low" => {
+                c.adaptive_enabled = false;
+                c.occlusion_enabled = false;
+                c.cull_radius = 1;
+                c.entity_cull_distance = 24;
+                c.frame_budget_ms = 4;
+                c.max_block_entity_ticks = 64;
+                c.prefetch_distance = 2;
+            }
+            "high" => {
+                c.cull_radius = 3;
+                c.entity_cull_distance = 64;
+                c.frame_budget_ms = 12;
+                c.max_block_entity_ticks = 256;
+                c.prefetch_distance = 4;
+            }
+            "ultra" => {
+                c.cull_radius = 3;
+                c.entity_cull_distance = 96;
+                c.frame_budget_ms = 16;
+                c.max_block_entity_ticks = 512;
+                c.prefetch_distance = 8;
+                c.ao_enabled = true;
+            }
+            _ => {} // "medium" = default
+        }
+        c
+    }
+
     /// Sanity warnings for unusual combinations (shown in the settings GUI/log).
     pub fn validate(&self) -> Vec<String> {
         let mut w = Vec::new();
@@ -171,6 +204,17 @@ mod tests {
         assert!(!c.fullbright_enabled);
         assert_eq!(c.fullbright_level, 15);
         assert!(c.smooth_lighting_enabled);
+    }
+
+    #[test]
+    fn presets_apply_coherent_values() {
+        let low = Config::preset("low");
+        assert!(!low.adaptive_enabled && low.cull_radius == 1);
+        let ultra = Config::preset("ULTRA");
+        assert_eq!(ultra.entity_cull_distance, 96);
+        assert_eq!(ultra.max_block_entity_ticks, 512);
+        let medium = Config::preset("medium");
+        assert_eq!(medium, Config::default());
     }
 
     #[test]

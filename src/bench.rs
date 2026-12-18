@@ -41,15 +41,15 @@ pub fn bench_pipeline(iterations: u32, grid: i32, entities: usize) -> i64 {
     let zs: Vec<i32> = (0..grid).collect();
     let mut ents: Vec<crate::entity::TypedEntity> = Vec::with_capacity(entities);
     for i in 0..entities as u32 {
-        ents.push(crate::entity::TypedEntity {
-            entity: crate::entity::Entity {
+        ents.push(crate::entity::TypedEntity::new(
+            crate::entity::Entity {
                 id: i,
                 min: (i as f64 % 64.0, 0.0, i as f64 % 64.0),
                 max: (i as f64 % 64.0 + 1.0, 2.0, i as f64 % 64.0 + 1.0),
                 vehicle: None,
             },
-            kind: crate::entity::EntityKind::Mob,
-        });
+            crate::entity::EntityKind::Mob,
+        ));
     }
     let mut acc = 0i64;
     for _ in 0..iterations.max(1) {

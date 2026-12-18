@@ -37,6 +37,8 @@ public class RustPerfConfigScreen extends Screen {
     private boolean fullbrightEnabled = false;
     private int fullbrightLevel = 15;
     private boolean smoothLightingEnabled = true;
+    private int presetIndex = 0; // Medium, Low, High, Ultra
+    private static final String[] PRESETS = {"Medium", "Low", "High", "Ultra"};
     private final List<int[]> sectionHeaders = new ArrayList<>(); // {x, y}
     private final List<String> sectionTitles = new ArrayList<>();
 
@@ -133,6 +135,14 @@ public class RustPerfConfigScreen extends Screen {
         yRight = cycle(rightX, yRight, colW, "Block-Entity Ticks", () -> maxBlockEntityTicks, v -> v >= 512 ? 32 : v * 2, "/tick");
         yRight = cycle(rightX, yRight, colW, "Frame Budget", () -> frameBudgetMs, v -> v >= 16 ? 2 : v * 2, " ms");
         yRight = cycle(rightX, yRight, colW, "Log Interval", () -> logIntervalTicks, v -> v == 100 ? 200 : v == 200 ? 400 : 100, " ticks");
+        this.addRenderableWidget(Button.builder(
+                Component.literal("Preset: " + PRESETS[presetIndex]),
+                b -> {
+                    presetIndex = (presetIndex + 1) % PRESETS.length;
+                    applyPreset(PRESETS[presetIndex]);
+                    b.setMessage(Component.literal("Preset: " + PRESETS[presetIndex]));
+                }).bounds(rightX, yRight, colW, 20).build());
+        yRight += 24;
 
         // --- Right column: Debug ---
         yRight = section(rightX, yRight + 6, colW, "Debug", "\u00A7e");
@@ -161,6 +171,34 @@ public class RustPerfConfigScreen extends Screen {
             save();
             this.rebuildWidgets();
         }).bounds(this.width / 2 + 8, bottom, 150, 20).build());
+    }
+
+    private void applyPreset(String name) {
+        switch (name) {
+            case "Low" -> {
+                adaptiveEnabled = false; occlusionEnabled = false; cullRadius = 1;
+                entityCullDistance = 24; frameBudgetMs = 4; maxBlockEntityTicks = 64;
+                prefetchDistance = 2;
+            }
+            case "High" -> {
+                cullRadius = 3; entityCullDistance = 64; frameBudgetMs = 12;
+                maxBlockEntityTicks = 256; prefetchDistance = 4;
+            }
+            case "Ultra" -> {
+                cullRadius = 3; entityCullDistance = 96; frameBudgetMs = 16;
+                maxBlockEntityTicks = 512; prefetchDistance = 8; aoEnabled = true;
+            }
+            default -> { // Medium = defaults
+                occlusionEnabled = true; skipInvisibleRebuilds = true; cullRadius = 2;
+                logIntervalTicks = 100; adaptiveEnabled = true; targetFps = 60;
+                maxBlockEntityTicks = 128; entityCullDistance = 48; frameBudgetMs = 8;
+                aoEnabled = true; prefetchEnabled = true; prefetchDistance = 3;
+                debugOverlayEnabled = true; fullbrightEnabled = false; fullbrightLevel = 15;
+                smoothLightingEnabled = true;
+            }
+        }
+        save();
+        this.rebuildWidgets();
     }
 
     private int section(int x, int y, int w, String title, String color) {

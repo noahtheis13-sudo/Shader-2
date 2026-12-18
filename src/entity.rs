@@ -164,6 +164,24 @@ impl EntityKind {
 pub struct TypedEntity {
     pub entity: Entity,
     pub kind: EntityKind,
+    /// Optional per-entity render-distance override (e.g. boss mobs stay
+    /// visible across the map). None = use the kind's default.
+    pub radius_override: Option<f64>,
+}
+
+impl TypedEntity {
+    pub fn new(entity: Entity, kind: EntityKind) -> Self {
+        TypedEntity {
+            entity,
+            kind,
+            radius_override: None,
+        }
+    }
+
+    fn render_distance(&self) -> f64 {
+        self.radius_override
+            .unwrap_or_else(|| self.kind.render_distance())
+    }
 }
 
 /// 3D DDA raycast against a voxel grid: is the line from `from` to `to`
@@ -258,7 +276,7 @@ pub fn cull_entities_pro(
         }
         let c = center(e);
         let dist_sq = distance_sq_to_aabb(cam, e.min, e.max);
-        let rd = te.kind.render_distance();
+        let rd = te.render_distance();
         if dist_sq > rd * rd {
             visible[i] = false;
             continue;
@@ -326,7 +344,7 @@ pub fn cull_entities_pro_par(
                 return false;
             }
             let c = center(e);
-            if distance_sq_to_aabb(cam, e.min, e.max) > te.kind.render_distance().powi(2) {
+            if distance_sq_to_aabb(cam, e.min, e.max) > te.render_distance().powi(2) {
                 return false;
             }
             if angle_to(cam, forward, c) <= look_at_angle {
@@ -457,10 +475,7 @@ mod tests {
     }
 
     fn tent(id: u32, x: f64, z: f64, kind: EntityKind) -> TypedEntity {
-        TypedEntity {
-            entity: ent(id, x, z, None),
-            kind,
-        }
+        TypedEntity::new(ent(id, x, z, None), kind)
     }
 
     #[test]
@@ -600,6 +615,26 @@ mod tests {
             (0, 0, 0),
         );
         assert_eq!(a, b);
+    }
+
+    #[test]
+    fn radius_override_keeps_boss_visible() {
+        let planes = all_planes();
+        let mut boss = tent(1, 0.0, 60.0, EntityKind::Item); // item rd 24, but...
+        boss.radius_override = Some(128.0); // ...boss override
+        let v = cull_entities_pro(
+            &planes,
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            0.1,
+            &[boss],
+            &[],
+            0,
+            0,
+            0,
+            (0, 0, 0),
+        );
+        assert_eq!(v, vec![true], "override radius must win over kind default");
     }
 
     #[test]
