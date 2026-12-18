@@ -314,6 +314,45 @@ fn hide_passengers_typed(entities: &[TypedEntity], visible: &mut [bool]) {
     }
 }
 
+/// Parallel variant of [`cull_entities_pro`] (rayon) — identical results.
+#[allow(clippy::too_many_arguments)]
+pub fn cull_entities_pro_par(
+    planes: &[f64],
+    cam: (f64, f64, f64),
+    forward: (f64, f64, f64),
+    look_at_angle: f64,
+    entities: &[TypedEntity],
+    blocks: &[i32],
+    w: usize,
+    h: usize,
+    d: usize,
+    min: (i64, i64, i64),
+) -> Vec<bool> {
+    use rayon::prelude::*;
+    let mut visible: Vec<bool> = entities
+        .par_iter()
+        .map(|te| {
+            let e = &te.entity;
+            if !aabb_visible_3d(planes, e.min, e.max) {
+                return false;
+            }
+            let c = center(e);
+            if distance_sq_to_aabb(cam, e.min, e.max) > te.kind.render_distance().powi(2) {
+                return false;
+            }
+            if angle_to(cam, forward, c) <= look_at_angle {
+                return true;
+            }
+            if !blocks.is_empty() && los_blocked(blocks, w, h, d, min, cam, c) {
+                return false;
+            }
+            true
+        })
+        .collect();
+    hide_passengers_typed(entities, &mut visible);
+    visible
+}
+
 /// Parallel variant (rayon), identical results to [`cull_entities`].
 pub fn cull_entities_par(
     planes: &[f64],
@@ -526,6 +565,52 @@ mod tests {
             (0, 0, 0),
         );
         assert_eq!(v2, vec![false], "not looked at -> occluded by wall");
+    }
+
+    #[test]
+    fn pro_par_matches_serial() {
+        let planes = all_planes();
+        let ents: Vec<TypedEntity> = (0..300)
+            .map(|i| {
+                tent(
+                    i,
+                    (i as f64 * 2.3) % 60.0 - 30.0,
+                    (i as f64 * 1.7) % 60.0 - 30.0,
+                    if i % 3 == 0 {
+                        EntityKind::Item
+                    } else if i % 3 == 1 {
+                        EntityKind::Player
+                    } else {
+                        EntityKind::Mob
+                    },
+                )
+            })
+            .collect();
+        let a = cull_entities_pro(
+            &planes,
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            0.1,
+            &ents,
+            &[],
+            0,
+            0,
+            0,
+            (0, 0, 0),
+        );
+        let b = cull_entities_pro_par(
+            &planes,
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            0.1,
+            &ents,
+            &[],
+            0,
+            0,
+            0,
+            (0, 0, 0),
+        );
+        assert_eq!(a, b);
     }
 
     #[test]

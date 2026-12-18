@@ -9,6 +9,61 @@ pub struct Quad {
 }
 
 pub fn greedy_mesh(face: &[bool; SECTION_SIZE * SECTION_SIZE]) -> Vec<Quad> {
+    greedy_mesh_bits(face)
+}
+
+/// Bitmask fast path: each row is a u16; runs are found with bit tricks
+/// instead of per-cell scans.
+fn greedy_mesh_bits(face: &[bool; SECTION_SIZE * SECTION_SIZE]) -> Vec<Quad> {
+    // u32 masks so a full-width quad (1 << 16) does not overflow
+    let mut rows = [0u32; SECTION_SIZE];
+    for y in 0..SECTION_SIZE {
+        let mut m = 0u32;
+        for x in 0..SECTION_SIZE {
+            if face[x + y * SECTION_SIZE] {
+                m |= 1 << x;
+            }
+        }
+        rows[y] = m;
+    }
+    let mut visited = [0u32; SECTION_SIZE];
+    let mut quads = Vec::new();
+    for y in 0..SECTION_SIZE {
+        let mut x = 0;
+        while x < SECTION_SIZE {
+            if rows[y] & (1 << x) != 0 && visited[y] & (1 << x) == 0 {
+                // extend width
+                let mut w = 1;
+                while x + w < SECTION_SIZE
+                    && rows[y] & (1 << (x + w)) != 0
+                    && visited[y] & (1 << (x + w)) == 0
+                {
+                    w += 1;
+                }
+                // extend height
+                let mut h = 1;
+                'outer: while y + h < SECTION_SIZE {
+                    let need = ((1u32 << w) - 1) << x;
+                    let row = rows[y + h] & !visited[y + h];
+                    if (row & need) == need {
+                        h += 1;
+                    } else {
+                        break 'outer;
+                    }
+                }
+                for dy in 0..h {
+                    visited[y + dy] |= ((1u32 << w) - 1) << x;
+                }
+                quads.push(Quad { x, y, w, h });
+            }
+            x += 1;
+        }
+    }
+    quads
+}
+
+#[allow(dead_code)]
+fn greedy_mesh_slow(face: &[bool; SECTION_SIZE * SECTION_SIZE]) -> Vec<Quad> {
     let mut visited = [false; SECTION_SIZE * SECTION_SIZE];
     let mut quads = Vec::new();
     for y in 0..SECTION_SIZE {
@@ -146,6 +201,24 @@ mod tests {
             greedy_mesh_section(&blocks)
         );
         assert_eq!(section_quad_count_par(&blocks), section_quad_count(&blocks));
+    }
+
+    #[test]
+    fn bitmask_matches_slow_path() {
+        // pseudo-random face patterns
+        for seed in 0..50u32 {
+            let mut face = [false; 256];
+            let mut st = seed.wrapping_mul(2654435761).max(1);
+            for cell in face.iter_mut() {
+                st = st.wrapping_mul(1103515245).wrapping_add(12345);
+                *cell = (st >> 16) % 3 == 0;
+            }
+            assert_eq!(
+                greedy_mesh_bits(&face),
+                greedy_mesh_slow(&face),
+                "seed {seed}"
+            );
+        }
     }
 
     #[test]

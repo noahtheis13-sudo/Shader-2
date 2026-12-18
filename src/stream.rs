@@ -89,6 +89,21 @@ impl ChunkStreamer {
         });
     }
 
+    /// Drop all queued requests inside the given rectangle (e.g. chunks that
+    /// were unloaded server-side and must not be built).
+    pub fn cancel_region(&mut self, x0: i32, z0: i32, x1: i32, z1: i32) {
+        let (lo_x, hi_x) = (x0.min(x1), x0.max(x1));
+        let (lo_z, hi_z) = (z0.min(z1), z0.max(z1));
+        let kept: Vec<ChunkRequest> = self
+            .queue
+            .drain()
+            .filter(|r| !(r.x >= lo_x && r.x <= hi_x && r.z >= lo_z && r.z <= hi_z))
+            .collect();
+        for r in kept {
+            self.queue.push(r);
+        }
+    }
+
     /// Drop queued requests farther than `radius` from the current center —
     /// avoids wasting work on chunks the player has already left behind.
     pub fn retain_within(&mut self, radius: i32) {
@@ -178,6 +193,17 @@ mod tests {
         s.request(10, 0); // dist 100
         s.request_boosted(10, 0, 99); // effective dist 1
         assert_eq!(s.pop_nearest().unwrap().dist_sq, 1);
+    }
+
+    #[test]
+    fn cancel_region_removes_only_inside() {
+        let mut s = ChunkStreamer::new(0, 0);
+        s.request(1, 1);
+        s.request(2, 2);
+        s.request(50, 50);
+        s.cancel_region(0, 0, 3, 3);
+        assert_eq!(s.len(), 1);
+        assert_eq!(s.pop_nearest().unwrap().x, 50);
     }
 
     #[test]
