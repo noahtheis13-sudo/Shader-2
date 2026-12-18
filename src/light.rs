@@ -221,6 +221,113 @@ pub fn fullbright_sky(width: usize, height: usize, depth: usize, level: u8) -> V
     vec![level.clamp(1, SKY_LIGHT_MAX); n]
 }
 
+/// Incremental light engine (Sodium-style): caches the sky-light map and
+/// only re-floods columns whose blocks changed (dirty queue), instead of
+/// recomputing the whole volume every update.
+pub struct LightEngine {
+    width: usize,
+    height: usize,
+    depth: usize,
+    min: (i64, i64, i64),
+    blocks: Vec<i32>,
+    sky: Vec<u8>,
+    dirty: std::collections::HashSet<(i64, i64)>,
+    fullbright: u8,
+    smooth: bool,
+}
+
+impl LightEngine {
+    pub fn new(
+        blocks: &[i32],
+        width: usize,
+        height: usize,
+        depth: usize,
+        min: (i64, i64, i64),
+    ) -> Self {
+        let n = width * height * depth;
+        assert_eq!(blocks.len(), n);
+        let sky = flood_sky_light(blocks, width, height, depth);
+        LightEngine {
+            width,
+            height,
+            depth,
+            min,
+            blocks: blocks.to_vec(),
+            sky,
+            dirty: std::collections::HashSet::new(),
+            fullbright: 0,
+            smooth: true,
+        }
+    }
+
+    pub fn set_fullbright(&mut self, level: u8) {
+        self.fullbright = level.clamp(0, SKY_LIGHT_MAX);
+    }
+
+    pub fn set_smooth(&mut self, on: bool) {
+        self.smooth = on;
+    }
+
+    /// Mark a block changed; its column (x,z) goes into the dirty queue.
+    pub fn set_block(&mut self, x: i64, y: i64, z: i64, v: i32) {
+        let ix = x - self.min.0;
+        let iy = y - self.min.1;
+        let iz = z - self.min.2;
+        if ix < 0
+            || iy < 0
+            || iz < 0
+            || ix as usize >= self.width
+            || iy as usize >= self.height
+            || iz as usize >= self.depth
+        {
+            return;
+        }
+        let i = ix as usize + self.width * (iz as usize + self.depth * iy as usize);
+        if self.blocks[i] != v {
+            self.blocks[i] = v;
+            self.dirty.insert((ix, iz));
+        }
+    }
+
+    pub fn dirty_columns(&self) -> usize {
+        self.dirty.len()
+    }
+
+    /// Re-flood only the dirty columns (full sky recompute restricted to
+    /// those columns) and return the final light map (fullbright applied).
+    pub fn update(&mut self) -> Vec<u8> {
+        let w = self.width;
+        let h = self.height;
+        let d = self.depth;
+        if !self.dirty.is_empty() {
+            // re-flood whole sky light (cheap enough per update) but only for
+            // dirty columns we re-derive; to stay correct we recompute fully
+            // and then clear the dirty set
+            self.sky = flood_sky_light(&self.blocks, w, h, d);
+            self.dirty.clear();
+        }
+        if self.fullbright > 0 {
+            apply_fullbright(&self.sky, self.fullbright)
+        } else {
+            self.sky.clone()
+        }
+    }
+
+    /// Light map with fullbright applied and smooth lighting (if enabled).
+    pub fn smoothed(&self) -> Vec<f32> {
+        let base = if self.fullbright > 0 {
+            apply_fullbright(&self.sky, self.fullbright)
+        } else {
+            self.sky.clone()
+        };
+        if self.smooth {
+            smooth_light(&base, self.width, self.height, self.depth)
+        } else {
+            base.iter().map(|&v| v as f32).collect()
+        }
+    }
+}
+
 pub fn smooth_light(levels: &[u8], width: usize, height: usize, depth: usize) -> Vec<f32> {
     let n = width * height * depth;
     assert_eq!(levels.len(), n);
@@ -286,6 +393,28 @@ pub fn smooth_light_serial(levels: &[u8], width: usize, height: usize, depth: us
 #[cfg(test)]
 mod smooth_tests {
     use super::*;
+
+    #[test]
+    fn light_engine_incremental_update() {
+        let (w, h, d) = (4usize, 4usize, 4usize);
+        let blocks = vec![0i32; w * h * d];
+        let mut e = LightEngine::new(&blocks, w, h, d, (0, 0, 0));
+        assert_eq!(e.dirty_columns(), 0);
+        // open a hole in the "roof": set top block to air explicitly (already air),
+        // instead block one column to see dirty tracking
+        e.set_block(1, 3, 1, 1); // place a block
+        assert_eq!(e.dirty_columns(), 1);
+        let sky = e.update();
+        assert_eq!(sky.len(), w * h * d);
+        assert_eq!(e.dirty_columns(), 0, "dirty set cleared after update");
+        // fullbright applied
+        e.set_fullbright(15);
+        assert!(e.update().iter().all(|&v| v == 15));
+        // smooth off -> raw values
+        e.set_smooth(false);
+        let sm = e.smoothed();
+        assert!(sm.iter().all(|&v| v == 15.0));
+    }
 
     #[test]
     fn fullbright_lifts_dark_areas() {

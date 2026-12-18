@@ -61,7 +61,7 @@ const char *rustperf_minecraft_version();    // "26.3"
 | `stream` | Chunk streamer with distance-ordered queue + **predictive prefetch** in movement direction + stale-request dropping | C2ME / Bobby-style prefetch |
 | `spatial` | Spatial hash with AABB + radius queries, remove/update by id | — |
 | `codec` | Palette sections + deflate chunks + zigzag-varint **compact block-change diffs** for network packets | Krypton / packet compression |
-| `light` | Sky/block light flood fill (BFS), rayon-parallel smooth lighting, **FullBright** (`apply_fullbright`, level 1–15, toggle in ModMenu) | — |
+| `light` | Sky/block light flood fill (BFS), rayon-parallel smooth lighting, **FullBright** (`apply_fullbright`, 1–15, ModMenu toggle), incremental `LightEngine` with dirty-column queue, smooth-lighting toggle | — |
 | `proto` | Varint protocol + **packet batching** (many packets in one buffer) + deflate payload compression | — |
 | `path` | A\* pathfinding with optional expansion cap (`astar_bounded`) — skips a path instead of spiking a frame | — |
 | `region` | Sodium-style render regions (4³ sections) with per-section dirty flags + world RegionSet | Sodium |

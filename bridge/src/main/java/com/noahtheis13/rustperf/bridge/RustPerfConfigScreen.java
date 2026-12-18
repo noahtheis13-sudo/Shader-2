@@ -36,6 +36,7 @@ public class RustPerfConfigScreen extends Screen {
     private boolean debugOverlayEnabled = true;
     private boolean fullbrightEnabled = false;
     private int fullbrightLevel = 15;
+    private boolean smoothLightingEnabled = true;
     private final List<int[]> sectionHeaders = new ArrayList<>(); // {x, y}
     private final List<String> sectionTitles = new ArrayList<>();
 
@@ -69,6 +70,7 @@ public class RustPerfConfigScreen extends Screen {
         debugOverlayEnabled = Boolean.parseBoolean(p.getProperty("debugOverlayEnabled", "true"));
         fullbrightEnabled = Boolean.parseBoolean(p.getProperty("fullbrightEnabled", "false"));
         fullbrightLevel = Integer.parseInt(p.getProperty("fullbrightLevel", "15"));
+        smoothLightingEnabled = Boolean.parseBoolean(p.getProperty("smoothLightingEnabled", "true"));
     }
 
     private void save() {
@@ -88,6 +90,7 @@ public class RustPerfConfigScreen extends Screen {
         p.setProperty("debugOverlayEnabled", Boolean.toString(debugOverlayEnabled));
         p.setProperty("fullbrightEnabled", Boolean.toString(fullbrightEnabled));
         p.setProperty("fullbrightLevel", Integer.toString(fullbrightLevel));
+        p.setProperty("smoothLightingEnabled", Boolean.toString(smoothLightingEnabled));
         try (OutputStream out = Files.newOutputStream(configFile())) {
             p.store(out, "RustPerf configuration (hot-reloaded by the native core)");
         } catch (IOException e) {
@@ -115,6 +118,7 @@ public class RustPerfConfigScreen extends Screen {
         yLeft = toggle(leftX, yLeft, colW, "Smooth AO", () -> aoEnabled, v -> aoEnabled = v);
         yLeft = toggle(leftX, yLeft, colW, "FullBright", () -> fullbrightEnabled, v -> fullbrightEnabled = v);
         yLeft = cycle(leftX, yLeft, colW, "FullBright Level", () -> fullbrightLevel, v -> v >= 15 ? 1 : v + 1, "/15");
+        yLeft = toggle(leftX, yLeft, colW, "Smooth Lighting", () -> smoothLightingEnabled, v -> smoothLightingEnabled = v);
 
         // --- Left column: Entities & Streaming ---
         yLeft = section(leftX, yLeft + 6, colW, "Entities & Streaming", "\u00A7d");
@@ -153,6 +157,7 @@ public class RustPerfConfigScreen extends Screen {
             debugOverlayEnabled = true;
             fullbrightEnabled = false;
             fullbrightLevel = 15;
+            smoothLightingEnabled = true;
             save();
             this.rebuildWidgets();
         }).bounds(this.width / 2 + 8, bottom, 150, 20).build());
