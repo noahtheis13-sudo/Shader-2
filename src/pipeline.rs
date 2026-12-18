@@ -202,6 +202,17 @@ impl Pipeline {
         }
     }
 
+    /// Effective cull radius for the current adaptive level.
+    pub fn effective_cull_radius(&self) -> u32 {
+        self.adaptive.cull_radius_for_level(self.config.cull_radius)
+    }
+
+    /// Effective entity render distance for the current adaptive level.
+    pub fn effective_entity_distance(&self) -> f64 {
+        self.adaptive
+            .entity_distance_for_level(self.config.entity_cull_distance as f64)
+    }
+
     /// Render the RustPerf F3 section lines.
     pub fn debug_lines(&self, snap: &DebugSnapshot) -> Vec<String> {
         self.debug_overlay.render_plain(snap)
@@ -593,6 +604,17 @@ mod tests {
         assert_eq!(buf.len(), 4 * 5 * 4, "4 verts x 5 floats x 4 bytes");
         let buf2 = p.bake_quads(&quads);
         assert_eq!(buf2.len(), buf.len());
+    }
+
+    #[test]
+    fn pipeline_scales_with_adaptive_level() {
+        let p = Pipeline::new(Config {
+            cull_radius: 3,
+            entity_cull_distance: 64,
+            ..Default::default()
+        });
+        assert_eq!(p.effective_cull_radius(), 3);
+        assert_eq!(p.effective_entity_distance(), 64.0);
     }
 
     #[test]

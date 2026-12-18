@@ -154,6 +154,22 @@ impl AdaptiveQuality {
     pub fn p95_frame_ms(&self) -> f32 {
         self.frame_times.p95_ms()
     }
+
+    /// Cull radius scaled by quality level: L1 (best) = full radius,
+    /// L3 (lowest) = radius - 1 (more aggressive culling under load).
+    pub fn cull_radius_for_level(&self, base: u32) -> u32 {
+        base.saturating_sub((self.level as u32).saturating_sub(1))
+            .max(1)
+    }
+
+    /// Entity render distance scaled by quality level: L3 = 75% of base.
+    pub fn entity_distance_for_level(&self, base: f64) -> f64 {
+        match self.level {
+            1 => base,
+            2 => base * 0.875,
+            _ => base * 0.75,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -186,6 +202,19 @@ mod tests {
         assert_eq!(q.update(30.0), None); // streak 1, dwell 1 < min_dwell 2
         assert_eq!(q.update(30.0), None); // streak 2, dwell 2 but streak < 3
         assert_eq!(q.update(30.0), Some(2)); // streak 3 + dwell 3: change fires
+    }
+
+    #[test]
+    fn level_scales_cull_radius_and_entity_distance() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        assert_eq!(q.cull_radius_for_level(3), 3); // L1
+        assert_eq!(q.entity_distance_for_level(64.0), 64.0);
+        q.level = 3;
+        assert_eq!(q.cull_radius_for_level(3), 1); // most aggressive
+        assert_eq!(q.entity_distance_for_level(64.0), 48.0);
+        q.level = 2;
+        assert_eq!(q.cull_radius_for_level(3), 2);
+        assert!((q.entity_distance_for_level(64.0) - 56.0).abs() < 1e-9);
     }
 
     #[test]

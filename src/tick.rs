@@ -164,3 +164,24 @@ mod tests {
         assert!(s.far_distance >= 1.0);
     }
 }
+
+#[cfg(test)]
+mod quickcheck_tests {
+    use quickcheck::quickcheck;
+
+    quickcheck! {
+        fn select_batch_respects_budget(budget: u32, n: u16, seed: u64) -> bool {
+            let mut s = super::TickScheduler::new(budget.max(1), 64.0, 8);
+            let mut st = seed.max(1);
+            let cands: Vec<super::TickCandidate> = (0..n.min(200))
+                .map(|i| {
+                    st = st.wrapping_mul(1103515245).wrapping_add(12345);
+                    super::TickCandidate { id: i as u32, dist_sq: (st % 10000) as f64 }
+                })
+                .collect();
+            let budget = budget.max(1);
+            let batch = s.select_batch(&cands);
+            (batch.len() as u32) <= budget + s.carried()
+        }
+    }
+}

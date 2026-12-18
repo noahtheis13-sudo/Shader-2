@@ -150,6 +150,33 @@ impl SpatialHash {
         out
     }
 
+    /// Parallel variant of [`query_aabb`] (rayon over candidate cells) —
+    /// same semantics: all ids whose cell overlaps the box.
+    pub fn query_aabb_par(&self, min: (f64, f64, f64), max: (f64, f64, f64)) -> Vec<u32> {
+        use rayon::prelude::*;
+        let c0 = self.cell(min.0, min.1, min.2);
+        let c1 = self.cell(max.0, max.1, max.2);
+        let mut out: Vec<u32> = (c0.0..=c1.0)
+            .into_par_iter()
+            .flat_map(|cx| {
+                (c0.1..=c1.1)
+                    .into_par_iter()
+                    .flat_map(move |cy| {
+                        (c0.2..=c1.2)
+                            .into_par_iter()
+                            .flat_map(move |cz| {
+                                self.map.get(&(cx, cy, cz)).cloned().unwrap_or_default()
+                            })
+                            .collect::<Vec<u32>>()
+                    })
+                    .collect::<Vec<u32>>()
+            })
+            .collect();
+        out.sort_unstable();
+        out.dedup();
+        out
+    }
+
     pub fn query_aabb(&self, min: (f64, f64, f64), max: (f64, f64, f64)) -> Vec<u32> {
         let c0 = self.cell(min.0, min.1, min.2);
         let c1 = self.cell(max.0, max.1, max.2);
@@ -222,6 +249,18 @@ mod tests {
 #[cfg(test)]
 mod par_tests {
     use super::*;
+
+    #[test]
+    fn aabb_par_matches_serial() {
+        let mut s = SpatialHash::new(4.0);
+        for i in 0..400u32 {
+            s.insert(i, i as f64 * 0.9, i as f64 * 0.2, i as f64 * 0.5);
+        }
+        let mut a = s.query_aabb((-5.0, -5.0, -5.0), (50.0, 50.0, 50.0));
+        let b = s.query_aabb_par((-5.0, -5.0, -5.0), (50.0, 50.0, 50.0));
+        a.sort_unstable();
+        assert_eq!(a, b);
+    }
 
     #[test]
     fn par_matches_serial() {
