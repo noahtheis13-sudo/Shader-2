@@ -12,6 +12,8 @@ base {
 repositories {
     maven { url = "https://maven.fabricmc.net/" }
     maven { url = "https://maven.terraformersmc.com/releases/" }
+    // GCS mirror first: absorbs Maven Central 429 rate limits
+    maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
     mavenCentral()
 }
 
