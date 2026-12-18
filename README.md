@@ -71,7 +71,7 @@ const char *rustperf_minecraft_version();    // "26.3"
 ```bash
 cargo build --release        # -> target/release/librustperf.so (Rust core)
 cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-1.0.0.jar (Fabric mod, embeds the .so)
-cargo test --release         # 166 unit tests + quickcheck
+cargo test --release         # 169 unit tests + quickcheck
 ```
 
 Requires a Rust toolchain (`rustup`) and a JDK (25 to build the bridge, 25+ at runtime).
@@ -98,7 +98,7 @@ The mod's hot paths stay in Rust (Python would be slower, not faster, due to int
 ## CI
 
 Runs on every PR/push: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (dependency security),
-`cargo test` (166 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
+`cargo test` (169 tests + quickcheck), `cargo doc`, native builds for linux-x64 + windows-x64 (PE32+ check),
 and the Fabric bridge jar (uploaded as CI artifact `rustperf-mod-jar`).
 
 `.github/workflows/ci.yml` runs `cargo test --release` and `cargo build --release`

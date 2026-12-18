@@ -22,10 +22,26 @@ fn value_noise(x: f64, z: f64) -> f64 {
     a + (b - a) * smooth(fz)
 }
 
+/// Fractal Brownian motion: sum of value-noise octaves with halving
+/// amplitude and doubling frequency — richer terrain than 2 fixed octaves.
+pub fn fbm(x: f64, z: f64, octaves: u32) -> f64 {
+    let mut sum = 0.0;
+    let mut amp = 1.0;
+    let mut freq = 1.0;
+    let mut norm = 0.0;
+    for _ in 0..octaves.max(1) {
+        sum += value_noise(x * freq, z * freq) * amp;
+        norm += amp;
+        amp *= 0.5;
+        freq *= 2.0;
+    }
+    sum / norm
+}
+
 pub fn terrain_height(x: i64, z: i64, base: i32, amplitude: i32) -> i32 {
     let n = value_noise(x as f64 / 24.0, z as f64 / 24.0);
-    let n2 = value_noise(x as f64 / 7.0 + 1000.0, z as f64 / 7.0 + 1000.0);
-    let h = base as f64 + (n * 0.75 + n2 * 0.25 - 0.5) * 2.0 * amplitude as f64;
+    let detail = fbm(x as f64 / 7.0 + 1000.0, z as f64 / 7.0 + 1000.0, 4);
+    let h = base as f64 + (n * 0.75 + detail * 0.25 - 0.5) * 2.0 * amplitude as f64;
     h.round() as i32
 }
 
@@ -38,6 +54,23 @@ mod tests {
         for (x, z) in [(0, 0), (123, -456), (-9999, 42)] {
             assert_eq!(terrain_height(x, z, 64, 32), terrain_height(x, z, 64, 32));
         }
+    }
+
+    #[test]
+    fn fbm_stays_in_unit_range() {
+        for i in -200..200i64 {
+            let v = fbm(i as f64 * 0.37, i as f64 * 1.91, 4);
+            assert!((0.0..=1.0).contains(&v), "fbm out of range: {v}");
+        }
+    }
+
+    #[test]
+    fn fbm_more_octaves_smoother_variance() {
+        // more octaves -> value closer to 0.5 on average (less extreme)
+        let avg = |oct: u32| (0..400i64).map(|i| fbm(i as f64, 0.0, oct)).sum::<f64>() / 400.0;
+        let a1 = (avg(1) - 0.5).abs();
+        let a4 = (avg(4) - 0.5).abs();
+        assert!(a4 <= a1 + 0.05, "a1={a1} a4={a4}");
     }
 
     #[test]

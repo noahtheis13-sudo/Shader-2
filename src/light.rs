@@ -208,6 +208,38 @@ mod tests {
 pub fn smooth_light(levels: &[u8], width: usize, height: usize, depth: usize) -> Vec<f32> {
     let n = width * height * depth;
     assert_eq!(levels.len(), n);
+    use rayon::prelude::*;
+    let out: Vec<f32> = (0..n)
+        .into_par_iter()
+        .map(|i| {
+            let x = i % width;
+            let z = (i / width) % depth;
+            let y = i / (width * depth);
+            let mut sum = 0.0f32;
+            let mut count = 0u32;
+            for dx in 0..=1usize {
+                for dy in 0..=1usize {
+                    for dz in 0..=1usize {
+                        let nx = x + dx;
+                        let ny = y + dy;
+                        let nz = z + dz;
+                        if nx < width && ny < height && nz < depth {
+                            sum += levels[nx + width * (nz + depth * ny)] as f32;
+                            count += 1;
+                        }
+                    }
+                }
+            }
+            sum / count as f32
+        })
+        .collect();
+    out
+}
+
+/// Serial reference implementation (kept for tests and small volumes).
+pub fn smooth_light_serial(levels: &[u8], width: usize, height: usize, depth: usize) -> Vec<f32> {
+    let n = width * height * depth;
+    assert_eq!(levels.len(), n);
     let idx = |x: usize, y: usize, z: usize| x + width * (z + depth * y);
     let mut out = vec![0.0f32; n];
     for x in 0..width {
@@ -238,6 +270,19 @@ pub fn smooth_light(levels: &[u8], width: usize, height: usize, depth: usize) ->
 #[cfg(test)]
 mod smooth_tests {
     use super::*;
+
+    #[test]
+    fn parallel_matches_serial() {
+        let (w, h, d) = (9usize, 7usize, 5usize);
+        let mut levels = vec![0u8; w * h * d];
+        for (i, v) in levels.iter_mut().enumerate() {
+            *v = (i % 16) as u8;
+        }
+        assert_eq!(
+            smooth_light(&levels, w, h, d),
+            smooth_light_serial(&levels, w, h, d)
+        );
+    }
 
     #[test]
     fn flat_light_stays_flat() {
