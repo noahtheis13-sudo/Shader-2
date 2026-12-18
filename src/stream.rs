@@ -143,6 +143,25 @@ impl ChunkStreamer {
         });
     }
 
+    /// How many queued requests are still within `radius` of the center —
+    /// a simple prefetch hit indicator (higher = prefetch is working).
+    pub fn in_range_ratio(&self, radius: i32) -> f64 {
+        if self.queue.is_empty() {
+            return 1.0;
+        }
+        let r2 = (radius as i64) * (radius as i64);
+        let inside = self
+            .queue
+            .iter()
+            .filter(|r| {
+                let dx = r.x - self.center.0;
+                let dz = r.z - self.center.1;
+                (dx as i64) * (dx as i64) + (dz as i64) * (dz as i64) <= r2
+            })
+            .count();
+        inside as f64 / self.queue.len() as f64
+    }
+
     pub fn len(&self) -> usize {
         self.queue.len()
     }
@@ -204,6 +223,17 @@ mod tests {
         s.request(10, 0); // dist 100
         s.request_boosted(10, 0, 99); // effective dist 1
         assert_eq!(s.pop_nearest().unwrap().dist_sq, 1);
+    }
+
+    #[test]
+    fn in_range_ratio() {
+        let mut s = ChunkStreamer::new(0, 0);
+        s.request(1, 0);
+        s.request(2, 0);
+        s.request(100, 100);
+        let r = s.in_range_ratio(10);
+        assert!((r - 2.0 / 3.0).abs() < 1e-9);
+        assert_eq!(ChunkStreamer::new(0, 0).in_range_ratio(10), 1.0);
     }
 
     #[test]

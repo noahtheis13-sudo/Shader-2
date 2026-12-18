@@ -61,3 +61,28 @@ mod filter_map_tests {
         );
     }
 }
+
+/// Split items into `n` contiguous chunks and process them in parallel.
+pub fn chunks_parallel<T, R, F>(items: &[T], n: usize, f: F) -> Vec<R>
+where
+    T: Sync,
+    R: Send,
+    F: Fn(&[T]) -> R + Sync + Send,
+{
+    use rayon::prelude::*;
+    let n = n.max(1);
+    let chunk = items.len().div_ceil(n);
+    items.par_chunks(chunk.max(1)).map(f).collect()
+}
+
+#[cfg(test)]
+mod chunks_tests {
+    use super::*;
+
+    #[test]
+    fn chunks_parallel_sums_all() {
+        let data: Vec<i32> = (0..1000).collect();
+        let out = chunks_parallel(&data, 4, |c| c.iter().sum::<i32>());
+        assert_eq!(out.iter().sum::<i32>(), data.iter().sum());
+    }
+}

@@ -149,8 +149,8 @@ impl DebugOverlay {
         lines.push(DebugLine::colored(
             "d",
             format!(
-                "Quality level: {}/3  |  Mesh cache hit: {:.0}%",
-                s.quality_level,
+                "Quality: {}  |  Mesh cache hit: {:.0}%",
+                ["Low", "Medium", "High"][(s.quality_level.saturating_sub(1)) as usize % 3],
                 s.cache_hit_ratio * 100.0
             ),
         ));
@@ -249,7 +249,7 @@ mod tests {
         assert!(lines[1].text.contains("1% low: 45"));
         assert!(lines[2].text.contains("60% culled"));
         assert!(lines[3].text.contains("40% culled"));
-        assert!(lines[4].text.contains("Quality level: 2/3"));
+        assert!(lines[4].text.contains("Quality: Medium"));
         assert!(lines[4].text.contains("87%"));
     }
 

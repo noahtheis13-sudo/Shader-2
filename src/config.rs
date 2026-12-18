@@ -20,6 +20,7 @@ pub struct Config {
     pub fullbright_enabled: bool,
     pub fullbright_level: u32,
     pub smooth_lighting_enabled: bool,
+    pub far_entity_period: u32,
 }
 
 impl Default for Config {
@@ -41,6 +42,7 @@ impl Default for Config {
             fullbright_enabled: false,
             fullbright_level: 15,
             smooth_lighting_enabled: true,
+            far_entity_period: 8,
         }
     }
 }
@@ -88,6 +90,7 @@ pub fn config_from_properties(text: &str) -> Config {
     c.fullbright_enabled = get_bool("fullbrightEnabled", c.fullbright_enabled);
     c.fullbright_level = get_u32("fullbrightLevel", c.fullbright_level, 1, 15);
     c.smooth_lighting_enabled = get_bool("smoothLightingEnabled", c.smooth_lighting_enabled);
+    c.far_entity_period = get_u32("farEntityPeriod", c.far_entity_period, 2, 64);
     c
 }
 
@@ -204,6 +207,7 @@ mod tests {
         assert!(!c.fullbright_enabled);
         assert_eq!(c.fullbright_level, 15);
         assert!(c.smooth_lighting_enabled);
+        assert_eq!(c.far_entity_period, 8);
     }
 
     #[test]
@@ -237,7 +241,7 @@ mod tests {
 
 pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
     let text = format!(
-        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\naoEnabled={}\nprefetchEnabled={}\nprefetchDistance={}\ndebugOverlayEnabled={}\nfullbrightEnabled={}\nfullbrightLevel={}\nsmoothLightingEnabled={}\n",
+        "cullRadius={}\nocclusionEnabled={}\nskipInvisibleRebuilds={}\nlogIntervalTicks={}\nadaptiveEnabled={}\ntargetFps={}\nmaxBlockEntityTicks={}\nentityCullDistance={}\nframeBudgetMs={}\naoEnabled={}\nprefetchEnabled={}\nprefetchDistance={}\ndebugOverlayEnabled={}\nfullbrightEnabled={}\nfullbrightLevel={}\nsmoothLightingEnabled={}\nfarEntityPeriod={}\n",
         config.cull_radius,
         config.occlusion_enabled,
         config.skip_invisible_rebuilds,
@@ -253,7 +257,8 @@ pub fn save(path: &Path, config: &Config) -> std::io::Result<()> {
         config.debug_overlay_enabled,
         config.fullbright_enabled,
         config.fullbright_level,
-        config.smooth_lighting_enabled
+        config.smooth_lighting_enabled,
+        config.far_entity_period
     );
     fs::write(path, text)
 }

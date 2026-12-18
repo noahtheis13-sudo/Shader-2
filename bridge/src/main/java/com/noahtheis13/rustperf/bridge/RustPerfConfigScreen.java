@@ -33,6 +33,7 @@ public class RustPerfConfigScreen extends Screen {
     private boolean aoEnabled = true;
     private boolean prefetchEnabled = true;
     private int prefetchDistance = 3;
+    private int farEntityPeriod = 8;
     private boolean debugOverlayEnabled = true;
     private boolean fullbrightEnabled = false;
     private int fullbrightLevel = 15;
@@ -89,6 +90,7 @@ public class RustPerfConfigScreen extends Screen {
         p.setProperty("aoEnabled", Boolean.toString(aoEnabled));
         p.setProperty("prefetchEnabled", Boolean.toString(prefetchEnabled));
         p.setProperty("prefetchDistance", Integer.toString(prefetchDistance));
+        p.setProperty("farEntityPeriod", Integer.toString(farEntityPeriod));
         p.setProperty("debugOverlayEnabled", Boolean.toString(debugOverlayEnabled));
         p.setProperty("fullbrightEnabled", Boolean.toString(fullbrightEnabled));
         p.setProperty("fullbrightLevel", Integer.toString(fullbrightLevel));
@@ -127,6 +129,7 @@ public class RustPerfConfigScreen extends Screen {
         yLeft = cycle(leftX, yLeft, colW, "Entity Cull Distance", () -> entityCullDistance, v -> v >= 64 ? 16 : v + 8, " blocks");
         yLeft = toggle(leftX, yLeft, colW, "Chunk Prefetch", () -> prefetchEnabled, v -> prefetchEnabled = v);
         yLeft = cycle(leftX, yLeft, colW, "Prefetch Distance", () -> prefetchDistance, v -> v >= 8 ? 1 : v + 1, " chunks");
+        yLeft = cycle(leftX, yLeft, colW, "Far Entity Period", () -> farEntityPeriod, v -> v >= 64 ? 2 : v * 2, " ticks");
 
         // --- Right column: Performance ---
         yRight = section(rightX, yRight, colW, "Performance", "\u00A7a");
@@ -233,6 +236,7 @@ public class RustPerfConfigScreen extends Screen {
             case "Cull Radius" -> cullRadius = v;
             case "Entity Cull Distance" -> entityCullDistance = v;
             case "Prefetch Distance" -> prefetchDistance = v;
+            case "Far Entity Period" -> farEntityPeriod = v;
             case "Target FPS" -> targetFps = v;
             case "Block-Entity Ticks" -> maxBlockEntityTicks = v;
             case "Frame Budget" -> frameBudgetMs = v;

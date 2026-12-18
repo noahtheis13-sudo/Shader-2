@@ -155,6 +155,15 @@ impl AdaptiveQuality {
         self.frame_times.p95_ms()
     }
 
+    /// Human-readable level name for the GUI/F3.
+    pub fn level_name(&self) -> &'static str {
+        match self.level {
+            1 => "High",
+            2 => "Medium",
+            _ => "Low",
+        }
+    }
+
     /// Cull radius scaled by quality level: L1 (best) = full radius,
     /// L3 (lowest) = radius - 1 (more aggressive culling under load).
     pub fn cull_radius_for_level(&self, base: u32) -> u32 {
@@ -202,6 +211,16 @@ mod tests {
         assert_eq!(q.update(30.0), None); // streak 1, dwell 1 < min_dwell 2
         assert_eq!(q.update(30.0), None); // streak 2, dwell 2 but streak < 3
         assert_eq!(q.update(30.0), Some(2)); // streak 3 + dwell 3: change fires
+    }
+
+    #[test]
+    fn level_names() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        assert_eq!(q.level_name(), "High");
+        q.level = 2;
+        assert_eq!(q.level_name(), "Medium");
+        q.level = 3;
+        assert_eq!(q.level_name(), "Low");
     }
 
     #[test]
