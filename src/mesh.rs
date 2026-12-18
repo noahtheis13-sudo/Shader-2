@@ -104,9 +104,49 @@ pub fn section_quad_count(blocks: &[i32]) -> usize {
     greedy_mesh_section(blocks).iter().map(|q| q.len()).sum()
 }
 
+/// Parallel variant: the 6 faces are independent, so mesh them on rayon.
+/// Identical output to [`greedy_mesh_section`].
+pub fn greedy_mesh_section_par(blocks: &[i32]) -> [Vec<Quad>; FACES] {
+    use rayon::prelude::*;
+    assert_eq!(blocks.len(), SECTION_SIZE * SECTION_SIZE * SECTION_SIZE);
+    let masks: Vec<[bool; SECTION_SIZE * SECTION_SIZE]> =
+        (0..FACES).map(|f| face_mask(blocks, f)).collect();
+    let quads: Vec<Vec<Quad>> = masks.into_par_iter().map(|m| greedy_mesh(&m)).collect();
+    let mut out: [Vec<Quad>; FACES] = Default::default();
+    for (i, q) in quads.into_iter().enumerate() {
+        out[i] = q;
+    }
+    out
+}
+
+pub fn section_quad_count_par(blocks: &[i32]) -> usize {
+    greedy_mesh_section_par(blocks)
+        .iter()
+        .map(|q| q.len())
+        .sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parallel_section_matches_serial() {
+        // mixed solid/air section
+        let mut blocks = [0i32; 4096];
+        for (i, v) in blocks.iter_mut().enumerate() {
+            *v = if i.wrapping_mul(2654435761).is_multiple_of(7) {
+                1
+            } else {
+                0
+            };
+        }
+        assert_eq!(
+            greedy_mesh_section_par(&blocks),
+            greedy_mesh_section(&blocks)
+        );
+        assert_eq!(section_quad_count_par(&blocks), section_quad_count(&blocks));
+    }
 
     #[test]
     fn full_face_is_one_quad() {

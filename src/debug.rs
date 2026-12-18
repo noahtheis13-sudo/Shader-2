@@ -35,6 +35,7 @@ pub struct DebugSnapshot {
     pub tick_budget: u32,
     pub frame_budget_ms: f32,
     pub frame_carry_ms: f32,
+    pub tick_carry: u32,
 }
 
 impl DebugSnapshot {
@@ -145,8 +146,8 @@ impl DebugOverlay {
         lines.push(DebugLine::colored(
             "d",
             format!(
-                "Tick budget: {}/tick  |  Frame budget: {:.0} ms (+{:.1} carry)",
-                s.tick_budget, s.frame_budget_ms, s.frame_carry_ms
+                "Tick budget: {}/tick (+{} carry)  |  Frame: {:.0} ms (+{:.1})",
+                s.tick_budget, s.frame_budget_ms, s.frame_carry_ms, s.tick_carry
             ),
         ));
         lines
@@ -191,6 +192,7 @@ mod tests {
             tick_budget: 128,
             frame_budget_ms: 8.0,
             frame_carry_ms: 3.0,
+            tick_carry: 0,
         }
     }
 

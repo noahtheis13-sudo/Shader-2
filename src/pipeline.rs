@@ -158,6 +158,7 @@ impl Pipeline {
             tick_budget: self.config.max_block_entity_ticks,
             frame_budget_ms: self.config.frame_budget_ms as f32,
             frame_carry_ms: self.frame_budget.carried_ms(),
+            tick_carry: self.tick_sched.carried(),
         }
     }
 
