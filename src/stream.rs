@@ -73,6 +73,19 @@ impl ChunkStreamer {
         }
     }
 
+    /// Request with a priority boost: chunks in the movement direction get a
+    /// smaller effective distance, so they load first.
+    pub fn request_boosted(&mut self, x: i32, z: i32, boost: i64) {
+        let dx = x - self.center.0;
+        let dz = z - self.center.1;
+        let d2 = (dx as i64) * (dx as i64) + (dz as i64) * (dz as i64);
+        self.queue.push(ChunkRequest {
+            x,
+            z,
+            dist_sq: (d2 - boost).max(0),
+        });
+    }
+
     /// Drop queued requests farther than `radius` from the current center —
     /// avoids wasting work on chunks the player has already left behind.
     pub fn retain_within(&mut self, radius: i32) {
@@ -154,6 +167,14 @@ mod tests {
         assert!(batch
             .iter()
             .all(|r| (r.x - 10).abs() <= 1 && (r.z - 10).abs() <= 1));
+    }
+
+    #[test]
+    fn boosted_requests_pop_first() {
+        let mut s = ChunkStreamer::new(0, 0);
+        s.request(10, 0); // dist 100
+        s.request_boosted(10, 0, 99); // effective dist 1
+        assert_eq!(s.pop_nearest().unwrap().dist_sq, 1);
     }
 
     #[test]

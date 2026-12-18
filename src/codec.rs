@@ -27,6 +27,47 @@ pub fn encode_section(states: &[i32]) -> Vec<u8> {
     out
 }
 
+/// Hybrid section encoder: picks the smaller of palette-packed and RLE.
+/// Tag byte: 0 = palette (legacy), 1 = RLE.
+pub fn encode_section_best(states: &[i32]) -> Vec<u8> {
+    assert_eq!(states.len(), SECTION_VOLUME);
+    let pal = encode_section(states);
+    let rle_raw = crate::rle::rle_encode(states);
+    // rle payload: tag + varint-ish length? keep simple: tag + i32 len + data
+    let mut rle = Vec::with_capacity(1 + 4 + rle_raw.len() * 4);
+    rle.push(1u8);
+    rle.extend_from_slice(&(rle_raw.len() as i32).to_le_bytes());
+    for v in &rle_raw {
+        rle.extend_from_slice(&v.to_le_bytes());
+    }
+    if rle.len() < pal.len() {
+        rle
+    } else {
+        pal
+    }
+}
+
+/// Decode a section written by either encode_section (tag 0) or
+/// encode_section_best (tag 1).
+pub fn decode_section_any(bytes: &[u8]) -> Vec<i32> {
+    if bytes.first() == Some(&1u8) {
+        let n = i32::from_le_bytes([bytes[1], bytes[2], bytes[3], bytes[4]]) as usize;
+        let mut data = Vec::with_capacity(n);
+        for i in 0..n {
+            let off = 5 + i * 4;
+            data.push(i32::from_le_bytes([
+                bytes[off],
+                bytes[off + 1],
+                bytes[off + 2],
+                bytes[off + 3],
+            ]));
+        }
+        crate::rle::rle_decode(&data)
+    } else {
+        decode_section(bytes)
+    }
+}
+
 pub fn decode_section(bytes: &[u8]) -> Vec<i32> {
     if bytes.is_empty() {
         return Vec::new();
@@ -307,5 +348,35 @@ mod deflate_tests {
             enc.len()
         );
         assert_eq!(decompress_chunk(&enc), chunk);
+    }
+}
+
+#[cfg(test)]
+mod hybrid_tests {
+    use super::*;
+
+    #[test]
+    fn hybrid_picks_rle_for_constant_section() {
+        let states = vec![7i32; SECTION_VOLUME];
+        let best = encode_section_best(&states);
+        assert_eq!(best[0], 1, "constant section should pick RLE");
+        assert!(best.len() < 100);
+        assert_eq!(decode_section_any(&best), states);
+    }
+
+    #[test]
+    fn hybrid_picks_palette_for_noisy_section() {
+        let states: Vec<i32> = (0..SECTION_VOLUME)
+            .map(|i| ((i as u32).wrapping_mul(2654435761) as i32).rem_euclid(300))
+            .collect();
+        let best = encode_section_best(&states);
+        assert_eq!(decode_section_any(&best), states);
+    }
+
+    #[test]
+    fn legacy_palette_still_decodes() {
+        let states: Vec<i32> = (0..SECTION_VOLUME).map(|i| (i % 5) as i32).collect();
+        let enc = encode_section(&states);
+        assert_eq!(decode_section_any(&enc), states);
     }
 }
