@@ -132,6 +132,37 @@ pub fn occlusion_cull_par(
         .reduce(|| 0i64, |a, b| a | b)
 }
 
+/// Section-level frustum culling: tests each 16³ section AABB (granularer
+/// than per-chunk — Sodium cullt auf Section-Ebene). Returns a bitmask over
+/// sections (chunk-major: section i = chunk (i/256) face cell (i%256)).
+pub fn cull_sections(
+    planes: &[f64],
+    chunk_x: &[i32],
+    chunk_z: &[i32],
+    sections_per_chunk: usize,
+) -> Vec<u64> {
+    let s = sections_per_chunk.max(1);
+    chunk_x
+        .iter()
+        .zip(chunk_z.iter())
+        .map(|(&cx, &cz)| {
+            let mut mask = 0u64;
+            for sy in 0..s.min(MAX_CHUNKS) {
+                let min = (
+                    cx as f64 * CHUNK_SIZE,
+                    sy as f64 * 16.0,
+                    cz as f64 * CHUNK_SIZE,
+                );
+                let max = (min.0 + 16.0, min.1 + 16.0, min.2 + 16.0);
+                if crate::frustum::aabb_visible_3d(planes, min, max) {
+                    mask |= 1u64 << sy;
+                }
+            }
+            mask
+        })
+        .collect()
+}
+
 pub fn diff_masks(prev: i64, curr: i64) -> i64 {
     prev ^ curr
 }
@@ -461,6 +492,21 @@ mod aabb_tests {
         let mask = cull_aabbs(&planes, &boxes);
         assert!(mask.get(0));
         assert!(!mask.get(1));
+    }
+}
+
+#[cfg(test)]
+mod section_cull_tests {
+    use super::*;
+    use crate::frustum::build_frustum_planes;
+
+    #[test]
+    fn sections_behind_camera_culled_granular() {
+        let planes = build_frustum_planes(0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0);
+        // one chunk at +z (in front, visible), one at -z (behind camera)
+        let masks = cull_sections(&planes, &[0, 0], &[1, -1], 4);
+        assert_ne!(masks[0], 0, "chunk in front has visible sections");
+        assert_eq!(masks[1], 0, "chunk behind camera fully culled");
     }
 }
 

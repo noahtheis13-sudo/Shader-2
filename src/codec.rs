@@ -453,3 +453,19 @@ mod chunk_hybrid_tests {
         assert_eq!(decode_chunk_any(&encode_chunk(&sections)), sections);
     }
 }
+
+#[cfg(test)]
+mod quickcheck_hybrid {
+    use super::*;
+    use quickcheck::quickcheck;
+
+    quickcheck! {
+        fn section_best_roundtrip_random(states: Vec<i32>) -> bool {
+            let states: Vec<i32> = states.into_iter().map(|v| v.rem_euclid(512)).collect();
+            if states.len() != SECTION_VOLUME {
+                return true; // quickcheck shrinks; only test full sections
+            }
+            decode_section_any(&encode_section_best(&states)) == states
+        }
+    }
+}

@@ -83,3 +83,20 @@ mod ratio_tests {
         assert!(rle_ratio(&noisy) >= 1.0);
     }
 }
+
+#[cfg(test)]
+mod quickcheck_tests {
+    use super::*;
+    use quickcheck::quickcheck;
+
+    quickcheck! {
+        fn rle_roundtrip_random(data: Vec<i32>) -> bool {
+            rle_decode(&rle_encode(&data)) == data
+        }
+
+        fn rle_ratio_bounds(data: Vec<i32>) -> bool {
+            let r = rle_ratio(&data);
+            r > 0.0 && r.is_finite()
+        }
+    }
+}

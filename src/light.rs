@@ -2,6 +2,75 @@ use std::collections::VecDeque;
 
 pub const SKY_LIGHT_MAX: u8 = 15;
 
+/// Sky light flood with horizontal attenuation: light also spreads sideways
+/// with -1 per block, so overhangs/caves get darker (Sodium-like).
+pub fn flood_sky_light_attenuated(
+    blocks: &[i32],
+    width: usize,
+    height: usize,
+    depth: usize,
+) -> Vec<u8> {
+    let n = width * height * depth;
+    assert_eq!(blocks.len(), n);
+    let mut light = vec![0u8; n];
+    let mut queue: VecDeque<(usize, u8)> = VecDeque::new();
+    let idx = |x: usize, y: usize, z: usize| x + width * (z + depth * y);
+    // seed: full sky from the top
+    for x in 0..width {
+        for z in 0..depth {
+            for y in (0..height).rev() {
+                let i = idx(x, y, z);
+                if blocks[i] != 0 {
+                    break;
+                }
+                if light[i] < SKY_LIGHT_MAX {
+                    light[i] = SKY_LIGHT_MAX;
+                    queue.push_back((i, SKY_LIGHT_MAX));
+                }
+            }
+        }
+    }
+    // BFS: down and sideways with -1 per step
+    while let Some((i, lvl)) = queue.pop_front() {
+        if lvl <= 1 {
+            continue;
+        }
+        let next = lvl - 1;
+        let x = i % width;
+        let z = (i / width) % depth;
+        let y = i / (width * depth);
+        for (dx, dy, dz) in [
+            (1isize, 0, 0),
+            (-1, 0, 0),
+            (0, 0, 1),
+            (0, 0, -1),
+            (0, -1, 0),
+        ] {
+            let nx = x as isize + dx;
+            let ny = y as isize + dy;
+            let nz = z as isize + dz;
+            if nx < 0
+                || ny < 0
+                || nz < 0
+                || nx as usize >= width
+                || ny as usize >= height
+                || nz as usize >= depth
+            {
+                continue;
+            }
+            let ni = idx(nx as usize, ny as usize, nz as usize);
+            if blocks[ni] != 0 {
+                continue;
+            }
+            if next > light[ni] {
+                light[ni] = next;
+                queue.push_back((ni, next));
+            }
+        }
+    }
+    light
+}
+
 pub fn flood_sky_light(blocks: &[i32], width: usize, height: usize, depth: usize) -> Vec<u8> {
     let n = width * height * depth;
     assert_eq!(blocks.len(), n);
@@ -563,6 +632,36 @@ pub fn smooth_light_serial(levels: &[u8], width: usize, height: usize, depth: us
 #[cfg(test)]
 mod smooth_tests {
     use super::*;
+
+    #[test]
+    fn attenuated_sky_light_darkens_under_overhang() {
+        // 8x4x8: solid ceiling at y=3 except a skylight hole at (0,*,0)
+        let (w, h, d) = (8usize, 4usize, 8usize);
+        let mut blocks = vec![0i32; w * h * d];
+        for x in 0..w {
+            for z in 0..d {
+                if x != 0 || z != 0 {
+                    blocks[x + w * (z + d * 3)] = 1; // ceiling
+                }
+            }
+        }
+        let idx = |x: usize, y: usize, z: usize| x + w * (z + d * y);
+        let sky = flood_sky_light_attenuated(&blocks, w, h, d);
+        // near the skylight: full sky light
+        assert_eq!(sky[idx(0, 2, 0)], SKY_LIGHT_MAX);
+        // far under the overhang: attenuated but not zero
+        let far = sky[idx(4, 2, 4)];
+        assert!(
+            far < SKY_LIGHT_MAX && far > 0,
+            "far cell attenuated, got {far}"
+        );
+        // open reference still full everywhere
+        let open = vec![0i32; w * h * d];
+        assert_eq!(
+            flood_sky_light_attenuated(&open, w, h, d)[idx(4, 3, 4)],
+            SKY_LIGHT_MAX
+        );
+    }
 
     #[test]
     fn block_light_engine_propagates_and_removes() {
