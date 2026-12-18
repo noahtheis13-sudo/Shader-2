@@ -104,12 +104,50 @@ pub fn quad_area(quads: &[Quad]) -> usize {
 pub const FACES: usize = 6;
 
 fn face_mask(blocks: &[i32], face: usize) -> [bool; SECTION_SIZE * SECTION_SIZE] {
+    face_mask_neighbors(blocks, face, [None; 6])
+}
+
+/// Neighbor-aware face mask: at section borders, the adjacent section's
+/// blocks count as solid, so internal faces between two solid sections are
+/// culled (Sodium-style cross-section face culling).
+///
+/// `neighbors`: [neg_z, pos_z, neg_y, pos_y, neg_x, pos_x], each a full
+/// 16³ section or None (treated as air).
+#[allow(clippy::too_many_arguments)]
+pub fn face_mask_neighbors(
+    blocks: &[i32],
+    face: usize,
+    neighbors: [Option<&[i32]>; 6],
+) -> [bool; SECTION_SIZE * SECTION_SIZE] {
     let mut mask = [false; SECTION_SIZE * SECTION_SIZE];
     let solid_at = |x: isize, y: isize, z: isize| -> bool {
-        if x < 0 || y < 0 || z < 0 || x >= 16 || y >= 16 || z >= 16 {
+        if x >= 0 && y >= 0 && z >= 0 && x < 16 && y < 16 && z < 16 {
+            return blocks[x as usize + SECTION_SIZE * (z as usize + SECTION_SIZE * y as usize)]
+                != 0;
+        }
+        // outside: consult the neighbor section for this face direction
+        let n = match face {
+            0 => neighbors[0], // -z
+            1 => neighbors[1], // +z
+            2 => neighbors[2], // -y
+            3 => neighbors[3], // +y
+            4 => neighbors[4], // -x
+            _ => neighbors[5], // +x
+        };
+        let Some(nb) = n else { return false };
+        // map the out-of-bounds coord into the neighbor section
+        let (nx, ny, nz) = match face {
+            0 => (x, y, 15),
+            1 => (x, y, 0),
+            2 => (x, 15, z),
+            3 => (x, 0, z),
+            4 => (15, y, z),
+            _ => (0, y, z),
+        };
+        if nx < 0 || ny < 0 || nz < 0 || nx >= 16 || ny >= 16 || nz >= 16 {
             return false;
         }
-        blocks[x as usize + SECTION_SIZE * (z as usize + SECTION_SIZE * y as usize)] != 0
+        nb[nx as usize + SECTION_SIZE * (nz as usize + SECTION_SIZE * ny as usize)] != 0
     };
     for x in 0..SECTION_SIZE {
         for y in 0..SECTION_SIZE {
@@ -153,6 +191,36 @@ pub fn greedy_mesh_section(blocks: &[i32]) -> [Vec<Quad>; FACES] {
         *slot = greedy_mesh(&face_mask(blocks, f));
     }
     out
+}
+
+/// Mesh a whole section with neighbor sections for cross-border face
+/// culling. `neighbors` order: [-z, +z, -y, +y, -x, +x].
+pub fn greedy_mesh_section_neighbors(
+    blocks: &[i32],
+    neighbors: [Option<&[i32]>; 6],
+) -> [Vec<Quad>; FACES] {
+    assert_eq!(blocks.len(), SECTION_SIZE * SECTION_SIZE * SECTION_SIZE);
+    let mut out: [Vec<Quad>; FACES] = Default::default();
+    for (f, slot) in out.iter_mut().enumerate() {
+        *slot = greedy_mesh(&face_mask_neighbors(blocks, f, neighbors));
+    }
+    out
+}
+
+/// Which faces changed between two section versions (as face masks).
+/// Returns face indices whose masks differ — only those need re-meshing.
+pub fn diff_face_masks(prev: &[i32], curr: &[i32]) -> Vec<usize> {
+    assert_eq!(prev.len(), SECTION_SIZE * SECTION_SIZE * SECTION_SIZE);
+    assert_eq!(curr.len(), SECTION_SIZE * SECTION_SIZE * SECTION_SIZE);
+    let mut changed = Vec::new();
+    for f in 0..FACES {
+        let a = face_mask(prev, f);
+        let b = face_mask(curr, f);
+        if a != b {
+            changed.push(f);
+        }
+    }
+    changed
 }
 
 pub fn section_quad_count(blocks: &[i32]) -> usize {
@@ -201,6 +269,36 @@ mod tests {
             greedy_mesh_section(&blocks)
         );
         assert_eq!(section_quad_count_par(&blocks), section_quad_count(&blocks));
+    }
+
+    #[test]
+    fn neighbor_culls_shared_face() {
+        // two fully solid sections side by side: touching faces must vanish
+        let solid = [1i32; 4096];
+        let none: [Option<&[i32]>; 6] = [None; 6];
+        let without = greedy_mesh_section_neighbors(&solid, none);
+        let with = greedy_mesh_section_neighbors(&solid, {
+            let mut n = none;
+            n[1] = Some(&solid); // +z neighbor solid
+            n
+        });
+        assert_eq!(without[1].len(), 1, "without neighbor, +z face is emitted");
+        assert!(
+            with[1].is_empty(),
+            "with solid +z neighbor, +z face is culled"
+        );
+        // other faces unchanged
+        assert_eq!(with[0].len(), 1);
+    }
+
+    #[test]
+    fn diff_face_masks_detects_change() {
+        let a = [0i32; 4096];
+        let mut b = [0i32; 4096];
+        assert!(diff_face_masks(&a, &b).is_empty());
+        b[0] = 1; // solid block at corner (0,0,0): all 6 face masks change
+        let d = diff_face_masks(&a, &b);
+        assert_eq!(d.len(), 6);
     }
 
     #[test]

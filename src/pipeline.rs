@@ -231,6 +231,22 @@ impl Pipeline {
         self.rebuild_queue.len()
     }
 
+    /// Mesh one section with cross-border face culling against its
+    /// neighbor sections (Sodium-style). neighbors: [-z,+z,-y,+y,-x,+x].
+    pub fn mesh_section(
+        &self,
+        blocks: &[i32],
+        neighbors: [Option<&[i32]>; 6],
+    ) -> [Vec<crate::mesh::Quad>; 6] {
+        crate::mesh::greedy_mesh_section_neighbors(blocks, neighbors)
+    }
+
+    /// Which faces of a section changed vs. its previous version — only those
+    /// need re-meshing on rebuild.
+    pub fn changed_faces(prev: &[i32], curr: &[i32]) -> Vec<usize> {
+        crate::mesh::diff_face_masks(prev, curr)
+    }
+
     /// Apply fullbright to a light map if enabled (level from config).
     pub fn apply_light_fullbright(&self, levels: &[u8]) -> Vec<u8> {
         if self.config.fullbright_enabled {
@@ -504,6 +520,21 @@ mod tests {
         assert_eq!(p.apply_light_fullbright(&[0, 5, 15]), vec![15, 15, 15]);
         let p_off = Pipeline::new(Config::default());
         assert_eq!(p_off.apply_light_fullbright(&[0, 5]), vec![0, 5]);
+    }
+
+    #[test]
+    fn pipeline_mesh_section_culls_shared_face() {
+        let p = Pipeline::new(Config::default());
+        let solid = [1i32; 4096];
+        let none: [Option<&[i32]>; 6] = [None; 6];
+        let with_nb = p.mesh_section(&solid, {
+            let mut n = none;
+            n[1] = Some(&solid);
+            n
+        });
+        assert!(with_nb[1].is_empty(), "shared +z face must be culled");
+        let changed = Pipeline::changed_faces(&[0i32; 4096], &solid);
+        assert_eq!(changed.len(), 6);
     }
 
     #[test]
