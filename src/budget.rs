@@ -16,6 +16,8 @@ pub struct FrameBudget {
     pub budget_ms: f32,
     /// Carried-over unused budget from previous frames (capped).
     carry_ms: f32,
+    /// How much budget was spent in the last select() call.
+    spent_ms: f32,
     /// Cap for the carry-over, as a multiple of budget_ms.
     pub max_carry_ratio: f32,
 }
@@ -25,6 +27,7 @@ impl FrameBudget {
         FrameBudget {
             budget_ms: budget_ms.clamp(0.5, 33.0),
             carry_ms: 0.0,
+            spent_ms: 0.0,
             max_carry_ratio: 2.0,
         }
     }
@@ -32,6 +35,16 @@ impl FrameBudget {
     /// Effective budget for this frame = budget + carried-over slack.
     pub fn effective_budget_ms(&self) -> f32 {
         self.budget_ms + self.carry_ms
+    }
+
+    /// Fraction of this frame's available budget (spent + carried) that was
+    /// actually spent in the last select() — 0.5 means half used, half saved.
+    pub fn utilization(&self) -> f32 {
+        let total = self.spent_ms + self.carry_ms;
+        if total <= 0.0 {
+            return 0.0;
+        }
+        self.spent_ms / total
     }
 
     pub fn carried_ms(&self) -> f32 {
@@ -56,6 +69,7 @@ impl FrameBudget {
         }
         // Whatever budget remains is carried over, capped.
         let cap = self.budget_ms * self.max_carry_ratio;
+        self.spent_ms = self.effective_budget_ms() - budget;
         self.carry_ms = (budget.min(cap)).max(0.0);
         (selected, leftover)
     }
@@ -134,5 +148,21 @@ mod tests {
         assert!(b.carried_ms() > 0.0);
         b.reset_carry();
         assert_eq!(b.carried_ms(), 0.0);
+    }
+}
+
+#[cfg(test)]
+mod util_tests {
+    use super::*;
+
+    #[test]
+    fn utilization_scales_with_usage() {
+        let mut b = FrameBudget::new(10.0);
+        let (sel, _) = b.select(&[crate::budget::WorkItem {
+            id: 1,
+            cost_ms: 5.0,
+        }]);
+        assert_eq!(sel, vec![1]);
+        assert!((b.utilization() - 0.5).abs() < 1e-6);
     }
 }

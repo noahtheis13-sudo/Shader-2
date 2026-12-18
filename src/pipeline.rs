@@ -193,6 +193,8 @@ impl Pipeline {
             frame_budget_ms: self.config.frame_budget_ms as f32,
             frame_carry_ms: self.frame_budget.carried_ms(),
             tick_carry: self.tick_sched.carried(),
+            pool_reuse_ratio: self.vertex_pool.reuse_ratio(),
+            budget_utilization: self.frame_budget.utilization(),
         }
     }
 
@@ -523,7 +525,7 @@ mod tests {
         let mut snap = p.debug_snapshot(&stats, 50, 30, 0.9);
         snap.fps = 58.0;
         let lines = p.debug_lines(&snap);
-        assert_eq!(lines.len(), 6);
+        assert_eq!(lines.len(), 7);
         assert!(lines[0].contains("RustPerf"));
         assert!(lines[2].contains("60% culled"));
         assert!(lines[3].contains("40% culled"));

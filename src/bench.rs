@@ -33,6 +33,63 @@ pub fn bench_mesh(iterations: u32) -> i64 {
     acc
 }
 
+/// End-to-end pipeline tick benchmark (cull + entity + stats) over a
+/// synthetic chunk grid; checksum prevents the optimizer from removing work.
+pub fn bench_pipeline(iterations: u32, grid: i32, entities: usize) -> i64 {
+    let mut p = crate::pipeline::Pipeline::new(crate::config::Config::default());
+    let xs: Vec<i32> = (0..grid).collect();
+    let zs: Vec<i32> = (0..grid).collect();
+    let mut ents: Vec<crate::entity::TypedEntity> = Vec::with_capacity(entities);
+    for i in 0..entities as u32 {
+        ents.push(crate::entity::TypedEntity {
+            entity: crate::entity::Entity {
+                id: i,
+                min: (i as f64 % 64.0, 0.0, i as f64 % 64.0),
+                max: (i as f64 % 64.0 + 1.0, 2.0, i as f64 % 64.0 + 1.0),
+                vehicle: None,
+            },
+            kind: crate::entity::EntityKind::Mob,
+        });
+    }
+    let mut acc = 0i64;
+    for _ in 0..iterations.max(1) {
+        let chunks: Vec<(i32, i32)> = xs
+            .iter()
+            .flat_map(|&x| zs.iter().map(move |&z| (x, z)))
+            .collect();
+        let stats = p.tick(
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            90.0,
+            16.0 / 9.0,
+            &chunks,
+            &[64i32; 64 * 64],
+            64,
+            64,
+            -512,
+            -512,
+        );
+        acc = acc.wrapping_add(stats.frustum_visible as i64);
+        let vis = crate::entity::cull_entities_pro_par(
+            &crate::frustum::build_frustum_planes(0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0),
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            0.1,
+            &ents,
+            &[],
+            0,
+            0,
+            0,
+            (0, 0, 0),
+        );
+        acc = acc.wrapping_add(vis.iter().filter(|&&v| v).count() as i64);
+    }
+    acc
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -37,6 +37,8 @@ pub struct DebugSnapshot {
     pub frame_budget_ms: f32,
     pub frame_carry_ms: f32,
     pub tick_carry: u32,
+    pub pool_reuse_ratio: f64,
+    pub budget_utilization: f32,
 }
 
 impl DebugSnapshot {
@@ -151,6 +153,12 @@ impl DebugOverlay {
                 s.tick_budget, s.frame_budget_ms, s.frame_carry_ms, s.tick_carry
             ),
         ));
+        lines.push(DebugLine::plain(format!(
+            "Mesh cache hit: {:.0}%  |  Vertex pool reuse: {:.0}%  |  Frame budget used: {:.0}%",
+            s.cache_hit_ratio * 100.0,
+            s.pool_reuse_ratio * 100.0,
+            s.budget_utilization * 100.0
+        )));
         lines
     }
 
@@ -195,14 +203,16 @@ mod tests {
             frame_budget_ms: 8.0,
             frame_carry_ms: 3.0,
             tick_carry: 0,
+            pool_reuse_ratio: 0.75,
+            budget_utilization: 0.6,
         }
     }
 
     #[test]
-    fn renders_header_and_five_lines() {
+    fn renders_header_and_lines() {
         let o = DebugOverlay::new(true);
         let lines = o.render(&sample());
-        assert_eq!(lines.len(), 6);
+        assert_eq!(lines.len(), 7);
         assert!(lines[0].text.contains("RustPerf"));
         assert!(lines[1].text.contains("FPS: 60"));
         assert!(lines[1].text.contains("1% low: 45"));

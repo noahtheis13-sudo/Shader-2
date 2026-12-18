@@ -112,6 +112,16 @@ impl BufPool {
     pub fn reused(&self) -> u64 {
         self.reused
     }
+
+    /// Fraction of acquisitions served from the pool (0..=1).
+    pub fn reuse_ratio(&self) -> f64 {
+        let total = self.reused + self.created;
+        if total == 0 {
+            0.0
+        } else {
+            self.reused as f64 / total as f64
+        }
+    }
 }
 
 #[cfg(test)]

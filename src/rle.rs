@@ -61,3 +61,25 @@ mod tests {
         assert_eq!(rle_decode(&enc), data);
     }
 }
+
+/// Compression ratio of RLE vs. raw i32 array (1.0 = no savings, < 1 = smaller).
+pub fn rle_ratio(data: &[i32]) -> f64 {
+    if data.is_empty() {
+        return 1.0;
+    }
+    let enc = rle_encode(data).len() * 4;
+    enc as f64 / (data.len() * 4) as f64
+}
+
+#[cfg(test)]
+mod ratio_tests {
+    use super::*;
+
+    #[test]
+    fn constant_compresses_well() {
+        let data = vec![7i32; 4096];
+        assert!(rle_ratio(&data) < 0.01);
+        let noisy: Vec<i32> = (0..4096).map(|i| i * 31 % 97).collect();
+        assert!(rle_ratio(&noisy) >= 1.0);
+    }
+}
