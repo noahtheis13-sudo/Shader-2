@@ -216,6 +216,10 @@ impl FrameTimeStats {
         self.percentile_ms(99.0)
     }
 
+    pub fn p95_ms(&self) -> f32 {
+        self.percentile_ms(95.0)
+    }
+
     /// 1% low FPS: average of the worst 1% of frame times, expressed as FPS.
     pub fn one_percent_low_fps(&self) -> f32 {
         if self.count == 0 {
@@ -274,6 +278,16 @@ mod frame_time_tests {
             s.record_frame_ms(i as f32);
         }
         assert_eq!(s.count(), FRAME_WINDOW);
+    }
+
+    #[test]
+    fn p95_between_p50_and_p99() {
+        let mut s = FrameTimeStats::new();
+        for i in 1..=100 {
+            s.record_frame_ms(i as f32);
+        }
+        assert!(s.percentile_ms(50.0) <= s.p95_ms());
+        assert!(s.p95_ms() <= s.p99_ms());
     }
 
     #[test]

@@ -126,6 +126,46 @@ pub fn encode_chunk(sections: &[i32]) -> Vec<u8> {
     out
 }
 
+/// Chunk encoder using the hybrid per-section codec (palette vs RLE,
+/// smaller wins). Tag-compatible with decode_chunk_any.
+pub fn encode_chunk_best(sections: &[i32]) -> Vec<u8> {
+    assert_eq!(sections.len(), SECTIONS_PER_CHUNK * SECTION_VOLUME);
+    let mut out = Vec::new();
+    for s in sections.chunks(SECTION_VOLUME) {
+        out.extend_from_slice(&encode_section_best(s));
+    }
+    out
+}
+
+/// Decode a chunk written by encode_chunk (legacy palette) or
+/// encode_chunk_best (hybrid).
+pub fn decode_chunk_any(bytes: &[u8]) -> Vec<i32> {
+    let mut out = Vec::with_capacity(SECTIONS_PER_CHUNK * SECTION_VOLUME);
+    let mut rest = bytes;
+    while !rest.is_empty() {
+        // peek tag: palette sections start with bits byte (4/8/16/32), RLE with 1
+        let section = if rest[0] == 1 {
+            let n = i32::from_le_bytes([rest[1], rest[2], rest[3], rest[4]]) as usize;
+            let end = 5 + n * 4;
+            let sec = decode_section_any(&rest[..end]);
+            rest = &rest[end..];
+            sec
+        } else {
+            // palette: 1 tag byte + packed words; find length via decode of one section
+            // decode_section reads bits byte then words until SECTION_VOLUME values
+            let bits = rest[0] as usize;
+            let per_long = 64 / bits.max(1);
+            let longs = SECTION_VOLUME.div_ceil(per_long);
+            let end = 1 + longs * 8;
+            let sec = decode_section(&rest[..end]);
+            rest = &rest[end..];
+            sec
+        };
+        out.extend_from_slice(&section);
+    }
+    out
+}
+
 pub fn decode_chunk(bytes: &[u8]) -> Vec<i32> {
     let mut out = Vec::with_capacity(SECTIONS_PER_CHUNK * SECTION_VOLUME);
     let mut rest = bytes;
@@ -378,5 +418,38 @@ mod hybrid_tests {
         let states: Vec<i32> = (0..SECTION_VOLUME).map(|i| (i % 5) as i32).collect();
         let enc = encode_section(&states);
         assert_eq!(decode_section_any(&enc), states);
+    }
+}
+
+#[cfg(test)]
+mod chunk_hybrid_tests {
+    use super::*;
+
+    #[test]
+    fn chunk_best_roundtrip_mixed() {
+        // 24 sections: some constant (RLE wins), some noisy (palette wins)
+        let mut sections = vec![0i32; SECTIONS_PER_CHUNK * SECTION_VOLUME];
+        for s in 0..SECTIONS_PER_CHUNK {
+            if s % 2 == 0 {
+                for v in sections[s * SECTION_VOLUME..(s + 1) * SECTION_VOLUME].iter_mut() {
+                    *v = 3;
+                }
+            } else {
+                for (i, v) in sections[s * SECTION_VOLUME..(s + 1) * SECTION_VOLUME]
+                    .iter_mut()
+                    .enumerate()
+                {
+                    *v = ((i as u32).wrapping_mul(2654435761) as i32).rem_euclid(200);
+                }
+            }
+        }
+        let enc = encode_chunk_best(&sections);
+        assert!(
+            enc.len() < encode_chunk(&sections).len(),
+            "hybrid must be smaller"
+        );
+        assert_eq!(decode_chunk_any(&enc), sections);
+        // legacy still decodes
+        assert_eq!(decode_chunk_any(&encode_chunk(&sections)), sections);
     }
 }
