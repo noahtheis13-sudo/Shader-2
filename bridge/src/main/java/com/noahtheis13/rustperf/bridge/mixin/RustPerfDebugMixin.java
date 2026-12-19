@@ -28,6 +28,14 @@ public class RustPerfDebugMixin {
         if (mc.player == null || mc.level == null) {
             return;
         }
+        try {
+            float fps = mc.getFps();
+            if (fps > 0.0f) {
+                RustPerfBridge.nativeRecordFrame(1000.0f / fps);
+            }
+        } catch (UnsatisfiedLinkError ignored) {
+            // native core not loaded
+        }
         int guiHeight = mc.getWindow().getGuiScaledHeight();
         int guiWidth = mc.getWindow().getGuiScaledWidth();
         try {

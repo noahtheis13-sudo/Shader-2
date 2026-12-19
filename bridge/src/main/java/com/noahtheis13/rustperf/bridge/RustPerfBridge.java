@@ -37,6 +37,9 @@ public class RustPerfBridge implements ModInitializer {
 
     public static native String nativeDebugLines();
 
+    /** Feed a real frame time (ms) into the Rust core for live FPS + adaptive quality. */
+    public static native void nativeRecordFrame(float frameMs);
+
     public static native String nativeDebugRight();
 
     public static native String nativeConfigWarnings(String path);

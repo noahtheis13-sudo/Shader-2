@@ -238,6 +238,16 @@ impl Pipeline {
         )
     }
 
+    /// Current FPS derived from recorded frame times (0 until first sample).
+    pub fn live_fps(&self) -> f32 {
+        self.adaptive.current_fps()
+    }
+
+    /// Record a real frame time (ms) into the adaptive quality controller.
+    pub fn record_frame_ms(&mut self, ms: f32) {
+        self.adaptive.record_frame(ms);
+    }
+
     /// Access the debug overlay (for the right-column summary line).
     pub fn debug_overlay(&self) -> &crate::debug::DebugOverlay {
         &self.debug_overlay

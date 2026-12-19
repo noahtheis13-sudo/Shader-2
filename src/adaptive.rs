@@ -127,6 +127,16 @@ impl AdaptiveQuality {
         self.update(fps)
     }
 
+    /// Current FPS from the recorded frame-time window (0 if no samples).
+    pub fn current_fps(&self) -> f32 {
+        self.frame_times.avg_fps()
+    }
+
+    /// Record a frame time sample (ms) into the stats window.
+    pub fn record_frame(&mut self, ms: f32) {
+        self.frame_times.record_frame_ms(ms);
+    }
+
     /// Frame-time-based update: the real lever against 1% lows. Records the
     /// frame time and steps the level up when the **1% low FPS** (not the
     /// average) falls below the low threshold — spikes drag the level down

@@ -122,6 +122,15 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeLoad
 }
 
 #[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeRecordFrame(
+    _env: jni::JNIEnv<'_>,
+    _class: jni::objects::JClass<'_>,
+    frame_ms: jni::sys::jfloat,
+) {
+    live_pipeline().lock().unwrap().record_frame_ms(frame_ms);
+}
+
+#[no_mangle]
 pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebugLines<'a>(
     env: jni::JNIEnv<'a>,
     _class: jni::objects::JClass<'a>,
@@ -141,7 +150,7 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebu
         sections_total: 0,
     };
     let mut snap = pipeline.debug_snapshot(&stats, 0, 0, 0.0);
-    snap.fps = 0.0;
+    snap.fps = pipeline.live_fps();
     let lines = pipeline.debug_lines(&snap);
     let text = if lines.is_empty() {
         "RustPerf: debug overlay disabled".to_string()
