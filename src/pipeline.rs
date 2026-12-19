@@ -237,6 +237,53 @@ impl Pipeline {
         &self.debug_overlay
     }
 
+    /// One full frame of RustPerf work: frustum+occlusion cull, section-level
+    /// visibility, entity culling, and draining the rebuild queue under the
+    /// frame budget. Returns (cull stats, visible entity ids, rebuilt sections).
+    #[allow(clippy::too_many_arguments)]
+    pub fn frame(
+        &mut self,
+        cam: (f64, f64, f64),
+        yaw_rad: f64,
+        pitch_rad: f64,
+        fov_deg: f64,
+        aspect: f64,
+        chunks: &[(i32, i32)],
+        heightmap: &[i32],
+        hm_width: usize,
+        hm_depth: usize,
+        hm_min_x: i64,
+        hm_min_z: i64,
+        entities: &[crate::entity::TypedEntity],
+        forward: (f64, f64, f64),
+    ) -> (CullStats, Vec<u32>, Vec<(i32, i32, i32)>) {
+        let stats = self.tick(
+            cam.0, cam.1, cam.2, yaw_rad, pitch_rad, fov_deg, aspect, chunks, heightmap, hm_width,
+            hm_depth, hm_min_x, hm_min_z,
+        );
+        let planes = build_frustum_planes(
+            cam.0,
+            cam.1,
+            cam.2,
+            yaw_rad,
+            pitch_rad,
+            (fov_deg.to_radians() / 2.0).tan() * aspect,
+            (fov_deg.to_radians() / 2.0).tan(),
+            0.05,
+            512.0,
+        );
+        let vis = self.cull_entities_typed(&planes, cam, forward, entities);
+        let visible_ids: Vec<u32> = entities
+            .iter()
+            .zip(vis.iter())
+            .filter(|(_, v)| **v)
+            .map(|(t, _)| t.entity.id)
+            .collect();
+        let max_rebuilds = self.frame_budget.effective_budget_ms().max(1.0) as usize;
+        let rebuilt = self.drain_rebuilds(max_rebuilds);
+        (stats, visible_ids, rebuilt)
+    }
+
     /// Render the RustPerf F3 section lines.
     pub fn debug_lines(&self, snap: &DebugSnapshot) -> Vec<String> {
         self.debug_overlay.render_plain(snap)
@@ -728,6 +775,52 @@ mod tests {
         let enc = p.encode_chunk_hybrid(&sections);
         assert!(enc.len() < sections.len() * 4 / 2, "hybrid must compress");
         assert_eq!(p.decode_chunk_any(&enc), sections);
+    }
+
+    #[test]
+    fn pipeline_frame_end_to_end() {
+        let mut p = Pipeline::new(Config::default());
+        let chunks: Vec<(i32, i32)> = (0..4).flat_map(|x| (0..4).map(move |z| (x, z))).collect();
+        let hm = vec![64i32; 64 * 64];
+        let ents = vec![
+            crate::entity::TypedEntity::new(
+                crate::entity::Entity {
+                    id: 1,
+                    min: (0.0, 0.0, 5.0),
+                    max: (1.0, 2.0, 6.0),
+                    vehicle: None,
+                },
+                crate::entity::EntityKind::Mob,
+            ),
+            crate::entity::TypedEntity::new(
+                crate::entity::Entity {
+                    id: 2,
+                    min: (0.0, 0.0, 500.0),
+                    max: (1.0, 2.0, 501.0),
+                    vehicle: None,
+                },
+                crate::entity::EntityKind::Mob,
+            ),
+        ];
+        p.submit_rebuild((0.0, 0.0, 0.0), (1, 0, 1));
+        let (stats, ids, rebuilt) = p.frame(
+            (0.0, 1.0, 0.0),
+            0.0,
+            0.0,
+            90.0,
+            16.0 / 9.0,
+            &chunks,
+            &hm,
+            64,
+            64,
+            -512,
+            -512,
+            &ents,
+            (0.0, 0.0, 1.0),
+        );
+        assert!(stats.frustum_visible > 0);
+        assert_eq!(ids, vec![1], "far entity culled, near kept");
+        assert_eq!(rebuilt, vec![(1, 0, 1)]);
     }
 
     #[test]
