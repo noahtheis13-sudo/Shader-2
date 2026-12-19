@@ -141,6 +141,16 @@ pub fn quad_vertices_3d(face: usize, q: Quad) -> [(f32, f32, f32); 4] {
     }
 }
 
+/// Aggregate mesh stats of a section: [quad_count, total_area, min_face, max_face].
+pub fn mesh_stats(section: &[Vec<Quad>; FACES]) -> [usize; 4] {
+    let counts = face_quad_counts(section);
+    let total_quads: usize = counts.iter().sum();
+    let area: usize = section.iter().map(|f| quad_area(f)).sum();
+    let min_face = counts.iter().min().copied().unwrap_or(0);
+    let max_face = counts.iter().max().copied().unwrap_or(0);
+    [total_quads, area, min_face, max_face]
+}
+
 /// Per-face quad counts of a meshed section — for stats/debug.
 pub fn face_quad_counts(section: &[Vec<Quad>; FACES]) -> [usize; FACES] {
     let mut out = [0usize; FACES];
@@ -352,6 +362,13 @@ mod tests {
         b[0] = 1; // solid block at corner (0,0,0): all 6 face masks change
         let d = diff_face_masks(&a, &b);
         assert_eq!(d.len(), 6);
+    }
+
+    #[test]
+    fn mesh_stats_solid_section() {
+        let solid = [1i32; 4096];
+        let m = greedy_mesh_section(&solid);
+        assert_eq!(mesh_stats(&m), [6, 6 * 256, 1, 1]);
     }
 
     #[test]

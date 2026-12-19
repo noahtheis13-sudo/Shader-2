@@ -270,17 +270,18 @@ pub fn cull_entities_pro(
     let mut visible = vec![true; entities.len()];
     for (i, te) in entities.iter().enumerate() {
         let e = &te.entity;
-        if !aabb_visible_3d(planes, e.min, e.max) {
-            visible[i] = false;
-            continue;
-        }
-        let c = center(e);
+        // cheap distance test first, then the 6-plane frustum test
         let dist_sq = distance_sq_to_aabb(cam, e.min, e.max);
         let rd = te.render_distance();
         if dist_sq > rd * rd {
             visible[i] = false;
             continue;
         }
+        if !aabb_visible_3d(planes, e.min, e.max) {
+            visible[i] = false;
+            continue;
+        }
+        let c = center(e);
         // look-at exemption
         if angle_to(cam, forward, c) <= look_at_angle {
             continue;

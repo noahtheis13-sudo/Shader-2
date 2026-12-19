@@ -369,10 +369,23 @@ impl LightEngine {
         let h = self.height;
         let d = self.depth;
         if !self.dirty.is_empty() {
-            // re-flood whole sky light (cheap enough per update) but only for
-            // dirty columns we re-derive; to stay correct we recompute fully
-            // and then clear the dirty set
-            self.sky = flood_sky_light(&self.blocks, w, h, d);
+            // column-local recompute: only dirty (x,z) columns are re-scanned
+            // from the top; the rest of the sky map stays cached
+            for &(cx, cz) in &self.dirty {
+                let x = cx as usize;
+                let z = cz as usize;
+                if x >= w || z >= d {
+                    continue;
+                }
+                for y in (0..h).rev() {
+                    let i = x + w * (z + d * y);
+                    if self.blocks[i] != 0 {
+                        self.sky[i] = 0;
+                        break;
+                    }
+                    self.sky[i] = SKY_LIGHT_MAX;
+                }
+            }
             self.dirty.clear();
         }
         if self.fullbright > 0 {
@@ -689,12 +702,13 @@ mod smooth_tests {
         let blocks = vec![0i32; w * h * d];
         let mut e = LightEngine::new(&blocks, w, h, d, (0, 0, 0));
         assert_eq!(e.dirty_columns(), 0);
-        // open a hole in the "roof": set top block to air explicitly (already air),
-        // instead block one column to see dirty tracking
         e.set_block(1, 3, 1, 1); // place a block
         assert_eq!(e.dirty_columns(), 1);
         let sky = e.update();
         assert_eq!(sky.len(), w * h * d);
+        // the dirty column lost its sky light under the new block
+        let idx = |x: usize, y: usize, z: usize| x + w * (z + d * y);
+        assert_eq!(sky[idx(1, 3, 1)], 0, "blocked column top cell must be dark");
         assert_eq!(e.dirty_columns(), 0, "dirty set cleared after update");
         // fullbright applied
         e.set_fullbright(15);
