@@ -665,3 +665,19 @@ mod tests {
         ));
     }
 }
+
+/// Count visible entries in a cull mask.
+pub fn count_visible(visible: &[bool]) -> usize {
+    visible.iter().filter(|&&v| v).count()
+}
+
+#[cfg(test)]
+mod count_tests {
+    use super::*;
+
+    #[test]
+    fn count_visible_works() {
+        assert_eq!(count_visible(&[true, false, true, true]), 3);
+        assert_eq!(count_visible(&[]), 0);
+    }
+}

@@ -327,6 +327,16 @@ impl Pipeline {
         buf
     }
 
+    /// Encode a whole chunk with the hybrid codec (palette vs RLE per section).
+    pub fn encode_chunk_hybrid(&self, sections: &[i32]) -> Vec<u8> {
+        crate::codec::encode_chunk_best(sections)
+    }
+
+    /// Decode a chunk written by either legacy or hybrid encoder.
+    pub fn decode_chunk_any(&self, bytes: &[u8]) -> Vec<i32> {
+        crate::codec::decode_chunk_any(bytes)
+    }
+
     /// Apply fullbright to a light map if enabled (level from config).
     pub fn apply_light_fullbright(&self, levels: &[u8]) -> Vec<u8> {
         if self.config.fullbright_enabled {
@@ -700,6 +710,18 @@ mod tests {
             vec![true, false],
             "far entity culled at adaptive distance"
         );
+    }
+
+    #[test]
+    fn pipeline_chunk_codec_hybrid_roundtrip() {
+        let p = Pipeline::new(Config::default());
+        let mut sections = vec![0i32; 24 * 4096];
+        for v in sections[..4096].iter_mut() {
+            *v = 5;
+        }
+        let enc = p.encode_chunk_hybrid(&sections);
+        assert!(enc.len() < sections.len() * 4 / 2, "hybrid must compress");
+        assert_eq!(p.decode_chunk_any(&enc), sections);
     }
 
     #[test]

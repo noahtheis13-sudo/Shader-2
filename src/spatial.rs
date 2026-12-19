@@ -177,6 +177,21 @@ impl SpatialHash {
         out
     }
 
+    /// Id of the nearest entity to `point` (by squared distance), if any.
+    pub fn nearest(&self, point: (f64, f64, f64)) -> Option<u32> {
+        let mut best: Option<(u32, f64)> = None;
+        for (&id, &(x, y, z)) in &self.positions {
+            let dx = x - point.0;
+            let dy = y - point.1;
+            let dz = z - point.2;
+            let d2 = dx * dx + dy * dy + dz * dz;
+            if best.map(|(_, bd)| d2 < bd).unwrap_or(true) {
+                best = Some((id, d2));
+            }
+        }
+        best.map(|(id, _)| id)
+    }
+
     pub fn query_aabb(&self, min: (f64, f64, f64), max: (f64, f64, f64)) -> Vec<u32> {
         let c0 = self.cell(min.0, min.1, min.2);
         let c1 = self.cell(max.0, max.1, max.2);
@@ -249,6 +264,16 @@ mod tests {
 #[cfg(test)]
 mod par_tests {
     use super::*;
+
+    #[test]
+    fn nearest_finds_closest() {
+        let mut s = SpatialHash::new(4.0);
+        s.insert(1, 0.0, 0.0, 0.0);
+        s.insert(2, 10.0, 0.0, 0.0);
+        s.insert(3, 3.0, 0.0, 0.0);
+        assert_eq!(s.nearest((2.0, 0.0, 0.0)), Some(3));
+        assert_eq!(SpatialHash::new(4.0).nearest((0.0, 0.0, 0.0)), None);
+    }
 
     #[test]
     fn aabb_par_matches_serial() {
