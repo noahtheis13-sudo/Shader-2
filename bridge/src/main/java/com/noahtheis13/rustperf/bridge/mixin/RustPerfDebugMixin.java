@@ -1,50 +1,52 @@
 package com.noahtheis13.rustperf.bridge.mixin;
 
 import com.noahtheis13.rustperf.bridge.RustPerfBridge;
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
-import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Appends the RustPerf section (rendered by the Rust core) to the LEFT column
- * of the F3 debug screen, and a one-line summary to the RIGHT column.
+ * Draws the RustPerf F3 section (lines produced by the Rust core via JNI)
+ * onto the debug screen in MC 26.3, which renders through
+ * {@code DebugScreenOverlay.extractRenderState(GuiGraphicsExtractor)}.
+ * Left column below the vanilla block, right column = one summary line.
  */
 @Mixin(DebugScreenOverlay.class)
 public class RustPerfDebugMixin {
 
-    @Inject(method = "getGameInformation", at = @At("RETURN"))
-    private void rustperf$left(CallbackInfoReturnable<List<Component>> cir) {
-        List<Component> lines = new ArrayList<>(cir.getReturnValue());
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void rustperf$overlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        DebugScreenOverlay self = (DebugScreenOverlay) (Object) this;
+        if (!self.showDebugScreen()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) {
+            return;
+        }
+        int guiHeight = mc.getWindow().getGuiScaledHeight();
+        int guiWidth = mc.getWindow().getGuiScaledWidth();
         try {
             String rust = RustPerfBridge.nativeDebugLines();
             if (rust != null && !rust.isEmpty()) {
-                for (String line : rust.split("\n")) {
-                    lines.add(Component.literal(line).withStyle(ChatFormatting.AQUA));
+                String[] lines = rust.split("\n");
+                int y = guiHeight - 4 - lines.length * 9;
+                for (String line : lines) {
+                    graphics.text(mc.font, line, 2, y, 0xFF55FFFF, true);
+                    y += 9;
                 }
+            }
+            String right = RustPerfBridge.nativeDebugRight();
+            if (right != null && !right.isEmpty()) {
+                int x = guiWidth - mc.font.width(right) - 2;
+                graphics.text(mc.font, right, x, guiHeight - 13, 0xFFFFAA00, true);
             }
         } catch (UnsatisfiedLinkError ignored) {
             // native core not loaded: no overlay lines
         }
-        cir.setReturnValue(lines);
-    }
-
-    @Inject(method = "getSystemInformation", at = @At("RETURN"))
-    private void rustperf$right(CallbackInfoReturnable<List<Component>> cir) {
-        List<Component> lines = new ArrayList<>(cir.getReturnValue());
-        try {
-            String right = RustPerfBridge.nativeDebugRight();
-            if (right != null && !right.isEmpty()) {
-                lines.add(Component.literal(right).withStyle(ChatFormatting.GOLD));
-            }
-        } catch (UnsatisfiedLinkError ignored) {
-            // native core not loaded
-        }
-        cir.setReturnValue(lines);
     }
 }
