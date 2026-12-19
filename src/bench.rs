@@ -103,6 +103,50 @@ pub fn bench_ao(iterations: u32) -> i64 {
     acc
 }
 
+/// Full pipeline frame benchmark (cull + entities + rebuild drain).
+pub fn bench_frame(iterations: u32, grid: i32, entities: usize) -> i64 {
+    let mut p = crate::pipeline::Pipeline::new(crate::config::Config::default());
+    let chunks: Vec<(i32, i32)> = (0..grid)
+        .flat_map(|x| (0..grid).map(move |z| (x, z)))
+        .collect();
+    let hm = vec![64i32; 64 * 64];
+    let ents: Vec<crate::entity::TypedEntity> = (0..entities as u32)
+        .map(|i| {
+            crate::entity::TypedEntity::new(
+                crate::entity::Entity {
+                    id: i,
+                    min: (i as f64 % 64.0, 0.0, i as f64 % 64.0),
+                    max: (i as f64 % 64.0 + 1.0, 2.0, i as f64 % 64.0 + 1.0),
+                    vehicle: None,
+                },
+                crate::entity::EntityKind::Mob,
+            )
+        })
+        .collect();
+    let mut acc = 0i64;
+    for _ in 0..iterations.max(1) {
+        let (stats, ids, rebuilt) = p.frame(
+            (0.0, 1.0, 0.0),
+            0.0,
+            0.0,
+            90.0,
+            16.0 / 9.0,
+            &chunks,
+            &hm,
+            64,
+            64,
+            -512,
+            -512,
+            &ents,
+            (0.0, 0.0, 1.0),
+        );
+        acc = acc.wrapping_add(stats.frustum_visible as i64);
+        acc = acc.wrapping_add(ids.len() as i64);
+        acc = acc.wrapping_add(rebuilt.len() as i64);
+    }
+    acc
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

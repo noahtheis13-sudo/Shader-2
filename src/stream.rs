@@ -193,6 +193,18 @@ impl ChunkStreamer {
         self.queue.is_empty()
     }
 
+    /// Drain up to `max` requests in weighted-score order (best first).
+    pub fn drain_best(&mut self, max: usize, now: u64) -> Vec<ChunkRequest> {
+        let mut out = Vec::new();
+        while out.len() < max {
+            match self.pop_best(now) {
+                Some(r) => out.push(r),
+                None => break,
+            }
+        }
+        out
+    }
+
     pub fn pop_nearest(&mut self) -> Option<ChunkRequest> {
         self.queue.pop()
     }
@@ -246,6 +258,18 @@ mod tests {
         s.request(10, 0); // dist 100
         s.request_boosted(10, 0, 99); // effective dist 1
         assert_eq!(s.pop_nearest().unwrap().dist_sq, 1);
+    }
+
+    #[test]
+    fn drain_best_order() {
+        let mut s = ChunkStreamer::new(0, 0);
+        s.request(50, 0);
+        s.request(3, 0);
+        s.request(20, 0);
+        let drained = s.drain_best(2, 0);
+        assert_eq!(drained[0].x, 3);
+        assert_eq!(drained[1].x, 20);
+        assert_eq!(s.len(), 1);
     }
 
     #[test]

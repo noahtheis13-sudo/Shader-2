@@ -184,6 +184,10 @@ impl TypedEntity {
     }
 }
 
+/// Entities closer than this are never occlusion-culled (hugging a wall
+/// corner must not make them vanish).
+pub const MIN_OCCLUSION_DIST: f64 = 4.0;
+
 /// 3D DDA raycast against a voxel grid: is the line from `from` to `to`
 /// blocked by an opaque (non-zero) block?
 pub fn los_blocked(
@@ -283,8 +287,11 @@ pub fn cull_entities_pro(
         }
         let c = center(e);
         // occlusion first: entities behind walls are culled even when the
-        // camera points at them (no pop-in through walls)
-        if !blocks.is_empty() && los_blocked(blocks, w, h, d, min, cam, c) {
+        // camera points at them — except very close ones (corner pop-in guard)
+        if dist_sq > MIN_OCCLUSION_DIST * MIN_OCCLUSION_DIST
+            && !blocks.is_empty()
+            && los_blocked(blocks, w, h, d, min, cam, c)
+        {
             visible[i] = false;
             continue;
         }
@@ -351,7 +358,11 @@ pub fn cull_entities_pro_par(
             if distance_sq_to_aabb(cam, e.min, e.max) > te.render_distance().powi(2) {
                 return false;
             }
-            if !blocks.is_empty() && los_blocked(blocks, w, h, d, min, cam, c) {
+            let dist_sq = distance_sq_to_aabb(cam, e.min, e.max);
+            if dist_sq > MIN_OCCLUSION_DIST * MIN_OCCLUSION_DIST
+                && !blocks.is_empty()
+                && los_blocked(blocks, w, h, d, min, cam, c)
+            {
                 return false;
             }
             if angle_to(cam, forward, c) <= look_at_angle {
@@ -545,7 +556,7 @@ mod tests {
             }
         }
         let planes = all_planes();
-        let ents = vec![tent(1, 4.0, 2.5, EntityKind::Mob)]; // dead ahead on +x, behind wall at x=2
+        let ents = vec![tent(1, 8.0, 2.5, EntityKind::Mob)]; // dead ahead on +x, behind wall at x=2, > 4 blocks away
         let v = cull_entities_pro(
             &planes,
             (0.5, 1.0, 2.5),
@@ -643,6 +654,34 @@ mod tests {
             (0, 0, 0),
         );
         assert_eq!(v, vec![true], "override radius must win over kind default");
+    }
+
+    #[test]
+    fn close_entity_survives_occlusion() {
+        // wall right next to the camera, entity 2 blocks away behind it:
+        // too close for occlusion culling -> stays visible
+        let (w, h, d) = (5usize, 5usize, 5usize);
+        let mut blocks = vec![0i32; w * h * d];
+        for y in 0..h {
+            for z in 0..d {
+                blocks[2 + w * (z + d * y)] = 1;
+            }
+        }
+        let planes = all_planes();
+        let ents = vec![tent(1, 3.5, 2.5, EntityKind::Mob)]; // ~3 blocks from cam at (0.5,1,2.5)
+        let v = cull_entities_pro(
+            &planes,
+            (0.5, 1.0, 2.5),
+            (1.0, 0.0, 0.0),
+            0.2,
+            &ents,
+            &blocks,
+            w,
+            h,
+            d,
+            (0, 0, 0),
+        );
+        assert_eq!(v, vec![true], "close entity must not be occlusion-culled");
     }
 
     #[test]
