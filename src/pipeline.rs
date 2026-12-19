@@ -35,10 +35,14 @@ pub struct Pipeline {
     regions: RegionSet,
     rebuild_queue: BinaryHeap<RebuildTask>,
     vertex_pool: crate::pool::BufPool,
+    mesh_cache: MeshCache,
+    mesh_rebuilds: u64,
 }
 
 /// A queued chunk-section rebuild, prioritized by distance to the camera
 /// (nearest first — Sodium-style scheduling under a frame budget).
+type MeshCache = crate::cache::LruCache<(i32, i32, i32), ([Vec<crate::mesh::Quad>; 6], u64)>;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RebuildTask {
     pub dist_sq: i64,
@@ -81,6 +85,8 @@ impl Pipeline {
             regions: RegionSet::new(),
             rebuild_queue: BinaryHeap::new(),
             vertex_pool: crate::pool::BufPool::new(),
+            mesh_cache: crate::cache::LruCache::new(512),
+            mesh_rebuilds: 0,
         }
     }
 
@@ -364,6 +370,44 @@ impl Pipeline {
             }
         }
         buf
+    }
+
+    /// FNV-1a hash of a section's blocks — change detection for the mesh cache.
+    pub fn section_hash(blocks: &[i32]) -> u64 {
+        let mut h = 0xcbf29ce484222325u64;
+        for &b in blocks {
+            h ^= b as u64;
+            h = h.wrapping_mul(0x100000001b3);
+        }
+        h
+    }
+
+    /// Mesh a section, but reuse the cached mesh when the block hash is
+    /// unchanged — unchanged sections are never re-meshed (real FPS win).
+    pub fn mesh_section_cached(
+        &mut self,
+        pos: (i32, i32, i32),
+        blocks: &[i32],
+        neighbors: [Option<&[i32]>; 6],
+    ) -> usize {
+        let hash = Self::section_hash(blocks);
+        let cached = self.mesh_cache.get(&pos).map(|(_, h)| *h) == Some(hash);
+        if !cached {
+            let quads = crate::mesh::greedy_mesh_section_neighbors(blocks, neighbors);
+            let count = quads.iter().map(|q| q.len()).sum();
+            self.mesh_cache.insert_sized(pos, (quads, hash), 4096);
+            self.mesh_rebuilds += 1;
+            count
+        } else {
+            self.mesh_cache
+                .get(&pos)
+                .map(|(q, _)| q.iter().map(|f| f.len()).sum())
+                .unwrap_or(0)
+        }
+    }
+
+    pub fn mesh_rebuilds(&self) -> u64 {
+        self.mesh_rebuilds
     }
 
     /// Bake 3D vertices for one face's quads into the pooled buffer:
@@ -821,6 +865,30 @@ mod tests {
         assert!(stats.frustum_visible > 0);
         assert_eq!(ids, vec![1], "far entity culled, near kept");
         assert_eq!(rebuilt, vec![(1, 0, 1)]);
+    }
+
+    #[test]
+    fn pipeline_mesh_cache_skips_unchanged_sections() {
+        let mut p = Pipeline::new(Config::default());
+        let blocks = [1i32; 4096];
+        let none: [Option<&[i32]>; 6] = [None; 6];
+        let c1 = p.mesh_section_cached((0, 0, 0), &blocks, none);
+        let rebuilds_after_first = p.mesh_rebuilds();
+        let c2 = p.mesh_section_cached((0, 0, 0), &blocks, none); // unchanged
+        assert_eq!(c1, c2);
+        assert_eq!(
+            p.mesh_rebuilds(),
+            rebuilds_after_first,
+            "unchanged section must not re-mesh"
+        );
+        let mut blocks2 = blocks;
+        blocks2[100] = 0; // change one block
+        p.mesh_section_cached((0, 0, 0), &blocks2, none);
+        assert_eq!(
+            p.mesh_rebuilds(),
+            rebuilds_after_first + 1,
+            "changed section re-meshes"
+        );
     }
 
     #[test]

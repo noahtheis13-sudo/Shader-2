@@ -5,6 +5,22 @@ pub const WORLD_MIN_Y: f64 = -64.0;
 pub const WORLD_MAX_Y: f64 = 320.0;
 pub const MAX_CHUNKS: usize = 64;
 
+/// Frustum test with cheap bounding-sphere early-out before the 6 plane tests.
+pub fn chunk_visible_sphere_first(planes: &[f64], chunk_x: i32, chunk_z: i32) -> bool {
+    // chunk center + radius of the 16x16x256 column bounding sphere
+    let cx = chunk_x as f64 * CHUNK_SIZE + 8.0;
+    let cz = chunk_z as f64 * CHUNK_SIZE + 8.0;
+    let cy = 128.0;
+    let r = (8.0f64 * 8.0 * 2.0 + 128.0 * 128.0).sqrt();
+    for p in planes.as_chunks::<PLANE_FLOATS>().0 {
+        let d = p[0] * cx + p[1] * cy + p[2] * cz + p[3];
+        if d < -r {
+            return false; // sphere fully outside -> chunk invisible
+        }
+    }
+    true
+}
+
 pub fn cull_chunks(planes: &[f64], chunk_x: &[i32], chunk_z: &[i32]) -> i64 {
     if planes.len() < PLANE_COUNT * PLANE_FLOATS
         || chunk_x.is_empty()
@@ -492,6 +508,27 @@ mod aabb_tests {
         let mask = cull_aabbs(&planes, &boxes);
         assert!(mask.get(0));
         assert!(!mask.get(1));
+    }
+}
+
+#[cfg(test)]
+mod sphere_tests {
+    use super::*;
+    use crate::frustum::build_frustum_planes;
+
+    #[test]
+    fn sphere_early_out_matches_plane_test() {
+        let planes = build_frustum_planes(0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0);
+        let xs = [0, 1, -1, 5, -5, 30];
+        let zs = [0, 1, -1, 5, -5, 0];
+        for (&x, &z) in xs.iter().zip(zs.iter()) {
+            let m = cull_chunks(&planes, &[x], &[z]);
+            let sphere = chunk_visible_sphere_first(&planes, x, z);
+            // sphere test is conservative: if sphere says invisible, planes must agree
+            if !sphere {
+                assert_eq!(m, 0);
+            }
+        }
     }
 }
 
