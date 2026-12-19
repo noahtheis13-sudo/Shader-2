@@ -41,6 +41,7 @@ pub struct DebugSnapshot {
     pub budget_utilization: f32,
     pub sections_visible: u32,
     pub sections_total: u32,
+    pub far_ticked: u64,
 }
 
 impl DebugSnapshot {
@@ -179,6 +180,10 @@ impl DebugOverlay {
                 s.sections_visible, s.sections_total, sec_pct
             ),
         ));
+        lines.push(DebugLine::plain(format!(
+            "Far-entity ticks (periodic): {}",
+            s.far_ticked
+        )));
         lines
     }
 
@@ -233,6 +238,7 @@ mod tests {
             budget_utilization: 0.6,
             sections_visible: 100,
             sections_total: 240,
+            far_ticked: 1234,
         }
     }
 
@@ -240,7 +246,7 @@ mod tests {
     fn renders_header_and_lines() {
         let o = DebugOverlay::new(true);
         let lines = o.render(&sample());
-        assert_eq!(lines.len(), 8);
+        assert_eq!(lines.len(), 9);
         assert!(lines[0].text.contains("RustPerf"));
         assert!(lines[0]
             .text

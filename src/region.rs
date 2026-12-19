@@ -146,6 +146,19 @@ impl RegionSet {
     pub fn region_count(&self) -> usize {
         self.regions.len()
     }
+
+    /// Take up to `max` dirty sections ordered nearest-first to `cam`
+    /// (chunk coords) — rebuilt in view order, like Sodium's scheduler.
+    pub fn take_dirty_nearest(&mut self, max: usize, cam: (f64, f64)) -> Vec<(i32, i32, i32)> {
+        let mut all = self.take_dirty(max * 4 + 64);
+        all.sort_by_key(|s| {
+            let dx = s.0 as f64 * 16.0 - cam.0;
+            let dz = s.2 as f64 * 16.0 - cam.1;
+            (dx * dx + dz * dz) as i64
+        });
+        all.truncate(max);
+        all
+    }
 }
 
 #[cfg(test)]
@@ -184,6 +197,16 @@ mod tests {
         let taken = s.take_dirty(2);
         assert_eq!(taken.len(), 2);
         assert_eq!(s.dirty_count(), 1);
+    }
+
+    #[test]
+    fn take_dirty_nearest_orders_by_distance() {
+        let mut s = RegionSet::new();
+        s.mark_dirty(10, 0, 0); // far from cam
+        s.mark_dirty(1, 0, 0); // near
+        s.mark_dirty(5, 0, 0); // mid
+        let taken = s.take_dirty_nearest(2, (0.0, 0.0));
+        assert_eq!(taken, vec![(1, 0, 0), (5, 0, 0)], "nearest first");
     }
 
     #[test]

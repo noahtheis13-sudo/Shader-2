@@ -199,6 +199,7 @@ impl Pipeline {
             budget_utilization: self.frame_budget.utilization(),
             sections_visible: stats.sections_visible,
             sections_total: stats.sections_total,
+            far_ticked: self.tick_sched.far_ticked(),
         }
     }
 
@@ -588,7 +589,7 @@ mod tests {
         let mut snap = p.debug_snapshot(&stats, 50, 30, 0.9);
         snap.fps = 58.0;
         let lines = p.debug_lines(&snap);
-        assert_eq!(lines.len(), 8);
+        assert_eq!(lines.len(), 9);
         assert!(lines[0].contains("RustPerf"));
         assert!(lines[2].contains("60% culled"));
         assert!(lines[3].contains("40% culled"));

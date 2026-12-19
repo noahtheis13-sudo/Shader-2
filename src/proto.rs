@@ -281,6 +281,18 @@ pub fn read_packet_batch(data: &[u8]) -> io::Result<Vec<(i32, Vec<u8>)>> {
     Ok(out)
 }
 
+/// Status protocol: ping (id 0x01) with a random i64 payload.
+pub fn build_ping(payload: i64) -> Vec<u8> {
+    let mut body = Vec::with_capacity(8);
+    body.extend_from_slice(&payload.to_be_bytes());
+    write_packet(0x01, &body)
+}
+
+/// Pong (id 0x01) echoes the ping payload — used for latency measurement.
+pub fn build_pong(payload: i64) -> Vec<u8> {
+    build_ping(payload)
+}
+
 pub fn build_handshake(protocol: i32, host: &str, port: u16, next_state: i32) -> Vec<u8> {
     let mut payload = Vec::new();
     write_varint(protocol, &mut payload);
@@ -394,5 +406,23 @@ mod batch_tests {
     fn empty_batch() {
         let buf = write_packet_batch(&[]);
         assert!(read_packet_batch(&buf).unwrap().is_empty());
+    }
+}
+
+#[cfg(test)]
+mod ping_tests {
+    use super::*;
+
+    #[test]
+    fn ping_pong_roundtrip() {
+        let ping = build_ping(-123456789i64);
+        let (id, payload) = read_packet(&ping).unwrap();
+        assert_eq!(id, 0x01);
+        assert_eq!(
+            i64::from_be_bytes(payload[..8].try_into().unwrap()),
+            -123456789
+        );
+        let pong = build_pong(-123456789i64);
+        assert_eq!(ping, pong, "pong echoes ping payload");
     }
 }

@@ -16,6 +16,7 @@ pub struct TickScheduler {
     pub far_period: u32,
     tick_counter: u64,
     carry: u32,
+    far_ticked: u64,
 }
 
 impl TickScheduler {
@@ -26,6 +27,7 @@ impl TickScheduler {
             far_period: far_period.clamp(2, 64),
             tick_counter: 0,
             carry: 0,
+            far_ticked: 0,
         }
     }
 
@@ -81,13 +83,14 @@ impl TickScheduler {
             out.push(c.id);
         }
         let remaining = (budget as usize).saturating_sub(out.len());
-        for c in far
+        let far_ids: Vec<u32> = far
             .iter()
             .filter(|c| self.far_entity_ticks(c.id, tick))
             .take(remaining)
-        {
-            out.push(c.id);
-        }
+            .map(|c| c.id)
+            .collect();
+        self.far_ticked += far_ids.len() as u64;
+        out.extend(far_ids);
         // unused budget carries over, capped at one base budget
         self.carry = (budget - out.len() as u32).min(self.budget_per_tick);
         out
@@ -95,6 +98,11 @@ impl TickScheduler {
 
     pub fn carried(&self) -> u32 {
         self.carry
+    }
+
+    /// Total far-entity ticks executed so far (stat for the F3 overlay).
+    pub fn far_ticked(&self) -> u64 {
+        self.far_ticked
     }
 }
 
