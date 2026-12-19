@@ -282,13 +282,16 @@ pub fn cull_entities_pro(
             continue;
         }
         let c = center(e);
-        // look-at exemption
-        if angle_to(cam, forward, c) <= look_at_angle {
-            continue;
-        }
-        // occlusion: line of sight to entity center blocked?
+        // occlusion first: entities behind walls are culled even when the
+        // camera points at them (no pop-in through walls)
         if !blocks.is_empty() && los_blocked(blocks, w, h, d, min, cam, c) {
             visible[i] = false;
+            continue;
+        }
+        // look-at exemption: entity dead-center is never culled by frustum
+        // edges / distance pop-in as long as the line of sight is clear
+        if angle_to(cam, forward, c) <= look_at_angle {
+            continue;
         }
     }
     hide_passengers_typed(entities, &mut visible);
@@ -348,11 +351,11 @@ pub fn cull_entities_pro_par(
             if distance_sq_to_aabb(cam, e.min, e.max) > te.render_distance().powi(2) {
                 return false;
             }
-            if angle_to(cam, forward, c) <= look_at_angle {
-                return true;
-            }
             if !blocks.is_empty() && los_blocked(blocks, w, h, d, min, cam, c) {
                 return false;
+            }
+            if angle_to(cam, forward, c) <= look_at_angle {
+                return true;
             }
             true
         })
@@ -555,7 +558,11 @@ mod tests {
             d,
             (0, 0, 0),
         );
-        assert_eq!(v, vec![true], "looked-at entity must survive occlusion");
+        assert_eq!(
+            v,
+            vec![false],
+            "occluded entity is culled even when looked at"
+        );
         // looking away -> occluded
         let v2 = cull_entities_pro(
             &planes,
