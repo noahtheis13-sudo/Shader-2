@@ -26,18 +26,18 @@ pub struct Config {
 impl Default for Config {
     fn default() -> Self {
         Config {
-            cull_radius: 2,
+            cull_radius: 3,
             occlusion_enabled: true,
             skip_invisible_rebuilds: true,
             log_interval_ticks: 100,
             adaptive_enabled: true,
             target_fps: 60,
-            max_block_entity_ticks: 128,
-            entity_cull_distance: 48,
-            frame_budget_ms: 8,
+            max_block_entity_ticks: 256,
+            entity_cull_distance: 64,
+            frame_budget_ms: 12,
             ao_enabled: true,
             prefetch_enabled: true,
-            prefetch_distance: 3,
+            prefetch_distance: 4,
             debug_overlay_enabled: true,
             fullbright_enabled: false,
             fullbright_level: 15,
@@ -95,63 +95,6 @@ pub fn config_from_properties(text: &str) -> Config {
 }
 
 impl Config {
-    /// Named quality presets — one call applies a coherent set of values.
-    pub fn preset(name: &str) -> Config {
-        let mut c = Config::default();
-        match name.to_ascii_lowercase().as_str() {
-            "low" => {
-                c.adaptive_enabled = false;
-                c.occlusion_enabled = false;
-                c.cull_radius = 1;
-                c.entity_cull_distance = 24;
-                c.frame_budget_ms = 4;
-                c.max_block_entity_ticks = 64;
-                c.prefetch_distance = 2;
-            }
-            "high" => {
-                c.cull_radius = 3;
-                c.entity_cull_distance = 64;
-                c.frame_budget_ms = 12;
-                c.max_block_entity_ticks = 256;
-                c.prefetch_distance = 4;
-            }
-            "ultra" => {
-                c.cull_radius = 3;
-                c.entity_cull_distance = 96;
-                c.frame_budget_ms = 16;
-                c.max_block_entity_ticks = 512;
-                c.prefetch_distance = 8;
-                c.ao_enabled = true;
-            }
-            _ => {} // "medium" = default
-        }
-        c
-    }
-
-    /// Aggressive performance profile for maximum FPS: hard culling, small
-    /// budgets, adaptive quality ON (it backs off automatically if needed).
-    pub fn fps_boost() -> Config {
-        Config {
-            occlusion_enabled: true,
-            skip_invisible_rebuilds: true,
-            cull_radius: 3,
-            log_interval_ticks: 200,
-            adaptive_enabled: true,
-            target_fps: 90,
-            max_block_entity_ticks: 96,
-            entity_cull_distance: 32,
-            frame_budget_ms: 6,
-            ao_enabled: false,
-            prefetch_enabled: true,
-            prefetch_distance: 4,
-            debug_overlay_enabled: true,
-            fullbright_enabled: false,
-            fullbright_level: 15,
-            smooth_lighting_enabled: false,
-            far_entity_period: 16,
-        }
-    }
-
     /// Sanity warnings for unusual combinations (shown in the settings GUI/log).
     pub fn validate(&self) -> Vec<String> {
         let mut w = Vec::new();
@@ -164,7 +107,7 @@ impl Config {
         if self.entity_cull_distance <= 16 {
             w.push("entity cull distance very low: entities may pop in late".into());
         }
-        if self.cull_radius == 3 && self.occlusion_enabled {
+        if self.cull_radius > 3 && self.occlusion_enabled {
             w.push("max cull radius + occlusion: aggressive, watch for holes".into());
         }
         w
@@ -221,39 +164,17 @@ mod tests {
         let c = config_from_properties("cullRadius=2\n");
         assert!(c.adaptive_enabled);
         assert_eq!(c.target_fps, 60);
-        assert_eq!(c.max_block_entity_ticks, 128);
-        assert_eq!(c.entity_cull_distance, 48);
-        assert_eq!(c.frame_budget_ms, 8);
+        assert_eq!(c.max_block_entity_ticks, 256);
+        assert_eq!(c.entity_cull_distance, 64);
+        assert_eq!(c.frame_budget_ms, 12);
         assert!(c.ao_enabled);
         assert!(c.prefetch_enabled);
-        assert_eq!(c.prefetch_distance, 3);
+        assert_eq!(c.prefetch_distance, 4);
         assert!(c.debug_overlay_enabled);
         assert!(!c.fullbright_enabled);
         assert_eq!(c.fullbright_level, 15);
         assert!(c.smooth_lighting_enabled);
         assert_eq!(c.far_entity_period, 8);
-    }
-
-    #[test]
-    fn fps_boost_is_aggressive_but_safe() {
-        let b = Config::fps_boost();
-        assert!(b.occlusion_enabled && b.adaptive_enabled);
-        assert_eq!(b.cull_radius, 3);
-        assert!(b.entity_cull_distance <= 32);
-        assert!(b.frame_budget_ms <= 8);
-        assert!(!b.ao_enabled, "AO off for max fps");
-        assert!(b.prefetch_enabled);
-    }
-
-    #[test]
-    fn presets_apply_coherent_values() {
-        let low = Config::preset("low");
-        assert!(!low.adaptive_enabled && low.cull_radius == 1);
-        let ultra = Config::preset("ULTRA");
-        assert_eq!(ultra.entity_cull_distance, 96);
-        assert_eq!(ultra.max_block_entity_ticks, 512);
-        let medium = Config::preset("medium");
-        assert_eq!(medium, Config::default());
     }
 
     #[test]
