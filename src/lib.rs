@@ -72,6 +72,32 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeMine
     env.new_string(MINECRAFT_VERSION).unwrap_or_default()
 }
 
+use std::sync::{Mutex, OnceLock};
+
+/// Config file path registered by nativeLoadConfig — the debug overlay and
+/// profiler read the live (hot-reloaded) config from here.
+static CONFIG_PATH: OnceLock<Mutex<Option<std::path::PathBuf>>> = OnceLock::new();
+
+fn config_path() -> &'static Mutex<Option<std::path::PathBuf>> {
+    CONFIG_PATH.get_or_init(|| Mutex::new(None))
+}
+
+/// The live pipeline (created once with the loaded config; hot-reloaded when
+/// the config file changes on disk).
+static PIPELINE: OnceLock<Mutex<pipeline::Pipeline>> = OnceLock::new();
+
+fn live_pipeline() -> &'static Mutex<pipeline::Pipeline> {
+    PIPELINE.get_or_init(|| Mutex::new(pipeline::Pipeline::new(config::Config::default())))
+}
+
+fn current_config() -> config::Config {
+    let guard = config_path().lock().unwrap();
+    match guard.as_ref() {
+        Some(p) => config::load_or_default(p),
+        None => config::Config::default(),
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeLoadConfig<'a>(
     mut env: jni::JNIEnv<'a>,
@@ -100,8 +126,11 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebu
     env: jni::JNIEnv<'a>,
     _class: jni::objects::JClass<'a>,
 ) -> jni::objects::JString<'a> {
-    // Render the RustPerf F3 overlay section from the live pipeline.
-    let pipeline = pipeline::Pipeline::new(config::Config::default());
+    // Render the RustPerf F3 overlay section from the live pipeline;
+    // hot-reload the config if the file changed on disk.
+    let cfg = current_config();
+    let mut pipeline = live_pipeline().lock().unwrap();
+    *pipeline = pipeline::Pipeline::new(cfg);
     let stats = pipeline::CullStats {
         total: 0,
         frustum_visible: 0,
@@ -149,7 +178,9 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebu
     env: jni::JNIEnv<'a>,
     _class: jni::objects::JClass<'a>,
 ) -> jni::objects::JString<'a> {
-    let pipeline = pipeline::Pipeline::new(config::Config::default());
+    let cfg = current_config();
+    let mut pipeline = live_pipeline().lock().unwrap();
+    *pipeline = pipeline::Pipeline::new(cfg);
     let stats = pipeline::CullStats {
         total: 0,
         frustum_visible: 0,
