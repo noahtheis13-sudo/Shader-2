@@ -401,19 +401,33 @@ impl Pipeline {
         neighbors: [Option<&[i32]>; 6],
     ) -> usize {
         let hash = Self::section_hash(blocks);
-        let cached = self.mesh_cache.get(&pos).map(|(_, h)| *h) == Some(hash);
-        if !cached {
+        let cached = self.mesh_cache.get(&pos);
+        let hit_count = match cached {
+            Some((quads, h)) if *h == hash => Some(quads.iter().map(|q| q.len()).sum()),
+            _ => None,
+        };
+        if let Some(count) = hit_count {
+            count
+        } else {
             let quads = crate::mesh::greedy_mesh_section_neighbors(blocks, neighbors);
             let count = quads.iter().map(|q| q.len()).sum();
             self.mesh_cache.insert_sized(pos, (quads, hash), 4096);
             self.mesh_rebuilds += 1;
             count
-        } else {
-            self.mesh_cache
-                .get(&pos)
-                .map(|(q, _)| q.iter().map(|f| f.len()).sum())
-                .unwrap_or(0)
         }
+    }
+
+    /// Real mesh-cache hit ratio (hits / (hits + misses)).
+    pub fn mesh_cache_hit_ratio(&self) -> f64 {
+        self.mesh_cache.hit_ratio()
+    }
+
+    pub fn mesh_cache_hits(&self) -> u64 {
+        self.mesh_cache.hits()
+    }
+
+    pub fn mesh_cache_misses(&self) -> u64 {
+        self.mesh_cache.misses()
     }
 
     pub fn mesh_rebuilds(&self) -> u64 {
@@ -699,6 +713,19 @@ mod tests {
         assert!(lines[0].contains("RustPerf"));
         assert!(lines[2].contains("60% culled"));
         assert!(lines[3].contains("40% culled"));
+    }
+
+    #[test]
+    fn mesh_cache_hit_ratio_real_after_repeat_meshing() {
+        let mut p = Pipeline::new(Config::default());
+        let blocks = vec![1i32; 4096];
+        let none: [Option<&[i32]>; 6] = [None, None, None, None, None, None];
+        p.mesh_section_cached((0, 0, 0), &blocks, none);
+        p.mesh_section_cached((0, 0, 0), &blocks, none);
+        p.mesh_section_cached((0, 0, 0), &blocks, none);
+        assert_eq!(p.mesh_rebuilds(), 1);
+        assert_eq!(p.mesh_cache_hits(), 2);
+        assert!((p.mesh_cache_hit_ratio() - 2.0 / 3.0).abs() < 1e-9);
     }
 
     #[test]
