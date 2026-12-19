@@ -295,6 +295,20 @@ impl Pipeline {
         buf
     }
 
+    /// Bake 3D vertices for one face's quads into the pooled buffer:
+    /// per vertex (x,y,z) = 3 floats = 12 bytes, 4 verts per quad.
+    pub fn bake_quads_3d(&mut self, face: usize, quads: &[crate::mesh::Quad]) -> Vec<u8> {
+        let mut buf = self.vertex_pool.acquire(quads.len() * 48);
+        for q in quads {
+            for v in crate::mesh::quad_vertices_3d(face, *q) {
+                buf.extend_from_slice(&v.0.to_le_bytes());
+                buf.extend_from_slice(&v.1.to_le_bytes());
+                buf.extend_from_slice(&v.2.to_le_bytes());
+            }
+        }
+        buf
+    }
+
     /// Apply fullbright to a light map if enabled (level from config).
     pub fn apply_light_fullbright(&self, levels: &[u8]) -> Vec<u8> {
         if self.config.fullbright_enabled {
@@ -615,6 +629,23 @@ mod tests {
         });
         assert_eq!(p.effective_cull_radius(), 3);
         assert_eq!(p.effective_entity_distance(), 64.0);
+    }
+
+    #[test]
+    fn pipeline_bakes_3d_vertices() {
+        let mut p = Pipeline::new(Config::default());
+        let quads = vec![crate::mesh::Quad {
+            x: 0,
+            y: 0,
+            w: 16,
+            h: 16,
+        }];
+        let buf = p.bake_quads_3d(1, &quads); // +z face
+        assert_eq!(buf.len(), 4 * 12);
+        // first vertex of +z face: (0,0,16)
+        let x = f32::from_le_bytes([buf[0], buf[1], buf[2], buf[3]]);
+        let z = f32::from_le_bytes([buf[8], buf[9], buf[10], buf[11]]);
+        assert_eq!((x, z), (0.0, 16.0));
     }
 
     #[test]

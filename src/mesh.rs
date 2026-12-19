@@ -97,6 +97,50 @@ fn greedy_mesh_slow(face: &[bool; SECTION_SIZE * SECTION_SIZE]) -> Vec<Quad> {
     quads
 }
 
+/// 3D vertex positions (x,y,z) of a quad on the given face of a 16³ section.
+/// Face order matches face_mask: 0=-z, 1=+z, 2=-y, 3=+y, 4=-x, 5=+x.
+pub fn quad_vertices_3d(face: usize, q: Quad) -> [(f32, f32, f32); 4] {
+    let (x, y, w, h) = (q.x as f32, q.y as f32, q.w as f32, q.h as f32);
+    match face {
+        0 => [
+            (x, y, 0.0),
+            (x + w, y, 0.0),
+            (x + w, y + h, 0.0),
+            (x, y + h, 0.0),
+        ],
+        1 => [
+            (x, y, 16.0),
+            (x + w, y, 16.0),
+            (x + w, y + h, 16.0),
+            (x, y + h, 16.0),
+        ],
+        2 => [
+            (x, 0.0, y),
+            (x + w, 0.0, y),
+            (x + w, 0.0, y + h),
+            (x, 0.0, y + h),
+        ],
+        3 => [
+            (x, 16.0, y),
+            (x + w, 16.0, y),
+            (x + w, 16.0, y + h),
+            (x, 16.0, y + h),
+        ],
+        4 => [
+            (0.0, y, x),
+            (0.0, y, x + w),
+            (0.0, y + h, x + w),
+            (0.0, y + h, x),
+        ],
+        _ => [
+            (16.0, y, x),
+            (16.0, y, x + w),
+            (16.0, y + h, x + w),
+            (16.0, y + h, x),
+        ],
+    }
+}
+
 pub fn quad_area(quads: &[Quad]) -> usize {
     quads.iter().map(|q| q.w * q.h).sum()
 }
@@ -299,6 +343,20 @@ mod tests {
         b[0] = 1; // solid block at corner (0,0,0): all 6 face masks change
         let d = diff_face_masks(&a, &b);
         assert_eq!(d.len(), 6);
+    }
+
+    #[test]
+    fn quad_vertices_3d_per_face() {
+        let q = Quad {
+            x: 1,
+            y: 2,
+            w: 3,
+            h: 4,
+        };
+        assert_eq!(quad_vertices_3d(0, q)[0], (1.0, 2.0, 0.0));
+        assert_eq!(quad_vertices_3d(1, q)[2], (4.0, 6.0, 16.0));
+        assert_eq!(quad_vertices_3d(3, q)[1], (4.0, 16.0, 2.0));
+        assert_eq!(quad_vertices_3d(5, q)[3], (16.0, 6.0, 1.0));
     }
 
     #[test]
