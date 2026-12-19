@@ -68,7 +68,6 @@ dependencies {
     compileOnly files(mcDir.map { it.file("mc-${project.minecraft_version}-client.jar") })
     compileOnly fileTree(dir: mcDir.map { it.dir("libs") }, include: "*.jar")
     compileOnly "net.fabricmc:fabric-loader:${project.loader_version}"
-    compileOnly "net.fabricmc.fabric-api:fabric-rendering-v1:${project.fabric_rendering_version}"
     compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     implementation "org.slf4j:slf4j-api:2.0.16"
     // Mixin annotations, compile-only — the runtime lib ships inside Fabric Loader
