@@ -74,7 +74,7 @@ const char *rustperf_minecraft_version();    // "26.3"
 
 ```bash
 cargo build --release        # -> target/release/librustperf.so (Rust core)
-cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-1.0.0.jar (Fabric mod, embeds the .so)
+cd bridge && ./gradlew build   # -> bridge/build/libs/rustperf-bridge-1.1.0.jar (Fabric mod, embeds the .so)
 cargo test --release         # 169 unit tests + quickcheck
 ```
 

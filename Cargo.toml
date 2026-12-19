@@ -1,6 +1,6 @@
 [package]
 name = "rustperf"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Pure-Rust Minecraft 26.3 mod: native performance core (frustum/occlusion culling, parallel heightmap, packed palettes, RLE) with a C ABI entrypoint for native mod loaders. No Java."
 
