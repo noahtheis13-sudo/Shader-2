@@ -213,6 +213,24 @@ impl Pipeline {
             .entity_distance_for_level(self.config.entity_cull_distance as f64)
     }
 
+    /// Cull typed entities with the adaptive-scaled render distance and the
+    /// current frustum. `forward` is the camera forward vector.
+    pub fn cull_entities_typed(
+        &self,
+        planes: &[f64],
+        cam: (f64, f64, f64),
+        forward: (f64, f64, f64),
+        entities: &[crate::entity::TypedEntity],
+    ) -> Vec<bool> {
+        let _ = forward;
+        crate::entity::cull_entities(
+            planes,
+            cam,
+            self.effective_entity_distance(),
+            &entities.iter().map(|t| t.entity).collect::<Vec<_>>(),
+        )
+    }
+
     /// Render the RustPerf F3 section lines.
     pub fn debug_lines(&self, snap: &DebugSnapshot) -> Vec<String> {
         self.debug_overlay.render_plain(snap)
@@ -646,6 +664,42 @@ mod tests {
         let x = f32::from_le_bytes([buf[0], buf[1], buf[2], buf[3]]);
         let z = f32::from_le_bytes([buf[8], buf[9], buf[10], buf[11]]);
         assert_eq!((x, z), (0.0, 16.0));
+    }
+
+    #[test]
+    fn pipeline_culls_typed_entities_with_adaptive_distance() {
+        let p = Pipeline::new(Config {
+            entity_cull_distance: 32,
+            ..Default::default()
+        });
+        let planes =
+            crate::frustum::build_frustum_planes(0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.05, 512.0);
+        let ents = vec![
+            crate::entity::TypedEntity::new(
+                crate::entity::Entity {
+                    id: 1,
+                    min: (0.0, 0.0, 10.0),
+                    max: (1.0, 2.0, 11.0),
+                    vehicle: None,
+                },
+                crate::entity::EntityKind::Mob,
+            ),
+            crate::entity::TypedEntity::new(
+                crate::entity::Entity {
+                    id: 2,
+                    min: (0.0, 0.0, 100.0),
+                    max: (1.0, 2.0, 101.0),
+                    vehicle: None,
+                },
+                crate::entity::EntityKind::Mob,
+            ),
+        ];
+        let v = p.cull_entities_typed(&planes, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), &ents);
+        assert_eq!(
+            v,
+            vec![true, false],
+            "far entity culled at adaptive distance"
+        );
     }
 
     #[test]

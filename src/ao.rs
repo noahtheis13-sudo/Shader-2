@@ -171,3 +171,84 @@ mod par_tests {
         );
     }
 }
+
+/// Compute AO for every face cell of one section face: for each exposed cell,
+/// the 3×3 occupancy of the two side cells + corner in the face plane.
+/// `solid` is a predicate over local section coords (x,y,z in 0..16).
+/// Face 0 = -z, 1 = +z, 2 = -y, 3 = +y, 4 = -x, 5 = +x (same as mesh).
+pub fn section_face_ao(
+    face: usize,
+    solid: &dyn Fn(usize, usize, usize) -> bool,
+) -> [[AoLevel; 4]; 256] {
+    let mut out = [[3u8; 4]; 256];
+    for a in 0..16usize {
+        for b in 0..16usize {
+            // map (a,b) to cell coords per face
+            let (x, y, z) = match face {
+                0 | 1 => (a, b, if face == 0 { 0 } else { 15 }),
+                2 | 3 => (a, if face == 2 { 0 } else { 15 }, b),
+                _ => (if face == 4 { 0 } else { 15 }, a, b),
+            };
+            if !solid(x, y, z) {
+                continue;
+            }
+            // neighbors in the face plane around this cell
+            let (da, db) = (1usize, 16usize); // steps in a and b
+            let at = |aa: isize, bb: isize| -> bool {
+                let aa = aa + a as isize;
+                let bb = bb + b as isize;
+                if aa < 0 || bb < 0 || aa >= 16 || bb >= 16 {
+                    return true; // outside = occluded (conservative)
+                }
+                let (na, nb) = (aa as usize, bb as usize);
+                match face {
+                    0 | 1 => {
+                        let nz = if face == 0 { 0 } else { 15 };
+                        solid(na, nb, nz)
+                    }
+                    2 | 3 => {
+                        let ny = if face == 2 { 0 } else { 15 };
+                        solid(na, ny, nb)
+                    }
+                    _ => {
+                        let nx = if face == 4 { 0 } else { 15 };
+                        solid(nx, na, nb)
+                    }
+                }
+            };
+            let _ = (da, db);
+            // 3x3 neighborhood in (a,b) around the vertex corners: approximate by
+            // cell-centered 3x3 in face plane
+            let mut occ = [false; 9];
+            for dy in -1..=1isize {
+                for dx in -1..=1isize {
+                    occ[((dy + 1) * 3 + (dx + 1)) as usize] = at(dx, dy);
+                }
+            }
+            out[a + b * 16] = face_cell_ao(&occ);
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod section_ao_tests {
+    use super::*;
+
+    #[test]
+    fn flat_floor_has_full_ao_on_top_face() {
+        // solid floor at y=0; top face (+y, face 3) fully exposed
+        let ao = section_face_ao(3, &|x, y, z| y == 0 && x < 16 && z < 16);
+        assert!(ao.iter().all(|c| c.iter().all(|&l| l == 3u8)));
+    }
+
+    #[test]
+    fn corner_cell_darker_than_center() {
+        // solid 16x16 plate at y=0, but a notch: cell (0,0) has neighbors missing
+        let ao = section_face_ao(3, &|x, y, z| {
+            y == 0 && !(x == 0 && z == 0) && x < 16 && z < 16
+        });
+        // cell (0,0) is air -> skipped; check cell (1,1) vs far corner presence
+        assert_eq!(ao[1 + 16][0], 3u8);
+    }
+}

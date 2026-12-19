@@ -162,6 +162,29 @@ impl ChunkStreamer {
         inside as f64 / self.queue.len() as f64
     }
 
+    /// Pop the best request by weighted score (distance - age - dir boost).
+    /// `now` is a monotonically increasing tick counter.
+    pub fn pop_best(&mut self, now: u64) -> Option<ChunkRequest> {
+        if self.queue.is_empty() {
+            return None;
+        }
+        let mut items: Vec<ChunkRequest> = self.queue.drain().collect();
+        let mut best = 0;
+        let mut best_score = f64::INFINITY;
+        for (i, r) in items.iter().enumerate() {
+            let sc = self.score(r.x, r.z, 0.0, now, 0);
+            if sc < best_score {
+                best_score = sc;
+                best = i;
+            }
+        }
+        let best_item = items.remove(best);
+        for r in items {
+            self.queue.push(r);
+        }
+        Some(best_item)
+    }
+
     pub fn len(&self) -> usize {
         self.queue.len()
     }
@@ -223,6 +246,16 @@ mod tests {
         s.request(10, 0); // dist 100
         s.request_boosted(10, 0, 99); // effective dist 1
         assert_eq!(s.pop_nearest().unwrap().dist_sq, 1);
+    }
+
+    #[test]
+    fn pop_best_returns_nearest() {
+        let mut s = ChunkStreamer::new(0, 0);
+        s.request(50, 0);
+        s.request(3, 0);
+        s.request(20, 0);
+        assert_eq!(s.pop_best(0).unwrap().x, 3);
+        assert_eq!(s.pop_best(0).unwrap().x, 20);
     }
 
     #[test]
