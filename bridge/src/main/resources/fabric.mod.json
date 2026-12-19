@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "rustperf",
+  "version": "${version}",
+  "name": "RustPerf",
+  "description": "RustPerf — a Minecraft 26.3 performance mod whose entire logic is written in pure Rust (loaded via a tiny JNI bridge). Features: frustum + occlusion chunk culling, parallel heightmaps, greedy meshing with a bounded LRU cache, smooth ambient occlusion, entity culling, predictive chunk prefetch, block-entity tick budgeting, frame-budget work spreading against 1% lows, FPS-adaptive quality, compact packet diffs and a hierarchical profiler. All tunable live in the ModMenu settings screen with hot-reload — no restart needed.",
+  "authors": [
+    "Noah13"
+  ],
+  "icon": "icon.png",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.noahtheis13.rustperf.bridge.RustPerfBridge"
+    ],
+    "modmenu": [
+      "com.noahtheis13.rustperf.bridge.RustPerfModMenu"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "mixins": [
+    "rustperf.mixins.json"
+  ]
+}

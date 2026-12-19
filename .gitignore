@@ -1,2 +1,6 @@
-/vibe-texturepack.zip
-generator/target/
+/target
+Cargo.lock
+.DS_Store
+bridge/build/
+bridge/.gradle/
+mods/*/target/
