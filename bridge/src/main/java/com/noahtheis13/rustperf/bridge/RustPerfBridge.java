@@ -73,6 +73,8 @@ public class RustPerfBridge implements ModInitializer {
 
     static native String nativeConfigWarnings(String path);
 
+    static native String nativeProfilerReport();
+
     private static String nativeMinecraftVersion() {
         return nativeMinecraftVersionRaw();
     }

@@ -90,6 +90,19 @@ pub fn bench_pipeline(iterations: u32, grid: i32, entities: usize) -> i64 {
     acc
 }
 
+/// Benchmark AO computation over a full section face.
+pub fn bench_ao(iterations: u32) -> i64 {
+    let solid = |x: usize, y: usize, z: usize| y == 0 && x < 16 && z < 16;
+    let mut acc = 0i64;
+    for _ in 0..iterations.max(1) {
+        for face in 0..6 {
+            let ao = crate::ao::section_face_ao(face, &solid);
+            acc = acc.wrapping_add(ao.iter().flatten().map(|&l| l as i64).sum::<i64>());
+        }
+    }
+    acc
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

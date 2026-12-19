@@ -145,6 +145,20 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeConf
 }
 
 #[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeProfilerReport<'a>(
+    env: jni::JNIEnv<'a>,
+    _class: jni::objects::JClass<'a>,
+) -> jni::objects::JString<'a> {
+    let text = crate::profiler::report_sorted().join("\n");
+    let text = if text.is_empty() {
+        "profiler: no samples yet".to_string()
+    } else {
+        text
+    };
+    env.new_string(text).unwrap_or_default()
+}
+
+#[no_mangle]
 pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeSelfTest<'a>(
     env: jni::JNIEnv<'a>,
     _class: jni::objects::JClass<'a>,

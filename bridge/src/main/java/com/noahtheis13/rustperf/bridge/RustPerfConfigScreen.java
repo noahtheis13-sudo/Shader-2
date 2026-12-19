@@ -288,5 +288,18 @@ public class RustPerfConfigScreen extends Screen {
         } catch (UnsatisfiedLinkError ignored) {
             // native core not loaded: skip live stats
         }
+        // Profiler hotspots (sorted by total time) above the live stats
+        try {
+            String report = RustPerfBridge.nativeProfilerReport();
+            if (report != null && !report.isEmpty()) {
+                int py = this.height - 8 - 9 * 9;
+                for (String line : report.split("\n").length > 4 ? java.util.Arrays.copyOf(report.split("\n"), 4) : report.split("\n")) {
+                    graphics.text(this.font, line, 4, py, 0xFFAA55FF, true);
+                    py += 9;
+                }
+            }
+        } catch (UnsatisfiedLinkError ignored) {
+            // native core not loaded: skip profiler
+        }
     }
 }
