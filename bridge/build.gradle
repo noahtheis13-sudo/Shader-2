@@ -12,6 +12,7 @@ base {
 repositories {
     maven { url = "https://maven.fabricmc.net/" }
     maven { url = "https://maven.terraformersmc.com/releases/" }
+    maven { url = "https://repo.spongepowered.org/repository/maven-public/" }
     // GCS mirror first: absorbs Maven Central 429 rate limits
     maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
     mavenCentral()
@@ -70,6 +71,8 @@ dependencies {
     compileOnly "net.fabricmc.fabric-api:fabric-rendering-v1:${project.fabric_rendering_version}"
     compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     implementation "org.slf4j:slf4j-api:2.0.16"
+    // Mixin annotations, compile-only — the runtime lib ships inside Fabric Loader
+    compileOnly "org.spongepowered:mixin:0.8.7"
 }
 
 tasks.withType(JavaCompile).configureEach {

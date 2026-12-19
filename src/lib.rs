@@ -145,6 +145,28 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeConf
 }
 
 #[no_mangle]
+pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebugRight<'a>(
+    env: jni::JNIEnv<'a>,
+    _class: jni::objects::JClass<'a>,
+) -> jni::objects::JString<'a> {
+    let pipeline = pipeline::Pipeline::new(config::Config::default());
+    let stats = pipeline::CullStats {
+        total: 0,
+        frustum_visible: 0,
+        occlusion_visible: 0,
+        frustum_delta: 0,
+        occlusion_delta: 0,
+        sections_visible: 0,
+        sections_total: 0,
+    };
+    let mut snap = pipeline.debug_snapshot(&stats, 0, 0, 0.0);
+    snap.fps = 0.0;
+    let lines = pipeline.debug_overlay().render_right(&snap);
+    let text = lines.first().map(|l| l.text.clone()).unwrap_or_default();
+    env.new_string(text).unwrap_or_default()
+}
+
+#[no_mangle]
 pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeProfilerReport<'a>(
     env: jni::JNIEnv<'a>,
     _class: jni::objects::JClass<'a>,

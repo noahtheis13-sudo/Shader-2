@@ -232,6 +232,11 @@ impl Pipeline {
         )
     }
 
+    /// Access the debug overlay (for the right-column summary line).
+    pub fn debug_overlay(&self) -> &crate::debug::DebugOverlay {
+        &self.debug_overlay
+    }
+
     /// Render the RustPerf F3 section lines.
     pub fn debug_lines(&self, snap: &DebugSnapshot) -> Vec<String> {
         self.debug_overlay.render_plain(snap)

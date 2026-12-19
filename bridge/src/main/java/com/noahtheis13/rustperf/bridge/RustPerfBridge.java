@@ -69,11 +69,13 @@ public class RustPerfBridge implements ModInitializer {
 
     private static native String nativeSelfTest();
 
-    static native String nativeDebugLines();
+    public static native String nativeDebugLines();
 
-    static native String nativeConfigWarnings(String path);
+    public static native String nativeDebugRight();
 
-    static native String nativeProfilerReport();
+    public static native String nativeConfigWarnings(String path);
+
+    public static native String nativeProfilerReport();
 
     private static String nativeMinecraftVersion() {
         return nativeMinecraftVersionRaw();
