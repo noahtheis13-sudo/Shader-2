@@ -128,6 +128,30 @@ impl Config {
         c
     }
 
+    /// Aggressive performance profile for maximum FPS: hard culling, small
+    /// budgets, adaptive quality ON (it backs off automatically if needed).
+    pub fn fps_boost() -> Config {
+        Config {
+            occlusion_enabled: true,
+            skip_invisible_rebuilds: true,
+            cull_radius: 3,
+            log_interval_ticks: 200,
+            adaptive_enabled: true,
+            target_fps: 90,
+            max_block_entity_ticks: 96,
+            entity_cull_distance: 32,
+            frame_budget_ms: 6,
+            ao_enabled: false,
+            prefetch_enabled: true,
+            prefetch_distance: 4,
+            debug_overlay_enabled: true,
+            fullbright_enabled: false,
+            fullbright_level: 15,
+            smooth_lighting_enabled: false,
+            far_entity_period: 16,
+        }
+    }
+
     /// Sanity warnings for unusual combinations (shown in the settings GUI/log).
     pub fn validate(&self) -> Vec<String> {
         let mut w = Vec::new();
@@ -208,6 +232,17 @@ mod tests {
         assert_eq!(c.fullbright_level, 15);
         assert!(c.smooth_lighting_enabled);
         assert_eq!(c.far_entity_period, 8);
+    }
+
+    #[test]
+    fn fps_boost_is_aggressive_but_safe() {
+        let b = Config::fps_boost();
+        assert!(b.occlusion_enabled && b.adaptive_enabled);
+        assert_eq!(b.cull_radius, 3);
+        assert!(b.entity_cull_distance <= 32);
+        assert!(b.frame_budget_ms <= 8);
+        assert!(!b.ao_enabled, "AO off for max fps");
+        assert!(b.prefetch_enabled);
     }
 
     #[test]

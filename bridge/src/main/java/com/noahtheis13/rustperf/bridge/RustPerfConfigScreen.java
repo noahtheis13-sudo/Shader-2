@@ -39,6 +39,7 @@ public class RustPerfConfigScreen extends Screen {
     private int fullbrightLevel = 15;
     private boolean smoothLightingEnabled = true;
     private int presetIndex = 0; // Medium, Low, High, Ultra
+    private boolean fpsBoost = false;
     private static final String[] PRESETS = {"Medium", "Low", "High", "Ultra"};
     private final List<int[]> sectionHeaders = new ArrayList<>(); // {x, y}
     private final List<String> sectionTitles = new ArrayList<>();
@@ -148,6 +149,10 @@ public class RustPerfConfigScreen extends Screen {
         yRight += 24;
 
         // --- Right column: Debug ---
+        yRight = toggle(rightX, yRight, colW, "FPS Boost", () -> fpsBoost, v -> {
+            fpsBoost = v;
+            if (v) applyFpsBoost();
+        });
         yRight = section(rightX, yRight + 6, colW, "Debug", "\u00A7e");
         yRight = toggle(rightX, yRight, colW, "F3 Debug Overlay", () -> debugOverlayEnabled, v -> debugOverlayEnabled = v);
 
@@ -174,6 +179,25 @@ public class RustPerfConfigScreen extends Screen {
             save();
             this.rebuildWidgets();
         }).bounds(this.width / 2 + 8, bottom, 150, 20).build());
+    }
+
+    private void applyFpsBoost() {
+        occlusionEnabled = true;
+        skipInvisibleRebuilds = true;
+        cullRadius = 3;
+        logIntervalTicks = 200;
+        adaptiveEnabled = true;
+        targetFps = 90;
+        maxBlockEntityTicks = 96;
+        entityCullDistance = 32;
+        frameBudgetMs = 6;
+        aoEnabled = false;
+        prefetchEnabled = true;
+        prefetchDistance = 4;
+        farEntityPeriod = 16;
+        smoothLightingEnabled = false;
+        save();
+        this.rebuildWidgets();
     }
 
     private void applyPreset(String name) {
