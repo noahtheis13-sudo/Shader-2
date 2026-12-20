@@ -417,6 +417,38 @@ impl Pipeline {
         }
     }
 
+    /// Mesh many sections in parallel (rayon) and fill the mesh cache.
+    /// `sections`: (pos, blocks) pairs. Returns total quad count.
+    /// Cache hits are skipped; only changed/new sections are re-meshed.
+    pub fn mesh_sections_parallel(&mut self, sections: &[(i32, i32, i32, Vec<i32>)]) -> usize {
+        let computed =
+            crate::workers::map_parallel(sections.to_vec(), |(pos_x, pos_y, pos_z, blocks)| {
+                let pos = (pos_x, pos_y, pos_z);
+                let hash = Self::section_hash(&blocks);
+                let quads = crate::mesh::greedy_mesh_section(&blocks);
+                (pos, quads, hash)
+            });
+        let mut total = 0usize;
+        for (pos, quads, hash) in computed {
+            let cached = self.mesh_cache.get(&pos);
+            let hit_count = match cached {
+                Some((cached_quads, h)) if *h == hash => {
+                    Some(cached_quads.iter().map(|q| q.len()).sum::<usize>())
+                }
+                _ => None,
+            };
+            if let Some(count) = hit_count {
+                total += count;
+            } else {
+                let count: usize = quads.iter().map(|q| q.len()).sum();
+                self.mesh_cache.insert_sized(pos, (quads, hash), 4096);
+                self.mesh_rebuilds += 1;
+                total += count;
+            }
+        }
+        total
+    }
+
     /// Real mesh-cache hit ratio (hits / (hits + misses)).
     pub fn mesh_cache_hit_ratio(&self) -> f64 {
         self.mesh_cache.hit_ratio()
@@ -726,6 +758,20 @@ mod tests {
         assert_eq!(p.mesh_rebuilds(), 1);
         assert_eq!(p.mesh_cache_hits(), 2);
         assert!((p.mesh_cache_hit_ratio() - 2.0 / 3.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn mesh_sections_parallel_fills_cache_and_skips_unchanged() {
+        let mut p = Pipeline::new(Config::default());
+        let sections: Vec<(i32, i32, i32, Vec<i32>)> =
+            (0..8).map(|i| (i, 0, 0, vec![1i32 + i; 4096])).collect();
+        let total1 = p.mesh_sections_parallel(&sections);
+        assert!(total1 > 0);
+        assert_eq!(p.mesh_rebuilds(), 8);
+        let total2 = p.mesh_sections_parallel(&sections);
+        assert_eq!(total2, total1);
+        assert_eq!(p.mesh_rebuilds(), 8);
+        assert_eq!(p.mesh_cache_hits(), 8);
     }
 
     #[test]
