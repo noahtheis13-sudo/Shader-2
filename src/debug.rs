@@ -43,6 +43,7 @@ pub struct DebugSnapshot {
     pub sections_total: u32,
     pub far_ticked: u64,
     pub ao_passes: u32,
+    pub fps_hist: Vec<f32>,
 }
 
 impl DebugSnapshot {
@@ -100,6 +101,24 @@ fn fps_color(fps: f32) -> &'static str {
     }
 }
 
+/// Render an FPS history as a unicode sparkline (▁▂▃▄▅▆▇█).
+pub fn sparkline(values: &[f32]) -> String {
+    const BLOCKS: [char; 8] = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+    if values.is_empty() {
+        return String::new();
+    }
+    let min = values.iter().copied().fold(f32::INFINITY, f32::min);
+    let max = values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    let span = (max - min).max(f32::EPSILON);
+    values
+        .iter()
+        .map(|&v| {
+            let t = ((v - min) / span).clamp(0.0, 1.0);
+            BLOCKS[(t * 7.999) as usize]
+        })
+        .collect()
+}
+
 impl DebugOverlay {
     pub fn new(enabled: bool) -> Self {
         DebugOverlay {
@@ -130,6 +149,12 @@ impl DebugOverlay {
                 s.fps, s.one_percent_low, s.p99_ms
             ),
         ));
+        if !s.fps_hist.is_empty() {
+            lines.push(DebugLine::colored(
+                fps_color(s.fps),
+                format!("FPS trend: {}", sparkline(&s.fps_hist)),
+            ));
+        }
         lines.push(DebugLine::colored(
             pct_color(s.culled_percent()),
             format!(
@@ -217,6 +242,23 @@ impl DebugOverlay {
 }
 
 #[cfg(test)]
+mod sparkline_tests {
+    use super::sparkline;
+
+    #[test]
+    fn sparkline_empty_and_monotonic() {
+        assert_eq!(sparkline(&[]), "");
+        let s = sparkline(&[10.0, 20.0, 30.0, 60.0]);
+        assert_eq!(s.chars().count(), 4);
+        assert!(s.starts_with('▁'));
+        assert!(s.ends_with('█'));
+        // flat input -> all mid blocks
+        let flat = sparkline(&[42.0, 42.0]);
+        assert!(flat.chars().all(|c| c == '▁'));
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -233,6 +275,7 @@ mod tests {
             quality_level: 2,
             cache_hit_ratio: 0.87,
             ao_passes: 2,
+            fps_hist: vec![],
             tick_budget: 128,
             frame_budget_ms: 8.0,
             frame_carry_ms: 3.0,

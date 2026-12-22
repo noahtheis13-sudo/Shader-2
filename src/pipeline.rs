@@ -28,6 +28,7 @@ pub struct Pipeline {
     prev_occlusion: i64,
     last_frustum_mask: i64,
     last_occlusion_mask: i64,
+    fps_history: std::collections::VecDeque<f32>,
     tick_ms: RollingStats,
     visible_ratio: RollingStats,
     adaptive: AdaptiveQuality,
@@ -80,6 +81,7 @@ impl Pipeline {
             prev_occlusion: 0,
             last_frustum_mask: 0,
             last_occlusion_mask: 0,
+            fps_history: std::collections::VecDeque::new(),
 
             tick_ms: RollingStats::new(),
             visible_ratio: RollingStats::new(),
@@ -212,6 +214,7 @@ impl Pipeline {
             sections_total: stats.sections_total,
             far_ticked: self.tick_sched.far_ticked(),
             ao_passes: self.effective_ao_passes(),
+            fps_hist: self.fps_history(),
         }
     }
 
@@ -262,6 +265,17 @@ impl Pipeline {
     /// Record a real frame time (ms) into the adaptive quality controller.
     pub fn record_frame_ms(&mut self, ms: f32) {
         self.adaptive.record_frame(ms);
+        if ms > 0.0 {
+            self.fps_history.push_back(1000.0 / ms);
+            while self.fps_history.len() > 60 {
+                self.fps_history.pop_front();
+            }
+        }
+    }
+
+    /// Last up-to-60 recorded FPS values (oldest first) for the F3 sparkline.
+    pub fn fps_history(&self) -> Vec<f32> {
+        self.fps_history.iter().copied().collect()
     }
 
     /// Access the debug overlay (for the right-column summary line).

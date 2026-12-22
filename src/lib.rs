@@ -150,6 +150,7 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebu
         sections_total: 0,
     };
     let mut snap = pipeline.debug_snapshot(&stats, 0, 0, pipeline.mesh_cache_hit_ratio());
+    snap.fps_hist = pipeline.fps_history();
     snap.fps = pipeline.live_fps();
     let lines = pipeline.debug_lines(&snap);
     let text = if lines.is_empty() {
@@ -200,6 +201,7 @@ pub extern "C" fn Java_com_noahtheis13_rustperf_bridge_RustPerfBridge_nativeDebu
         sections_total: 0,
     };
     let mut snap = pipeline.debug_snapshot(&stats, 0, 0, pipeline.mesh_cache_hit_ratio());
+    snap.fps_hist = pipeline.fps_history();
     snap.fps = 0.0;
     let lines = pipeline.debug_overlay().render_right(&snap);
     let text = lines.first().map(|l| l.text.clone()).unwrap_or_default();
