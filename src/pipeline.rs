@@ -26,6 +26,8 @@ pub struct Pipeline {
     config: Config,
     prev_frustum: i64,
     prev_occlusion: i64,
+    last_frustum_mask: i64,
+    last_occlusion_mask: i64,
     tick_ms: RollingStats,
     visible_ratio: RollingStats,
     adaptive: AdaptiveQuality,
@@ -76,6 +78,9 @@ impl Pipeline {
             config,
             prev_frustum: 0,
             prev_occlusion: 0,
+            last_frustum_mask: 0,
+            last_occlusion_mask: 0,
+
             tick_ms: RollingStats::new(),
             visible_ratio: RollingStats::new(),
             adaptive,
@@ -616,7 +621,30 @@ impl Pipeline {
         };
         self.prev_frustum = frustum_mask;
         self.prev_occlusion = occlusion_mask;
+        self.last_frustum_mask = frustum_mask;
+        self.last_occlusion_mask = occlusion_mask;
         stats
+    }
+
+    /// Streaming/load order: visible chunks (frustum AND occlusion) sorted
+    /// nearest-to-camera first, so the closest chunks load/render first.
+    /// Call `tick` (or `frame`) first to refresh the masks.
+    pub fn stream_order(&self, cam_x: f64, cam_z: f64, chunks: &[(i32, i32)]) -> Vec<(i32, i32)> {
+        let mut visible: Vec<((i32, i32), f64)> = Vec::new();
+        for (i, &(cx, cz)) in chunks.iter().enumerate() {
+            let bit = (i % 64) as u32;
+            let word = i / 64;
+            let _ = word;
+            let in_frustum = (self.last_frustum_mask >> bit) & 1 == 1 && i < 64;
+            let in_occl = (self.last_occlusion_mask >> bit) & 1 == 1 && i < 64;
+            if in_frustum && in_occl {
+                let dx = cx as f64 * 16.0 + 8.0 - cam_x;
+                let dz = cz as f64 * 16.0 + 8.0 - cam_z;
+                visible.push(((cx, cz), dx * dx + dz * dz));
+            }
+        }
+        visible.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        visible.into_iter().map(|(c, _)| c).collect()
     }
 }
 
@@ -769,6 +797,28 @@ mod tests {
         assert_eq!(p.mesh_rebuilds(), 1);
         assert_eq!(p.mesh_cache_hits(), 2);
         assert!((p.mesh_cache_hit_ratio() - 2.0 / 3.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn stream_order_returns_visible_chunks_nearest_first() {
+        let mut p = Pipeline::new(Config::default());
+        let chunks: Vec<(i32, i32)> = vec![(0, 0), (5, 0), (1, 0), (0, 3)];
+        let hm = flat_world(16);
+        p.tick(
+            8.0, 64.0, 8.0, 0.0, 0.0, 70.0, 1.0, &chunks, &hm, 16, 16, 0, 0,
+        );
+        let order = p.stream_order(8.0, 8.0, &chunks);
+        assert!(!order.is_empty());
+        assert!(order.contains(&(0, 0)));
+        // distances from cam (8,8): (0,0)=~113, (1,0)=~57, (5,0)=~113, (0,3)=~113
+        let d = |c: (i32, i32)| {
+            let dx = c.0 as f64 * 16.0 + 8.0 - 8.0;
+            let dz = c.1 as f64 * 16.0 + 8.0 - 8.0;
+            dx * dx + dz * dz
+        };
+        let mut sorted = order.clone();
+        sorted.sort_by(|a, b| d(*a).partial_cmp(&d(*b)).unwrap());
+        assert_eq!(order, sorted, "stream order must be nearest-first");
     }
 
     #[test]
