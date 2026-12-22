@@ -31,6 +31,7 @@ pub struct DebugSnapshot {
     pub chunks_visible: u32,
     pub entities_total: usize,
     pub entities_visible: usize,
+    pub entities_occlusion_culled: u32,
     pub quality_level: u8,
     pub cache_hit_ratio: f64,
     pub tick_budget: u32,
@@ -167,10 +168,11 @@ impl DebugOverlay {
         lines.push(DebugLine::colored(
             pct_color(s.entities_culled_percent()),
             format!(
-                "Entities: {}/{} visible ({:.0}% culled)",
+                "Entities: {}/{} visible ({:.0}% culled, {} behind walls)",
                 s.entities_visible,
                 s.entities_total,
-                s.entities_culled_percent()
+                s.entities_culled_percent(),
+                s.entities_occlusion_culled
             ),
         ));
         lines.push(DebugLine::colored(
@@ -272,6 +274,7 @@ mod tests {
             chunks_visible: 40,
             entities_total: 50,
             entities_visible: 30,
+            entities_occlusion_culled: 0,
             quality_level: 2,
             cache_hit_ratio: 0.87,
             ao_passes: 2,

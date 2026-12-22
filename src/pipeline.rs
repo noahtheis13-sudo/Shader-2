@@ -192,6 +192,7 @@ impl Pipeline {
         entities_total: usize,
         entities_visible: usize,
         cache_hit_ratio: f64,
+        entities_occlusion_culled: u32,
     ) -> DebugSnapshot {
         DebugSnapshot {
             fps: 0.0, // filled by caller from FpsCounter
@@ -202,6 +203,7 @@ impl Pipeline {
             chunks_visible: stats.occlusion_visible,
             entities_total,
             entities_visible,
+            entities_occlusion_culled,
             quality_level: self.adaptive.level(),
             cache_hit_ratio,
             tick_budget: self.config.max_block_entity_ticks,
@@ -254,6 +256,24 @@ impl Pipeline {
             cam,
             self.effective_entity_distance(),
             &entities.iter().map(|t| t.entity).collect::<Vec<_>>(),
+        )
+    }
+
+    /// Occlusion-aware entity culling with a breakdown of cull reasons.
+    pub fn cull_entities_full(
+        &self,
+        planes: &[f64],
+        cam: (f64, f64, f64),
+        forward: (f64, f64, f64),
+        entities: &[crate::entity::TypedEntity],
+        blocks: &[i32],
+        w: usize,
+        h: usize,
+        d: usize,
+        min: (i64, i64, i64),
+    ) -> (Vec<bool>, crate::entity::EntityCullBreakdown) {
+        crate::entity::cull_entities_pro_breakdown(
+            planes, cam, forward, 0.08, entities, blocks, w, h, d, min,
         )
     }
 
@@ -791,7 +811,7 @@ mod tests {
             sections_visible: 0,
             sections_total: 0,
         };
-        let mut snap = p.debug_snapshot(&stats, 50, 30, 0.9);
+        let mut snap = p.debug_snapshot(&stats, 50, 30, 0.9, 0);
         snap.fps = 58.0;
         let lines = p.debug_lines(&snap);
         assert_eq!(lines.len(), 9);

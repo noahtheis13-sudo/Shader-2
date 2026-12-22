@@ -332,6 +332,137 @@ fn hide_passengers_typed(entities: &[TypedEntity], visible: &mut [bool]) {
     }
 }
 
+/// How entity culling split the entities this frame.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct EntityCullBreakdown {
+    pub total: usize,
+    pub visible: usize,
+    pub occlusion_culled: usize,
+    pub frustum_culled: usize,
+    pub distance_culled: usize,
+}
+
+/// Like [`cull_entities_pro`], but also returns a breakdown of *why* entities
+/// were culled (for the F3 overlay).
+#[allow(clippy::too_many_arguments)]
+pub fn cull_entities_pro_breakdown(
+    planes: &[f64],
+    cam: (f64, f64, f64),
+    forward: (f64, f64, f64),
+    look_at_angle: f64,
+    entities: &[TypedEntity],
+    blocks: &[i32],
+    w: usize,
+    h: usize,
+    d: usize,
+    min: (i64, i64, i64),
+) -> (Vec<bool>, EntityCullBreakdown) {
+    let mut visible = vec![true; entities.len()];
+    let mut bd = EntityCullBreakdown {
+        total: entities.len(),
+        ..Default::default()
+    };
+    for (i, te) in entities.iter().enumerate() {
+        let e = &te.entity;
+        let dist_sq = distance_sq_to_aabb(cam, e.min, e.max);
+        let rd = te.render_distance();
+        if dist_sq > rd * rd {
+            visible[i] = false;
+            bd.distance_culled += 1;
+            continue;
+        }
+        if !aabb_visible_3d(planes, e.min, e.max) {
+            visible[i] = false;
+            bd.frustum_culled += 1;
+            continue;
+        }
+        let c = center(e);
+        if dist_sq > MIN_OCCLUSION_DIST * MIN_OCCLUSION_DIST
+            && !blocks.is_empty()
+            && los_blocked(blocks, w, h, d, min, cam, c)
+        {
+            visible[i] = false;
+            bd.occlusion_culled += 1;
+            continue;
+        }
+        if angle_to(cam, forward, c) <= look_at_angle {
+            continue;
+        }
+    }
+    hide_passengers_typed(entities, &mut visible);
+    bd.visible = visible.iter().filter(|v| **v).count();
+    (visible, bd)
+}
+
+#[cfg(test)]
+mod breakdown_tests {
+    use super::*;
+
+    fn planes_all_around() -> Vec<f64> {
+        // 6 planes forming a huge box around everything -> nothing frustum-culled
+        vec![
+            1.0, 0.0, 0.0, 10000.0, //
+            -1.0, 0.0, 0.0, 10000.0, //
+            0.0, 1.0, 0.0, 10000.0, //
+            0.0, -1.0, 0.0, 10000.0, //
+            0.0, 0.0, 1.0, 10000.0, //
+            0.0, 0.0, -1.0, 10000.0,
+        ]
+    }
+
+    #[test]
+    fn breakdown_counts_occlusion_vs_distance() {
+        // world: solid wall column at x=5 between cam (0,64,0) and entity at x=20
+        let (w, h, d) = (32usize, 128usize, 8usize);
+        let mut blocks = vec![0i32; w * h * d];
+        for y in 0..h {
+            for z in 0..d {
+                blocks[5 + z * w + y * w * d] = 1;
+            }
+        }
+        let entities = vec![
+            TypedEntity {
+                entity: Entity {
+                    id: 1,
+                    min: (19.5, 64.0, 3.5),
+                    max: (20.5, 66.0, 4.5),
+                    vehicle: None,
+                },
+                kind: EntityKind::Mob,
+                radius_override: None,
+            },
+            TypedEntity {
+                entity: Entity {
+                    id: 2,
+                    min: (500.5, 64.0, 3.5),
+                    max: (501.5, 66.0, 4.5),
+                    vehicle: None,
+                },
+                kind: EntityKind::Mob,
+                radius_override: None,
+            },
+        ];
+        let (vis, bd) = cull_entities_pro_breakdown(
+            &planes_all_around(),
+            (0.0, 65.0, 4.0),
+            (1.0, 0.0, 0.0),
+            0.08,
+            &entities,
+            &blocks,
+            w,
+            h,
+            d,
+            (0, 0, 0),
+        );
+        assert!(!vis[0], "entity behind wall must be occlusion-culled");
+        assert!(!vis[1], "far entity must be distance-culled");
+        assert_eq!(bd.total, 2);
+        assert_eq!(bd.visible, 0);
+        assert_eq!(bd.occlusion_culled, 1);
+        assert_eq!(bd.distance_culled, 1);
+    }
+}
+
 /// Parallel variant of [`cull_entities_pro`] (rayon) — identical results.
 #[allow(clippy::too_many_arguments)]
 pub fn cull_entities_pro_par(
