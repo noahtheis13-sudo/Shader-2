@@ -206,6 +206,17 @@ impl Pipeline {
             sections_visible: stats.sections_visible,
             sections_total: stats.sections_total,
             far_ticked: self.tick_sched.far_ticked(),
+            ao_passes: self.effective_ao_passes(),
+        }
+    }
+
+    /// Effective smooth-lighting passes for the current adaptive level
+    /// (0 when AO is disabled in the config).
+    pub fn effective_ao_passes(&self) -> u32 {
+        if self.config.ao_enabled {
+            self.adaptive.ao_passes_for_level()
+        } else {
+            0
         }
     }
 
@@ -758,6 +769,21 @@ mod tests {
         assert_eq!(p.mesh_rebuilds(), 1);
         assert_eq!(p.mesh_cache_hits(), 2);
         assert!((p.mesh_cache_hit_ratio() - 2.0 / 3.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn effective_ao_passes_follows_adaptive_level_and_config() {
+        let mut p = Pipeline::new(Config::default());
+        assert_eq!(p.effective_ao_passes(), 2); // default level 1, ao on
+        p.adaptive.set_level(3);
+        assert_eq!(p.effective_ao_passes(), 0);
+        let cfg = Config {
+            ao_enabled: false,
+            ..Config::default()
+        };
+        p.reload_config(cfg);
+        p.adaptive.set_level(1);
+        assert_eq!(p.effective_ao_passes(), 0); // ao disabled
     }
 
     #[test]

@@ -42,6 +42,7 @@ pub struct DebugSnapshot {
     pub sections_visible: u32,
     pub sections_total: u32,
     pub far_ticked: u64,
+    pub ao_passes: u32,
 }
 
 impl DebugSnapshot {
@@ -150,8 +151,9 @@ impl DebugOverlay {
         lines.push(DebugLine::colored(
             "d",
             format!(
-                "Quality: {}  |  Mesh cache hit: {:.0}%",
+                "Quality: {}  |  AO passes: {}  |  Mesh cache hit: {:.0}%",
                 ["Low", "Medium", "High"][(s.quality_level.saturating_sub(1)) as usize % 3],
+                s.ao_passes,
                 s.cache_hit_ratio * 100.0
             ),
         ));
@@ -230,6 +232,7 @@ mod tests {
             entities_visible: 30,
             quality_level: 2,
             cache_hit_ratio: 0.87,
+            ao_passes: 2,
             tick_budget: 128,
             frame_budget_ms: 8.0,
             frame_carry_ms: 3.0,

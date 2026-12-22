@@ -181,6 +181,22 @@ impl AdaptiveQuality {
             .max(1)
     }
 
+    /// Force the quality level (clamped to 1..=3). Used by tests and by
+    /// config reloads; normal operation derives it from frame times.
+    pub fn set_level(&mut self, level: u8) {
+        self.level = level.clamp(1, 3);
+    }
+
+    /// Smooth-lighting passes scaled by quality level: L1 (best) = 2 passes,
+    /// L2 = 1 pass, L3 (lowest) = 0 passes (raw AO only, cheaper under load).
+    pub fn ao_passes_for_level(&self) -> u32 {
+        match self.level {
+            1 => 2,
+            2 => 1,
+            _ => 0,
+        }
+    }
+
     /// Entity render distance scaled by quality level: L3 = 75% of base.
     pub fn entity_distance_for_level(&self, base: f64) -> f64 {
         match self.level {
@@ -231,6 +247,17 @@ mod tests {
         assert_eq!(q.level_name(), "Medium");
         q.level = 3;
         assert_eq!(q.level_name(), "Low");
+    }
+
+    #[test]
+    fn ao_passes_scale_with_level() {
+        let mut q = AdaptiveQuality::new(60.0, true);
+        assert_eq!(q.level(), 1);
+        assert_eq!(q.ao_passes_for_level(), 2);
+        q.level = 2;
+        assert_eq!(q.ao_passes_for_level(), 1);
+        q.level = 3;
+        assert_eq!(q.ao_passes_for_level(), 0);
     }
 
     #[test]
