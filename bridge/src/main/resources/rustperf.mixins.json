@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.noahtheis13.rustperf.bridge.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "RustPerfDebugMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
