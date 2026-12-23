@@ -45,6 +45,8 @@ pub struct DebugSnapshot {
     pub far_ticked: u64,
     pub ao_passes: u32,
     pub fps_hist: Vec<f32>,
+    pub cull_ms_avg: f64,
+    pub cull_ms_max: f64,
 }
 
 impl DebugSnapshot {
@@ -150,6 +152,12 @@ impl DebugOverlay {
                 s.fps, s.one_percent_low, s.p99_ms
             ),
         ));
+        lines.push(DebugLine::plain(format!(
+            "Cull: {:.2} ms avg (max {:.2} ms) over last {}",
+            s.cull_ms_avg,
+            s.cull_ms_max,
+            s.fps_hist.len().max(1)
+        )));
         if !s.fps_hist.is_empty() {
             lines.push(DebugLine::colored(
                 fps_color(s.fps),
@@ -279,6 +287,8 @@ mod tests {
             cache_hit_ratio: 0.87,
             ao_passes: 2,
             fps_hist: vec![],
+            cull_ms_avg: 0.0,
+            cull_ms_max: 0.0,
             tick_budget: 128,
             frame_budget_ms: 8.0,
             frame_carry_ms: 3.0,
@@ -295,17 +305,18 @@ mod tests {
     fn renders_header_and_lines() {
         let o = DebugOverlay::new(true);
         let lines = o.render(&sample());
-        assert_eq!(lines.len(), 9);
+        assert_eq!(lines.len(), 10);
         assert!(lines[0].text.contains("RustPerf"));
         assert!(lines[0]
             .text
             .contains(&format!("v{}", env!("CARGO_PKG_VERSION"))));
         assert!(lines[1].text.contains("FPS: 60"));
         assert!(lines[1].text.contains("1% low: 45"));
-        assert!(lines[2].text.contains("60% culled"));
-        assert!(lines[3].text.contains("40% culled"));
-        assert!(lines[4].text.contains("Quality: Medium"));
-        assert!(lines[4].text.contains("87%"));
+        assert!(lines[2].text.contains("Cull:"));
+        assert!(lines[3].text.contains("60% culled"));
+        assert!(lines[4].text.contains("40% culled"));
+        assert!(lines[5].text.contains("Quality: Medium"));
+        assert!(lines[5].text.contains("87%"));
     }
 
     #[test]

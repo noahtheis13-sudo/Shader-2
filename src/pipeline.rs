@@ -217,6 +217,8 @@ impl Pipeline {
             far_ticked: self.tick_sched.far_ticked(),
             ao_passes: self.effective_ao_passes(),
             fps_hist: self.fps_history(),
+            cull_ms_avg: self.tick_ms.avg(),
+            cull_ms_max: self.tick_ms.max(),
         }
     }
 
@@ -815,10 +817,11 @@ mod tests {
         let mut snap = p.debug_snapshot(&stats, 50, 30, 0.9, 0);
         snap.fps = 58.0;
         let lines = p.debug_lines(&snap);
-        assert_eq!(lines.len(), 9);
+        assert_eq!(lines.len(), 10);
         assert!(lines[0].contains("RustPerf"));
-        assert!(lines[2].contains("60% culled"));
-        assert!(lines[3].contains("40% culled"));
+        assert!(lines[2].contains("Cull:"));
+        assert!(lines[3].contains("60% culled"));
+        assert!(lines[4].contains("40% culled"));
     }
 
     #[test]
@@ -832,6 +835,23 @@ mod tests {
         assert_eq!(p.mesh_rebuilds(), 1);
         assert_eq!(p.mesh_cache_hits(), 2);
         assert!((p.mesh_cache_hit_ratio() - 2.0 / 3.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn snapshot_carries_cull_timing() {
+        let mut p = Pipeline::new(Config::default());
+        let chunks: Vec<(i32, i32)> = vec![(0, 0), (1, 0)];
+        let hm = flat_world(16);
+        p.tick(
+            8.0, 64.0, 8.0, 0.0, 0.0, 70.0, 1.0, &chunks, &hm, 16, 16, 0, 0,
+        );
+        let (stats, ms) = p.tick_timed(
+            8.0, 64.0, 8.0, 0.0, 0.0, 70.0, 1.0, &chunks, &hm, 16, 16, 0, 0,
+        );
+        assert!(ms >= 0.0);
+        let snap = p.debug_snapshot(&stats, 0, 0, 0.0, 0);
+        assert!(snap.cull_ms_avg >= 0.0);
+        assert!(snap.cull_ms_max >= snap.cull_ms_avg - 1e-9);
     }
 
     #[test]
