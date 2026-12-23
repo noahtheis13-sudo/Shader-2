@@ -35,6 +35,7 @@ public class RustPerfConfigScreen extends Screen {
     private int prefetchDistance = 3;
     private int farEntityPeriod = 8;
     private boolean debugOverlayEnabled = true;
+    private int sparklineFrames = 60;
     private boolean fullbrightEnabled = false;
     private int fullbrightLevel = 15;
     private boolean smoothLightingEnabled = true;
@@ -69,6 +70,7 @@ public class RustPerfConfigScreen extends Screen {
         prefetchEnabled = Boolean.parseBoolean(p.getProperty("prefetchEnabled", "true"));
         prefetchDistance = Integer.parseInt(p.getProperty("prefetchDistance", "3"));
         debugOverlayEnabled = Boolean.parseBoolean(p.getProperty("debugOverlayEnabled", "true"));
+        sparklineFrames = Integer.parseInt(p.getProperty("sparklineFrames", "60"));
         fullbrightEnabled = Boolean.parseBoolean(p.getProperty("fullbrightEnabled", "false"));
         fullbrightLevel = Integer.parseInt(p.getProperty("fullbrightLevel", "15"));
         smoothLightingEnabled = Boolean.parseBoolean(p.getProperty("smoothLightingEnabled", "true"));
@@ -90,6 +92,7 @@ public class RustPerfConfigScreen extends Screen {
         p.setProperty("prefetchDistance", Integer.toString(prefetchDistance));
         p.setProperty("farEntityPeriod", Integer.toString(farEntityPeriod));
         p.setProperty("debugOverlayEnabled", Boolean.toString(debugOverlayEnabled));
+        p.setProperty("sparklineFrames", Integer.toString(sparklineFrames));
         p.setProperty("fullbrightEnabled", Boolean.toString(fullbrightEnabled));
         p.setProperty("fullbrightLevel", Integer.toString(fullbrightLevel));
         p.setProperty("smoothLightingEnabled", Boolean.toString(smoothLightingEnabled));
@@ -140,6 +143,7 @@ public class RustPerfConfigScreen extends Screen {
         // --- Right column: Debug ---
         yRight = section(rightX, yRight + 6, colW, "Debug", "\u00A7e");
         yRight = toggle(rightX, yRight, colW, "F3 Debug Overlay", () -> debugOverlayEnabled, v -> debugOverlayEnabled = v);
+        yRight = cycle(rightX, yRight, colW, "F3 Sparkline", () -> sparklineFrames, v -> v >= 120 ? 30 : v * 2, " frames");
 
         int bottom = Math.max(yLeft, yRight) + 10;
         this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
@@ -158,6 +162,7 @@ public class RustPerfConfigScreen extends Screen {
             prefetchEnabled = true;
             prefetchDistance = 3;
             debugOverlayEnabled = true;
+            sparklineFrames = 60;
             fullbrightEnabled = false;
             fullbrightLevel = 15;
             smoothLightingEnabled = true;
@@ -204,6 +209,7 @@ public class RustPerfConfigScreen extends Screen {
             case "Frame Budget" -> frameBudgetMs = v;
             case "Log Interval" -> logIntervalTicks = v;
             case "FullBright Level" -> fullbrightLevel = v;
+            case "F3 Sparkline" -> sparklineFrames = v;
             default -> { }
         }
     }

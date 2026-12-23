@@ -287,7 +287,8 @@ impl Pipeline {
         self.adaptive.record_frame(ms);
         if ms > 0.0 {
             self.fps_history.push_back(1000.0 / ms);
-            while self.fps_history.len() > 60 {
+            let cap = self.config.sparkline_frames.max(10) as usize;
+            while self.fps_history.len() > cap {
                 self.fps_history.pop_front();
             }
         }
@@ -831,6 +832,18 @@ mod tests {
         assert_eq!(p.mesh_rebuilds(), 1);
         assert_eq!(p.mesh_cache_hits(), 2);
         assert!((p.mesh_cache_hit_ratio() - 2.0 / 3.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn fps_history_respects_configured_sparkline_cap() {
+        let mut p = Pipeline::new(Config {
+            sparkline_frames: 10,
+            ..Config::default()
+        });
+        for i in 0..30 {
+            p.record_frame_ms(10.0 + i as f32);
+        }
+        assert_eq!(p.fps_history().len(), 10);
     }
 
     #[test]
