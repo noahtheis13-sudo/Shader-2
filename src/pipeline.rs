@@ -279,6 +279,25 @@ impl Pipeline {
         )
     }
 
+    /// LOD-thin far entities, with the thinning factor driven by the current
+    /// adaptive quality level (more aggressive when FPS drop).
+    pub fn cull_entities_lod_adaptive(
+        &self,
+        planes: &[f64],
+        cam: (f64, f64, f64),
+        entities: &[crate::entity::Entity],
+    ) -> Vec<bool> {
+        let lod_dist = self.effective_entity_distance() * 0.75;
+        crate::entity::cull_entities_lod_level(
+            planes,
+            cam,
+            self.effective_entity_distance(),
+            lod_dist,
+            self.adaptive.level(),
+            entities,
+        )
+    }
+
     /// Current FPS derived from recorded frame times (0 until first sample).
     pub fn live_fps(&self) -> f32 {
         self.adaptive.current_fps()
@@ -852,6 +871,26 @@ mod tests {
         let snap = p.debug_snapshot(&stats, 0, 0, 0.0, 0);
         assert!(snap.cull_ms_avg >= 0.0);
         assert!(snap.cull_ms_max >= snap.cull_ms_avg - 1e-9);
+    }
+
+    #[test]
+    fn lod_adaptive_uses_adaptive_level() {
+        let p = Pipeline::new(Config::default());
+        let ents: Vec<crate::entity::Entity> = (1..=8u32)
+            .map(|id| crate::entity::Entity {
+                id,
+                min: (59.5, 64.0, 3.5),
+                max: (60.5, 66.0, 4.5),
+                vehicle: None,
+            })
+            .collect();
+        let planes = vec![
+            1.0, 0.0, 0.0, 10000.0, -1.0, 0.0, 0.0, 10000.0, 0.0, 1.0, 0.0, 10000.0, 0.0, -1.0,
+            0.0, 10000.0, 0.0, 0.0, 1.0, 10000.0, 0.0, 0.0, -1.0, 10000.0,
+        ];
+        let cam = (0.0, 65.0, 4.0);
+        let v = p.cull_entities_lod_adaptive(&planes, cam, &ents);
+        assert_eq!(v.iter().filter(|b| **b).count(), 4); // level 1 -> every 2nd
     }
 
     #[test]

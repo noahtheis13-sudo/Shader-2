@@ -181,6 +181,16 @@ impl AdaptiveQuality {
             .max(1)
     }
 
+    /// Entity LOD thinning factor for the current level: L1 = every 2nd far
+    /// entity, L2 = every 3rd, L3 = every 4th.
+    pub fn lod_thin_factor(&self) -> u32 {
+        match self.level {
+            1 => 2,
+            2 => 3,
+            _ => 4,
+        }
+    }
+
     /// Force the quality level (clamped to 1..=3). Used by tests and by
     /// config reloads; normal operation derives it from frame times.
     pub fn set_level(&mut self, level: u8) {

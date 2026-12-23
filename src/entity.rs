@@ -135,6 +135,33 @@ pub fn cull_entities_lod(
     visible
 }
 
+/// LOD thinning scaled by adaptive quality level: beyond `lod_distance`,
+/// only every `thin`-th entity (by id) stays visible.
+/// `thin` = 2 at level 1, 3 at level 2, 4 at level 3 (more aggressive under load).
+pub fn cull_entities_lod_level(
+    planes: &[f64],
+    cam: (f64, f64, f64),
+    render_distance: f64,
+    lod_distance: f64,
+    level: u8,
+    entities: &[Entity],
+) -> Vec<bool> {
+    let thin = match level.clamp(1, 3) {
+        1 => 2,
+        2 => 3,
+        _ => 4,
+    };
+    let mut visible = cull_entities(planes, cam, render_distance, entities);
+    let lod_sq = lod_distance * lod_distance;
+    for (i, e) in entities.iter().enumerate() {
+        if visible[i] && distance_sq_to_aabb(cam, e.min, e.max) > lod_sq && e.id % thin as u32 != 0
+        {
+            visible[i] = false;
+        }
+    }
+    visible
+}
+
 /// Entity kind for per-type render distances (EntityCulling-style:
 /// items despawn visually sooner, players stay visible far away).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -392,6 +419,42 @@ pub fn cull_entities_pro_breakdown(
     hide_passengers_typed(entities, &mut visible);
     bd.visible = visible.iter().filter(|v| **v).count();
     (visible, bd)
+}
+
+#[cfg(test)]
+mod lod_level_tests {
+    use super::*;
+
+    fn planes_all_around() -> Vec<f64> {
+        vec![
+            1.0, 0.0, 0.0, 10000.0, -1.0, 0.0, 0.0, 10000.0, 0.0, 1.0, 0.0, 10000.0, 0.0, -1.0,
+            0.0, 10000.0, 0.0, 0.0, 1.0, 10000.0, 0.0, 0.0, -1.0, 10000.0,
+        ]
+    }
+
+    fn far_entities() -> Vec<Entity> {
+        (1..=12u32)
+            .map(|id| Entity {
+                id,
+                min: (199.5, 64.0, 3.5),
+                max: (200.5, 66.0, 4.5),
+                vehicle: None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn thinning_gets_more_aggressive_with_level() {
+        let ents = far_entities();
+        let cam = (0.0, 65.0, 4.0);
+        let v1 = cull_entities_lod_level(&planes_all_around(), cam, 256.0, 100.0, 1, &ents);
+        let v2 = cull_entities_lod_level(&planes_all_around(), cam, 256.0, 100.0, 2, &ents);
+        let v3 = cull_entities_lod_level(&planes_all_around(), cam, 256.0, 100.0, 3, &ents);
+        let count = |v: &[bool]| v.iter().filter(|b| **b).count();
+        assert_eq!(count(&v1), 6); // every 2nd of 12
+        assert_eq!(count(&v2), 4); // every 3rd of 12
+        assert_eq!(count(&v3), 3); // every 4th of 12
+    }
 }
 
 #[cfg(test)]
